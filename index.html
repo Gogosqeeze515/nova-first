@@ -382,28 +382,21 @@ body:after{
 
 
 
-/* Slow atmospheric substrate pulse: near-black to cyan-lit blue */
+/* Slow atmospheric substrate pulse — visible luminance shift, coordinate grid preserved */
 body{
  animation:nova-atmosphere 18s ease-in-out infinite alternate;
+ background-color:#020609;
 }
 @keyframes nova-atmosphere{
- 0%{
+ 0%,100%{
   background-color:#020609;
   background-image:
-   radial-gradient(ellipse at 50% 48%,rgba(0,217,255,.018),transparent 58%),
-   var(--nova-grid-wash,none);
+   radial-gradient(ellipse at 50% 46%,rgba(0,112,145,.055) 0%,rgba(0,70,96,.025) 34%,transparent 70%);
  }
  50%{
-  background-color:#020609;
+  background-color:#061722;
   background-image:
-   radial-gradient(ellipse at 50% 48%,rgba(0,217,255,.055),transparent 64%),
-   var(--nova-grid-wash,none);
- }
- 100%{
-  background-color:#020609;
-  background-image:
-   radial-gradient(ellipse at 50% 48%,rgba(0,217,255,.105),transparent 70%),
-   var(--nova-grid-wash,none);
+   radial-gradient(ellipse at 50% 46%,rgba(0,217,255,.19) 0%,rgba(0,120,155,.105) 38%,transparent 74%);
  }
 }
 @media(prefers-reduced-motion:reduce){body{animation:none!important}}
