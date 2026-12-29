@@ -443,6 +443,23 @@ body{
  .nova-symbol > ellipse,.nova-symbol > path,.nova-symbol > circle,.orb:before,.orb:after{animation:none!important}
 }
 
+
+/* NOVA mobile command dock */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.nova-dock{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(2,6,9,.88) 32%,rgba(2,6,9,.98));}
+.dock-trigger{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:10px;min-width: min(220px,72vw);min-height:44px;padding:0 22px;border:1px solid rgba(0,217,255,.48);border-radius:4px;background:rgba(4,9,14,.94);color:var(--text);font:600 12px/1 'JetBrains Mono','Fira Code',monospace;letter-spacing:.14em;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.dock-trigger .dock-glyph{color:var(--cyan);font-size:17px;line-height:1}
+.dock-trigger[aria-expanded="true"]{border-color:var(--cyan);color:var(--cyan)}
+.dock-sheet{position:fixed;z-index:19;left:12px;right:12px;bottom:calc(67px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:10px;border:1px solid rgba(0,217,255,.3);background:rgba(4,9,14,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.dock-sheet[hidden]{display:none}
+.dock-sheet button{min-height:44px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:rgba(8,18,25,.9);color:var(--text);font:500 11px/1.4 inherit;letter-spacing:.03em}
+.dock-sheet button:hover,.dock-sheet button:focus-visible{border-color:var(--cyan);color:var(--cyan);outline:none}
+.dock-sheet .dock-subscribe{grid-column:1/-1;border-color:rgba(255,201,77,.65);color:var(--gold)}
+.dock-sheet .dock-subscribe:before{content:"◇  ";font-size:14px}
+.subscription-copy{border:1px solid var(--line);padding:13px;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.65}
+@media(min-width:800px){.nova-dock{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.dock-sheet{bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.dock-trigger,.dock-sheet{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
@@ -474,6 +491,18 @@ body{
 </main>
 <footer class="bottom"><span>© 2026 ODD CO. · NOVA FIRST</span><span class="status"><i class="dot"></i> BROWSER SHELL · LOCAL</span></footer>
 </div>
+
+<div class="nova-dock"><button class="dock-trigger" id="dockTrigger" type="button" aria-expanded="false" aria-controls="dockSheet"><span class="dock-glyph">⌘</span><span> N O V A  M E N U </span><span aria-hidden="true">⌃</span></button></div>
+<nav class="dock-sheet" id="dockSheet" aria-label="NOVA quick menu" hidden>
+ <button type="button" data-dock="home">⌂ &nbsp; Home</button>
+ <button type="button" data-dock="search">⌕ &nbsp; Search</button>
+ <button type="button" data-dock="recent">◷ &nbsp; Recent sites</button>
+ <button type="button" data-dock="saved">☆ &nbsp; Saved sites</button>
+ <button type="button" data-dock="account">◎ &nbsp; Account</button>
+ <button type="button" class="dock-subscribe" data-dock="subscribe">NOVA SUBSCRIPTIONS</button>
+</nav>
+<div class="modal-backdrop" id="subscriptionModal" role="dialog" aria-modal="true" aria-labelledby="subscriptionTitle"><div class="modal"><button class="close" id="closeSubscription" aria-label="Close">×</button><h2 id="subscriptionTitle">NOVA subscriptions</h2><p>Subscription plans will appear here when NOVA's account, entitlement and secure payment services are connected.</p><div class="subscription-copy">Purchases are not available in this preview. No payment details are collected. Plan names, pricing and benefits will be published here once they are finalised.</div></div></div>
+
 <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><button class="close" id="closeModal" aria-label="Close">×</button><h2 id="modalTitle">NOVA account</h2><p>Sign in or create an account. Account access requires secure NOVA authentication. This preview does not create real accounts.</p><div class="account-tabs"><button type="button" class="mode active" data-mode="signin">Sign in</button><button type="button" class="mode" data-mode="create">Create account</button></div><div class="account-message" id="accountMessage" aria-live="polite">Secure sign-in is not connected yet. Please don't enter a password in this preview.</div><button class="go" id="accountSubmit" type="button" disabled>Authentication coming soon</button><div class="owner-note">Authentication and subscription access are not connected yet. Do not enter a password here until the secure backend is installed.</div></div></div>
 <script>
 const form=document.getElementById('searchForm'),input=document.getElementById('address');
@@ -507,6 +536,16 @@ const modal=document.getElementById('modal');function close(){modal.classList.re
 document.getElementById('accountBtn').addEventListener('click',openModal);document.getElementById('closeModal').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{accountMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('accountMessage').textContent='Secure account service is not connected yet. No credentials are collected or stored.'}));
 // Secure account authentication is intentionally disabled until a real backend is configured.
+
+const dockTrigger=document.getElementById('dockTrigger'),dockSheet=document.getElementById('dockSheet');
+dockTrigger.addEventListener('click',()=>{const opening=dockSheet.hidden;dockSheet.hidden=!opening;dockTrigger.setAttribute('aria-expanded',String(opening));});
+document.addEventListener('click',e=>{if(!dockSheet.hidden&&!dockSheet.contains(e.target)&&!dockTrigger.contains(e.target)){dockSheet.hidden=true;dockTrigger.setAttribute('aria-expanded','false')}});
+const subscriptionModal=document.getElementById('subscriptionModal');
+function closeSubscription(){subscriptionModal.classList.remove('open')}
+document.getElementById('closeSubscription').addEventListener('click',closeSubscription);
+subscriptionModal.addEventListener('click',e=>{if(e.target===subscriptionModal)closeSubscription()});
+dockSheet.querySelectorAll('[data-dock]').forEach(b=>b.addEventListener('click',()=>{dockSheet.hidden=true;dockTrigger.setAttribute('aria-expanded','false');const action=b.dataset.dock;if(action==='home'){setMode('browser');window.scrollTo({top:0,behavior:'smooth'})}if(action==='search'){input.focus();window.scrollTo({top:0,behavior:'smooth'})}if(action==='recent')document.getElementById('recentPanel').scrollIntoView({behavior:'smooth'});if(action==='saved'){const list=read(savedKey);alert(list.length?list.join('\\n'):'No saved sites yet.')}if(action==='account')openModal();if(action==='subscribe')subscriptionModal.classList.add('open')}));
+
 </script>
 </body>
 </html>
