@@ -777,7 +777,7 @@ function showSearchNotice(query,title,message){
 }
 function isWebAddress(value){
  const q=value.trim();
- return /^https?:\\/\\//i.test(q)||/^[\\w-]+(\\.[\\w-]+)+(\\/.*)?$/.test(q);
+ return /^https?:\/\//i.test(q)||/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(q);
 }
 form.addEventListener('submit',e=>{
  e.preventDefault();
