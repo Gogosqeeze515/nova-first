@@ -55,6 +55,109 @@ body{background:radial-gradient(ellipse at 50% 5%,rgba(17,65,83,.42),transparent
 .account-tabs{display:flex;gap:8px;margin:16px 0}.mode{flex:1;border:1px solid var(--line);background:#081722;border-radius:9px;padding:9px;color:#a9c4d2}.mode.active{border-color:#259bb7;color:#e3faff;background:#103143}
 .field-label{display:block;font-size:11px;color:#9db5c2;margin:10px 0 5px}.account-input{width:100%;border:1px solid #24495b;background:#06121c;color:#e5f5fa;border-radius:9px;padding:11px;outline:none}.account-input:focus{border-color:#39bcd9}.account-message{min-height:18px}.menu-panel[hidden]{display:none}
 @media(max-width:600px){.action-row{margin-bottom:18px}.recent-panel{margin-top:0}.menu-panel{top:62px;right:12px}}
+
+/* NOVA First — considered product styling */
+:root{
+ --bg:#071019;--panel:#0c1923;--panel2:#102330;
+ --line:rgba(139,180,196,.16);--cyan:#72d5e8;--blue:#6b9fe9;
+ --muted:#8d9eaa;--text:#e6edf1;
+}
+html{background:#071019}
+body{
+ background:
+  radial-gradient(ellipse at 52% 3%,rgba(30,76,91,.25),transparent 43%),
+  linear-gradient(180deg,#080f17 0%,#09141d 55%,#071019 100%);
+ letter-spacing:.005em;
+}
+.shell{max-width:1180px;padding:20px clamp(18px,4vw,52px) 28px}
+.top{padding:8px 0 18px;border-bottom:1px solid rgba(150,190,204,.09)}
+.brand{gap:12px}
+.mark{width:39px;height:39px;flex-basis:39px;border-color:rgba(113,201,220,.5);background:rgba(10,27,38,.9);box-shadow:inset 0 0 10px rgba(87,192,216,.06)}
+.mark .nova-symbol{width:29px;height:29px;filter:none}
+.brand-name{font-size:14px;letter-spacing:.22em;font-weight:700}
+.brand-sub{font-size:9px;letter-spacing:.19em;color:#8399a6}
+.top-actions{align-items:center}
+.quiet,.account,.tab,.go,.shortcut{box-shadow:none}
+.account{border-color:rgba(111,196,216,.38);background:rgba(12,29,40,.7);border-radius:9px;padding:8px 14px;font-size:12px}
+.account:hover,.quiet:hover{background:#102633;border-color:rgba(114,213,232,.65)}
+.tabs{padding:13px 0 0;gap:6px}
+.tab{border-radius:8px;background:transparent;border-color:transparent;padding:7px 11px;color:#91a5b1;font-size:11px}
+.tab.active{background:rgba(35,91,108,.18);border-color:rgba(113,201,220,.24);color:#d8edf2}
+.main{width:min(760px,100%);padding:clamp(30px,6vh,68px) 0 42px}
+.orb{
+ width:112px;margin-bottom:24px;
+ background:radial-gradient(circle at 50% 45%,rgba(21,65,79,.42),rgba(8,20,29,.82) 68%);
+ border-color:rgba(113,201,220,.48);
+ box-shadow:inset 0 0 22px rgba(93,195,218,.07);
+}
+.orb:before{inset:-7px;border-color:rgba(113,201,220,.2)}
+.orb:after{inset:-12px;border-color:rgba(107,159,233,.13)}
+.orb .nova-symbol{filter:drop-shadow(0 0 4px rgba(114,213,232,.25))}
+.eyebrow{font-size:9px;letter-spacing:.24em;color:#82cddd;font-weight:650}
+.main h1{font-size:clamp(31px,5vw,43px);font-weight:540;letter-spacing:-.045em;margin:10px 0 7px}
+.tagline{font-size:14px;color:#9aaab4;margin-bottom:25px}
+.search{
+ border:1px solid rgba(128,180,198,.29);border-radius:12px;
+ background:rgba(9,22,31,.9);padding:5px;gap:5px;
+ box-shadow:0 8px 28px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.025);
+}
+.search:focus-within{border-color:rgba(114,213,232,.65);box-shadow:0 0 0 3px rgba(114,213,232,.07)}
+.search input{padding:12px 13px;font-size:13px}
+.search input::placeholder{color:#718491}
+.go{border-radius:8px;background:#153c4b;border:1px solid rgba(114,213,232,.42);padding:0 18px;font-size:12px;font-weight:650}
+.go:hover{background:#1a4a5b}
+.action-row{gap:7px;margin:11px 0 25px}
+.mini-action,.privacy-toggle{
+ background:transparent;border:1px solid rgba(139,180,196,.17);
+ border-radius:8px;color:#a8bac4;padding:7px 11px;font-size:11px;
+}
+.mini-action:hover{border-color:rgba(114,213,232,.42);color:#e0f2f5;background:rgba(20,51,64,.35)}
+.privacy-toggle{gap:7px}
+.privacy-toggle input{width:12px;height:12px}
+.recent-panel{margin:0 0 24px;padding:13px 14px;border:1px solid rgba(139,180,196,.12);border-radius:11px;background:rgba(10,24,34,.52)}
+.recent-panel .section-head{margin-bottom:9px}
+.section-head strong{font-size:10px;letter-spacing:.17em;color:#aebfc8}
+.text-button{padding:3px 5px;color:#85bccc}
+.recent-list{gap:6px}
+.recent-site{border-radius:7px;background:#0d202c;border-color:rgba(139,180,196,.13);padding:7px 9px;color:#c2d0d7}
+.empty-recent{font-size:11px;color:#7f929e}
+.search-options{gap:7px;margin:0 0 28px;font-size:9px;letter-spacing:.06em}
+.pill{border-radius:6px;padding:5px 8px;background:rgba(13,29,40,.5)}
+.section{margin-top:0}
+.section-head{margin-bottom:10px}
+.section-head span{font-size:9px;letter-spacing:.09em;color:#758b98}
+.grid{gap:9px}
+.shortcut{
+ min-height:82px;padding:12px;border-radius:9px;
+ background:rgba(11,25,35,.76);border-color:rgba(139,180,196,.14);
+ gap:6px;transition:background .16s,border-color .16s;
+}
+.shortcut:hover{background:#102633;border-color:rgba(114,213,232,.36)}
+.site-icon{width:24px;height:24px;border-radius:6px;background:#122f3d;color:#a9e5ef;border:1px solid rgba(114,213,232,.12)}
+.shortcut b{font-size:12px;font-weight:620;letter-spacing:.005em}
+.shortcut small{font-size:10px;color:#8295a1}
+.notice{margin-top:21px;color:#738793;font-size:10px;line-height:1.65;max-width:560px}
+.bottom{border-color:rgba(139,180,196,.1);color:#71838e;font-size:9px}
+.dot{background:#77b8c8;box-shadow:none}
+.modal{border-color:rgba(114,180,199,.27);border-radius:14px;background:#0b1822;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.modal h2{font-size:20px;font-weight:560;letter-spacing:-.02em}
+.modal p{line-height:1.6}
+.owner-note{border-radius:9px;background:#09141d;border-color:rgba(139,180,196,.13);line-height:1.55}
+.account-input{border-radius:8px}
+button:focus-visible,input:focus-visible{outline:2px solid rgba(114,213,232,.8);outline-offset:3px}
+@media(max-width:600px){
+ .shell{padding:10px 15px 20px}
+ .top{padding-bottom:13px}
+ .main{padding:32px 0 30px}
+ .orb{width:94px;margin-bottom:19px}
+ .main h1{font-size:34px}
+ .tagline{font-size:12px;margin-bottom:21px}
+ .recent-panel{padding:11px;margin-bottom:20px}
+ .shortcut{min-height:77px;padding:10px}
+ .bottom{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -66,15 +169,15 @@ body{background:radial-gradient(ellipse at 50% 5%,rgba(17,65,83,.42),transparent
 <nav class="tabs" aria-label="Workspace tabs"><button class="tab active">⌂ Home</button><button class="tab" id="newTab">＋ New tab</button></nav>
 <main class="main">
  <div class="orb" aria-hidden="true"><svg class="nova-symbol" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="118" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".42"/><path d="M150 24 A126 126 0 0 1 275 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M150 276 A126 126 0 0 1 25 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/><ellipse cx="150" cy="150" rx="137" ry="48" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7" transform="rotate(-18 150 150)"/><path d="M73 91 A105 105 0 0 1 224 68" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M228 210 A105 105 0 0 1 82 231" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 10"/><circle cx="150" cy="150" r="42" fill="none" stroke="currentColor" stroke-width="2" opacity=".75"/><path d="M150 117 V183 M117 150 H183" stroke="currentColor" stroke-width="1.5" opacity=".5"/><circle cx="150" cy="150" r="13" fill="currentColor"/><circle cx="263" cy="114" r="4" fill="currentColor"/><circle cx="54" cy="191" r="3" fill="currentColor"/></svg></div>
- <div class="eyebrow">NOVA // FIRST EXPERIENCE</div>
+ <div class="eyebrow">NOVA FIRST</div>
  <h1>Where to next?</h1>
- <p class="tagline">A clearer way to explore the web and think with AI.</p>
+ <p class="tagline">A quieter space for the things you want to find.</p>
  <form class="search" id="searchForm"><input id="address" autocomplete="off" placeholder="Search the web or enter an address" aria-label="Search or enter website address"><button class="go" type="submit">Go ↗</button></form>
  <div class="action-row"><button class="mini-action" id="talkBtn" type="button">◉ Talk</button><button class="mini-action" id="starBtn" type="button" aria-label="Save current address">☆</button><label class="privacy-toggle"><input id="hiddenMode" type="checkbox"><span>Hidden <b id="hiddenState">Off</b></span></label></div>
  <section class="recent-panel" id="recentPanel"><div class="section-head"><strong>RECENT SITES</strong><button class="text-button" id="clearRecent" type="button">Clear</button></div><div id="recentList" class="recent-list"><span class="empty-recent">Your recent sites will appear here.</span></div></section>
  <aside class="menu-panel" id="menuPanel" hidden><button type="button" data-menu="recent">Recent sites</button><button type="button" data-menu="saved">Saved sites</button><button type="button" data-menu="account">Account</button><button type="button" data-menu="about">About NOVA</button></aside>
- <div class="search-options"><span class="pill">WEB SEARCH</span><span class="pill">AI ASSISTANT · COMING SOON</span></div>
- <section class="section"><div class="section-head"><strong>QUICK ACCESS</strong><span>YOUR STARTING POINT</span></div>
+ <div class="search-options"><span class="pill">WEB SEARCH</span><span class="pill">AI · NOT CONNECTED</span></div>
+ <section class="section"><div class="section-head"><strong>QUICK ACCESS</strong><span>FREQUENTLY USED</span></div>
  <div class="grid">
   <button class="shortcut" data-url="https://www.google.com"><span class="site-icon">G</span><b>Google</b><small>Search engine</small></button>
   <button class="shortcut" data-url="https://www.youtube.com"><span class="site-icon">▶</span><b>YouTube</b><small>Video</small></button>
@@ -83,7 +186,7 @@ body{background:radial-gradient(ellipse at 50% 5%,rgba(17,65,83,.42),transparent
  </div></section>
  <p class="notice">NOVA First is an early build. Web destinations open in your browser; AI, account sign-in and subscription services will be connected through a secure backend before being advertised as available.</p>
 </main>
-<footer class="bottom"><span>© 2026 ODD CO. · NOVA FIRST</span><span class="status"><i class="dot"></i> CORE INTERFACE · LOCAL</span></footer>
+<footer class="bottom"><span>© 2026 ODD CO. · NOVA FIRST</span><span class="status"><i class="dot"></i> BROWSER SHELL · LOCAL</span></footer>
 </div>
 <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><button class="close" id="closeModal" aria-label="Close">×</button><h2 id="modalTitle">NOVA account</h2><p>Sign in or create an account. Accounts stay on this device.</p><div class="account-tabs"><button type="button" class="mode active" data-mode="signin">Sign in</button><button type="button" class="mode" data-mode="create">Create account</button></div><form id="localAccountForm"><label class="field-label" for="accountName">Username</label><input id="accountName" class="account-input" autocomplete="username" required minlength="3" maxlength="24"><label class="field-label" for="accountPassword">Password</label><input id="accountPassword" class="account-input" type="password" autocomplete="current-password" required minlength="8"><button class="go" type="submit" id="accountSubmit">Sign in</button></form><p class="account-message" id="accountMessage" aria-live="polite"></p><div class="owner-note">Device-only preview. Accounts do not sync between devices and do not activate subscriptions or owner privileges.</div></div></div>
 <script>
