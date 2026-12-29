@@ -589,7 +589,103 @@ body:after{
  .mark,.orb{animation:none!important}
 }
 
-</style>
+
+
+/* NOVA holographic depth pass II — physical layers, optical parallax and instrument detailing */
+.shell{perspective:1200px}
+.top{
+ background:linear-gradient(180deg,rgba(0,217,255,.025),transparent 75%);
+}
+.top,.tabs,.main,.bottom{position:relative}
+.top:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(0,217,255,.3) 18%,rgba(0,217,255,.08) 78%,transparent);
+ pointer-events:none;
+}
+.tabs{border-bottom:1px solid rgba(0,217,255,.1)}
+.tab{position:relative;transition:color .2s,border-color .2s,background .2s}
+.tab.active:after{
+ content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:1px;
+ background:#00d9ff;box-shadow:0 0 9px rgba(0,217,255,.65);
+}
+.main:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ left:50%;top:5%;width:min(1120px,130vw);height:82%;
+ transform:translateX(-50%) perspective(700px) rotateX(57deg);
+ transform-origin:50% 0;
+ background:
+  linear-gradient(rgba(0,217,255,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,217,255,.045) 1px,transparent 1px);
+ background-size:42px 42px;
+ mask-image:linear-gradient(180deg,rgba(0,0,0,.8),transparent 85%);
+ -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.8),transparent 85%);
+}
+.orb{
+ transform-style:preserve-3d;
+ background:
+  radial-gradient(circle at 34% 25%,rgba(165,247,255,.2),transparent 22%),
+  radial-gradient(circle at 50% 50%,rgba(0,217,255,.13),transparent 52%),
+  linear-gradient(145deg,rgba(11,37,48,.96),rgba(2,8,13,.98) 68%);
+ border-color:rgba(0,217,255,.8);
+ box-shadow:inset 0 2px 12px rgba(210,250,255,.1),inset 0 -12px 24px rgba(0,0,0,.55),0 0 26px rgba(0,217,255,.12);
+}
+.orb:before{
+ inset:-13px;border:1px solid rgba(0,217,255,.52);
+ box-shadow:0 0 18px rgba(0,217,255,.13),inset 0 0 16px rgba(0,217,255,.08);
+}
+.orb:after{
+ inset:-23px;border:1px dashed rgba(0,217,255,.28);
+}
+.mark{
+ box-shadow:inset 0 2px 8px rgba(200,250,255,.08),inset 0 -8px 14px rgba(0,0,0,.4),0 0 18px rgba(0,217,255,.09);
+}
+.search,.recent-panel,.ai-panel,.shortcut,.dock-sheet,.dock-trigger{
+ position:relative;
+ box-shadow:inset 0 1px rgba(190,245,255,.07),inset 0 -1px rgba(0,0,0,.48),0 8px 24px rgba(0,0,0,.2);
+}
+.search:after,.recent-panel:after,.ai-panel:after{
+ content:"";position:absolute;inset:0;border:1px solid rgba(0,217,255,.055);
+ pointer-events:none;
+}
+.shortcut{
+ background:
+  linear-gradient(118deg,rgba(0,217,255,.055),transparent 44%),
+  linear-gradient(180deg,rgba(11,29,39,.92),rgba(3,10,15,.94));
+}
+.shortcut:after{
+ content:"";position:absolute;right:0;top:0;width:1px;height:100%;
+ background:linear-gradient(180deg,rgba(0,217,255,.42),transparent 72%);
+ opacity:.55;pointer-events:none;
+}
+.shortcut:hover{
+ transform:translateY(-2px);
+ box-shadow:inset 0 1px rgba(190,245,255,.1),0 0 18px rgba(0,217,255,.08);
+}
+.section-head{position:relative}
+.section-head:after{
+ content:"";height:1px;flex:1;margin-left:14px;
+ background:linear-gradient(90deg,rgba(0,217,255,.2),transparent);
+}
+.section-head span{margin-left:12px}
+.dock-trigger{
+ background:linear-gradient(180deg,rgba(8,27,37,.97),rgba(2,8,13,.98));
+ border-color:rgba(0,217,255,.72);
+ box-shadow:inset 0 1px rgba(210,250,255,.12),0 0 18px rgba(0,217,255,.1);
+}
+@media(prefers-reduced-motion:no-preference){
+ .orb:before{animation:holo-ring-a 16s linear infinite}
+ .orb:after{animation:holo-ring-b 24s linear infinite}
+ .shortcut{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+ .dock-trigger{transition:box-shadow .3s ease,border-color .3s ease}
+}
+@keyframes holo-ring-a{to{transform:rotateX(68deg) rotateZ(342deg)}}
+@keyframes holo-ring-b{to{transform:rotateX(68deg) rotateZ(-336deg)}}
+@media(max-width:600px){
+ .main:before{width:150vw;top:0;background-size:34px 34px}
+ .orb:before{inset:-10px}.orb:after{inset:-18px}
+ .shortcut:hover{transform:none}
+}
+\n</style>
 </head>
 <body>
 <div class="shell">
@@ -643,7 +739,7 @@ const recentKey='nova-first-recent-v1',savedKey='nova-first-saved-v1',hiddenKey=
 let hiddenMode=localStorage.getItem(hiddenKey)==='1',accountMode='signin';
 const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};
 function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
-function normalise(value){let q=value.trim();if(!q)return '';if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))return 'https://'+q;return 'https://www.google.com/search?q='+encodeURIComponent(q)}
+function normalise(value){let q=value.trim();if(!q)return '';if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))return 'https://'+q;return 'https://duckduckgo.com/?q='+encodeURIComponent(q)}
 function addRecent(url){if(hiddenMode)return;let list=[url,...read(recentKey).filter(x=>x!==url)].slice(0,8);write(recentKey,list);renderRecent()}
 function navigate(value){const url=normalise(value);if(!url)return;addRecent(url);const tab=document.createElement('button');tab.className='tab active';tab.type='button';tab.textContent=url.replace(/^https?:\/\//,'').split('/')[0].slice(0,22);document.querySelectorAll('#workspaceTabs .tab').forEach(x=>x.classList.remove('active'));document.getElementById('newTab').before(tab);tab.addEventListener('click',()=>window.open(url,'_blank','noopener,noreferrer'));window.open(url,'_blank','noopener,noreferrer')}
 form.addEventListener('submit',e=>{e.preventDefault();navigate(input.value)});
