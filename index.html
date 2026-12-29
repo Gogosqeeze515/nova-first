@@ -354,6 +354,32 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--cyan);outline-o
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 
+
+/* CP GRID BG — spatial coordinate field */
+body{position:relative;isolation:isolate;overflow-x:hidden}
+body:before{
+ content:"";
+ position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background-image:
+  linear-gradient(rgba(0,217,255,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,217,255,.055) 1px,transparent 1px),
+  linear-gradient(rgba(0,217,255,.018) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,217,255,.018) 1px,transparent 1px);
+ background-size:64px 64px,64px 64px,16px 16px,16px 16px;
+ background-position:center center;
+ opacity:.42;
+ mask-image:radial-gradient(ellipse at 50% 42%,#000 12%,rgba(0,0,0,.82) 48%,transparent 88%);
+ -webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 12%,rgba(0,0,0,.82) 48%,transparent 88%);
+}
+body:after{
+ content:"";
+ position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(180deg,transparent 0%,rgba(0,217,255,.018) 49.8%,transparent 50.2%),
+  radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(2,6,9,.48) 100%);
+ opacity:.8;
+}
+
 </style>
 </head>
 <body>
