@@ -685,6 +685,24 @@ body:after{
  .orb:before{inset:-10px}.orb:after{inset:-18px}
  .shortcut:hover{transform:none}
 }
+\n
+
+/* In-page search workspace */
+.nova-results{
+ width:100%;margin:0 0 24px;padding:18px;
+ border:1px solid rgba(0,217,255,.32);
+ background:linear-gradient(145deg,rgba(0,217,255,.055),rgba(4,12,18,.94) 48%,rgba(2,8,13,.97));
+ box-shadow:inset 0 1px rgba(190,245,255,.07),0 12px 32px rgba(0,0,0,.24);
+ position:relative;overflow:hidden;
+}
+.nova-results[hidden]{display:none}
+.nova-results:before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(180deg,#00d9ff,rgba(0,217,255,.05))}
+.nova-results-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.nova-results-kicker{font-size:10px;letter-spacing:.18em;color:var(--cyan)}
+.nova-results-state{font-size:9px;color:var(--orange);letter-spacing:.12em}
+.nova-results h2{font-size:18px;font-weight:600;margin:13px 0 5px;color:var(--text)}
+#novaResultsQuery{margin:0 0 14px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.nova-results-message{padding:13px;border:1px solid var(--line);background:rgba(2,6,9,.52);font-size:12px;line-height:1.7;color:var(--text)}
 \n</style>
 </head>
 <body>
@@ -700,6 +718,13 @@ body:after{
  <h1 id="modeTitle">Where to next?</h1>
  <p class="tagline" id="modeTagline">A quieter space for the things you want to find.</p>
  <form class="search" id="searchForm"><input id="address" autocomplete="off" placeholder="Search the web or enter an address" aria-label="Search or enter website address"><button class="go" type="submit">Go ↗</button></form>
+
+ <section class="nova-results" id="novaResults" hidden aria-live="polite">
+  <div class="nova-results-top"><span class="nova-results-kicker">NOVA WORKSPACE</span><span class="nova-results-state">LOCAL VIEW</span></div>
+  <h2 id="novaResultsTitle">Search</h2>
+  <p id="novaResultsQuery"></p>
+  <div class="nova-results-message" id="novaResultsMessage">Your search will appear here.</div>
+ </section>
  <div class="action-row"><button class="mini-action" id="talkBtn" type="button">◉ Talk</button><button class="mini-action" id="starBtn" type="button" aria-label="Save current address">☆</button><label class="privacy-toggle"><input id="hiddenMode" type="checkbox"><span>Hidden <b id="hiddenState">Off</b></span></label></div>
  <section class="recent-panel" id="recentPanel"><div class="section-head"><strong>RECENT SITES</strong><button class="text-button" id="clearRecent" type="button">Clear</button></div><div id="recentList" class="recent-list"><span class="empty-recent">Your recent sites will appear here.</span></div></section>
  <aside class="menu-panel" id="menuPanel" hidden><button type="button" data-menu="recent">Recent sites</button><button type="button" data-menu="saved">Saved sites</button><button type="button" data-menu="account">Account</button><button type="button" data-menu="about">About NOVA</button></aside>
@@ -742,7 +767,29 @@ function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
 function normalise(value){let q=value.trim();if(!q)return '';if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))return 'https://'+q;return 'https://duckduckgo.com/?q='+encodeURIComponent(q)}
 function addRecent(url){if(hiddenMode)return;let list=[url,...read(recentKey).filter(x=>x!==url)].slice(0,8);write(recentKey,list);renderRecent()}
 function navigate(value){const url=normalise(value);if(!url)return;addRecent(url);const tab=document.createElement('button');tab.className='tab active';tab.type='button';tab.textContent=url.replace(/^https?:\/\//,'').split('/')[0].slice(0,22);document.querySelectorAll('#workspaceTabs .tab').forEach(x=>x.classList.remove('active'));document.getElementById('newTab').before(tab);tab.addEventListener('click',()=>window.open(url,'_blank','noopener,noreferrer'));window.open(url,'_blank','noopener,noreferrer')}
-form.addEventListener('submit',e=>{e.preventDefault();navigate(input.value)});
+const resultsView=document.getElementById('novaResults');
+function showSearchNotice(query,title,message){
+ resultsView.hidden=false;
+ document.getElementById('novaResultsTitle').textContent=title;
+ document.getElementById('novaResultsQuery').textContent='QUERY  /  '+query;
+ document.getElementById('novaResultsMessage').textContent=message;
+ resultsView.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function isWebAddress(value){
+ const q=value.trim();
+ return /^https?:\\/\\//i.test(q)||/^[\\w-]+(\\.[\\w-]+)+(\\/.*)?$/.test(q);
+}
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const query=input.value.trim();
+ if(!query)return;
+ if(isWebAddress(query)){navigate(query);return}
+ if(currentMode==='ai'){
+  showSearchNotice(query,'NOVA AI','NOVA AI is not connected to a live model yet. Your question has been kept inside NOVA; the next step is connecting its secure AI backend.');
+ }else{
+  showSearchNotice(query,'NOVA SEARCH','Your query is staying inside NOVA. A live web-search provider is not connected yet, so this preview cannot retrieve real web results. We will connect the search service before enabling result cards.');
+ }
+});
 document.querySelectorAll('[data-url]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.url;navigate(b.dataset.url)}));
 
 let tabCount=0;
