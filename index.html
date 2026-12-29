@@ -725,8 +725,8 @@ body:after{
 
 \n
 /* NOVA AI compact viewport: keep the complete working interface on one phone screen. */
-body.nova-ai-mode{min-height:100svh;overflow-y:hidden}
-body.nova-ai-mode .shell{min-height:100svh;height:100svh;overflow:hidden;padding-top:7px;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+html.nova-ai-mode,body.nova-ai-mode{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}body.nova-ai-mode{position:fixed;inset:0;min-height:0}
+body.nova-ai-mode .shell{position:fixed;inset:0;width:100%;max-width:none;min-height:0;height:100dvh;height:100svh;overflow:hidden;padding:7px 12px calc(8px + env(safe-area-inset-bottom));}
 body.nova-ai-mode .top{padding:2px 2px 6px}
 body.nova-ai-mode .tabs{padding:0 0 5px;min-height:0}
 body.nova-ai-mode .main{flex:1;min-height:0;overflow:hidden;padding:4px 0 4px;display:flex;gap:0}
@@ -819,9 +819,9 @@ body.nova-ai-mode .bottom{display:none}
 <script>
 const form=document.getElementById('searchForm'),input=document.getElementById('address');
 let currentMode='browser';
-function setMode(mode){currentMode=mode;const ai=mode==='ai';document.body.classList.toggle('nova-ai-mode',ai);document.getElementById('modeEyebrow').textContent=ai?'NOVA FIRST · AI':'NOVA FIRST · BROWSER';document.getElementById('modeTitle').textContent=ai?'What can I help you think through?':'Where to next?';document.getElementById('modeTagline').textContent=ai?'Ask a question or start with an idea.':'A quieter space for the things you want to find.';document.getElementById('address').placeholder=ai?'Ask NOVA anything…':'Search the web or enter an address';document.getElementById('modePill').textContent=ai?'AI MODE · LIVE':'BROWSER MODE';document.getElementById('aiPanel').hidden=!ai;document.querySelectorAll('.mode-trigger').forEach(b=>b.setAttribute('aria-label',ai?'Switch to browser mode':'Switch to AI mode'));document.getElementById('heroLogo').classList.toggle('ai-active',ai)}
+function setMode(mode){currentMode=mode;const ai=mode==='ai';document.documentElement.classList.toggle('nova-ai-mode',ai);document.body.classList.toggle('nova-ai-mode',ai);document.getElementById('modeEyebrow').textContent=ai?'NOVA FIRST · AI':'NOVA FIRST · BROWSER';document.getElementById('modeTitle').textContent=ai?'What can I help you think through?':'Where to next?';document.getElementById('modeTagline').textContent=ai?'Ask a question or start with an idea.':'A quieter space for the things you want to find.';document.getElementById('address').placeholder=ai?'Ask NOVA anything…':'Search the web or enter an address';document.getElementById('modePill').textContent=ai?'AI MODE · LIVE':'BROWSER MODE';document.getElementById('aiPanel').hidden=!ai;document.querySelectorAll('.mode-trigger').forEach(b=>b.setAttribute('aria-label',ai?'Switch to browser mode':'Switch to AI mode'));document.getElementById('heroLogo').classList.toggle('ai-active',ai)}
 // Capture logo taps at document level as well, so SVG/ring layers cannot swallow the interaction.
-function activateNOVAAI(){setMode('ai');document.getElementById('address').focus();document.getElementById('aiPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function activateNOVAAI(){setMode('ai');}
 window.NOVA_OPEN_AI=activateNOVAAI;
 document.addEventListener('click',event=>{const logo=event.target.closest('#heroLogo, #headerLogo');if(logo){event.preventDefault();activateNOVAAI();}},true);
 // Direct handlers remain as a fallback for standard click activation.
