@@ -453,6 +453,142 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(min-width:800px){.nova-dock{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.dock-sheet{bottom:calc(72px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.dock-trigger,.dock-sheet{scroll-behavior:auto}}
 
+
+
+/* NOVA holographic depth pass — layered optics, restrained instrument detail */
+:root{
+ --holo-cyan:#00d9ff;
+ --holo-line:rgba(0,217,255,.22);
+ --holo-glass:rgba(4,12,18,.68);
+}
+body{
+ position:relative;
+ background-color:#020609;
+ background-image:
+  radial-gradient(ellipse at 50% 34%,rgba(0,217,255,.085),transparent 42%),
+  radial-gradient(ellipse at 8% 92%,rgba(0,105,132,.075),transparent 38%),
+  radial-gradient(ellipse at 94% 8%,rgba(0,105,132,.055),transparent 34%);
+}
+body:before{
+ opacity:.52;
+ background-image:
+  linear-gradient(rgba(0,217,255,.065) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,217,255,.065) 1px,transparent 1px),
+  linear-gradient(rgba(0,217,255,.022) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,217,255,.022) 1px,transparent 1px);
+ background-size:72px 72px,72px 72px,18px 18px,18px 18px;
+ mask-image:radial-gradient(ellipse at 50% 44%,#000 8%,rgba(0,0,0,.88) 54%,transparent 92%);
+ -webkit-mask-image:radial-gradient(ellipse at 50% 44%,#000 8%,rgba(0,0,0,.88) 54%,transparent 92%);
+}
+body:after{
+ opacity:.72;
+ background:
+  repeating-linear-gradient(180deg,rgba(145,235,255,.018) 0,rgba(145,235,255,.018) 1px,transparent 1px,transparent 4px),
+  linear-gradient(90deg,transparent 0%,rgba(0,217,255,.018) 50%,transparent 100%),
+  radial-gradient(ellipse at 50% 48%,transparent 34%,rgba(2,6,9,.62) 100%);
+}
+.shell{position:relative;z-index:1}
+.top{
+ position:relative;
+ border-bottom-color:rgba(0,217,255,.2);
+}
+.top:after{
+ content:"";position:absolute;left:0;bottom:-1px;width:clamp(72px,15vw,190px);height:1px;
+ background:linear-gradient(90deg,rgba(0,217,255,.8),rgba(0,217,255,0));
+ pointer-events:none;
+}
+.mark,.orb{
+ position:relative;
+ background:
+  radial-gradient(circle at 36% 28%,rgba(0,217,255,.11),transparent 48%),
+  linear-gradient(145deg,rgba(9,25,34,.86),rgba(2,8,13,.94));
+ border-color:rgba(0,217,255,.55);
+ box-shadow:inset 0 0 22px rgba(0,217,255,.055),0 0 22px rgba(0,217,255,.045);
+}
+.orb{
+ isolation:isolate;
+}
+.orb:before,.orb:after{
+ content:"";position:absolute;pointer-events:none;border-radius:50%;
+}
+.orb:before{
+ inset:-9px;border:1px solid rgba(0,217,255,.32);
+ box-shadow:0 0 12px rgba(0,217,255,.08),inset 0 0 10px rgba(0,217,255,.045);
+}
+.orb:after{
+ inset:-17px;border:1px dashed rgba(0,217,255,.2);
+ opacity:.72;
+}
+.orb .nova-symbol{
+ filter:drop-shadow(0 0 5px rgba(0,217,255,.48)) drop-shadow(0 0 15px rgba(0,217,255,.12));
+}
+.search,.recent-panel,.ai-panel,.shortcut,.modal,.dock-sheet{
+ background-color:var(--holo-glass);
+ border-color:rgba(0,217,255,.2);
+ backdrop-filter:blur(20px) saturate(125%);
+ -webkit-backdrop-filter:blur(20px) saturate(125%);
+}
+.search{
+ position:relative;
+ overflow:hidden;
+}
+.search:before{
+ content:"";position:absolute;left:12px;right:12px;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(0,217,255,.42),transparent);
+ pointer-events:none;
+}
+.search:focus-within{
+ border-color:rgba(0,217,255,.76);
+ box-shadow:0 0 0 1px rgba(0,217,255,.1),0 0 24px rgba(0,217,255,.07),inset 0 0 18px rgba(0,217,255,.025);
+}
+.shortcut{
+ position:relative;
+ overflow:hidden;
+}
+.shortcut:before{
+ content:"";position:absolute;top:0;left:12px;right:12px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(0,217,255,.24),transparent);
+ pointer-events:none;
+}
+.shortcut:hover{
+ border-color:rgba(0,217,255,.48);
+ background-color:rgba(5,19,27,.88);
+}
+.section-head strong{color:#b5c8d1}
+.eyebrow{text-shadow:0 0 12px rgba(0,217,255,.24)}
+.brand-name{text-shadow:0 0 14px rgba(0,217,255,.09)}
+.tab.active{
+ border-color:rgba(0,217,255,.42);
+ box-shadow:inset 0 -1px rgba(0,217,255,.28);
+}
+.dock-trigger{
+ border-color:rgba(0,217,255,.56);
+ box-shadow:inset 0 1px rgba(255,255,255,.035),0 0 18px rgba(0,217,255,.055);
+}
+.dock-sheet{
+ box-shadow:0 0 0 1px rgba(0,217,255,.035),0 18px 55px rgba(0,0,0,.42);
+}
+@media(prefers-reduced-motion:no-preference){
+ .mark{animation:holo-mark-breathe 7s ease-in-out infinite}
+ .orb{animation:holo-orb-breathe 8s ease-in-out infinite}
+ .search:focus-within:before{animation:holo-sweep 2.8s ease-in-out infinite}
+}
+@keyframes holo-mark-breathe{
+ 0%,100%{box-shadow:inset 0 0 18px rgba(0,217,255,.045),0 0 12px rgba(0,217,255,.025)}
+ 50%{box-shadow:inset 0 0 24px rgba(0,217,255,.095),0 0 22px rgba(0,217,255,.075)}
+}
+@keyframes holo-orb-breathe{
+ 0%,100%{box-shadow:inset 0 0 22px rgba(0,217,255,.045),0 0 18px rgba(0,217,255,.035)}
+ 50%{box-shadow:inset 0 0 30px rgba(0,217,255,.09),0 0 30px rgba(0,217,255,.085)}
+}
+@keyframes holo-sweep{
+ 0%,100%{opacity:.35;transform:translateX(-5%)}
+ 50%{opacity:1;transform:translateX(5%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .mark,.orb{animation:none!important}
+}
+
 </style>
 </head>
 <body>
