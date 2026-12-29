@@ -838,7 +838,8 @@ form.addEventListener('submit',e=>{
  }else if(NOVA_SEARCH_ENDPOINT){
   runWebSearch(query);
  }else{
-  navigate(query);
+  showSearchNotice(query,'SEARCH CONNECTION REQUIRED','NOVA web search is not connected yet. Deploy the Cloudflare Worker and add its /search URL to NOVA_SEARCH_ENDPOINT to enable in-app results.');
+  document.querySelector('.nova-results-state').textContent='OFFLINE';
  }
 });
 document.querySelectorAll('[data-url]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.url;navigate(b.dataset.url)}));
