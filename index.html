@@ -687,6 +687,19 @@ body:after{
 }
 \n
 
+.nova-ai-live{float:right;color:var(--cyan);font-size:9px;letter-spacing:.1em}
+.nova-chat-log{display:flex;flex-direction:column;gap:11px;max-height:min(48vh,440px);overflow:auto;padding:12px 2px}
+.nova-chat-empty{color:var(--muted);font-size:12px;padding:8px 2px}
+.nova-chat-message{padding:11px 13px;border:1px solid var(--line);background:rgba(2,6,9,.5);max-width:100%}
+.nova-chat-message.from-user{border-left:2px solid var(--gold);background:rgba(255,201,77,.035)}
+.nova-chat-message.from-nova{border-left:2px solid var(--cyan)}
+.nova-chat-label{display:block;font-size:9px;letter-spacing:.16em;color:var(--cyan);margin-bottom:5px}
+.from-user .nova-chat-label{color:var(--gold)}
+.nova-chat-content{font-size:12px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.nova-chat-message.is-pending .nova-chat-content{color:var(--muted)}
+.nova-chat-message.is-error .nova-chat-label{color:var(--orange)}
+.nova-chat-foot{border-top:1px solid var(--line);padding-top:9px;color:var(--muted);font-size:9px;letter-spacing:.08em}
+#address:disabled{opacity:.55}
 /* In-page search workspace */
 .nova-results{
  width:100%;margin:0 0 24px;padding:18px;
@@ -735,8 +748,12 @@ body:after{
  <div class="action-row"><button class="mini-action" id="talkBtn" type="button">◉ Talk</button><button class="mini-action" id="starBtn" type="button" aria-label="Save current address">☆</button><label class="privacy-toggle"><input id="hiddenMode" type="checkbox"><span>Hidden <b id="hiddenState">Off</b></span></label></div>
  <section class="recent-panel" id="recentPanel"><div class="section-head"><strong>RECENT SITES</strong><button class="text-button" id="clearRecent" type="button">Clear</button></div><div id="recentList" class="recent-list"><span class="empty-recent">Your recent sites will appear here.</span></div></section>
  <aside class="menu-panel" id="menuPanel" hidden><button type="button" data-menu="recent">Recent sites</button><button type="button" data-menu="saved">Saved sites</button><button type="button" data-menu="account">Account</button><button type="button" data-menu="about">About NOVA</button></aside>
- <div class="search-options"><span class="pill" id="modePill">BROWSER MODE</span><span class="pill">AI BACKEND · NOT CONNECTED</span></div>
- <section class="ai-panel" id="aiPanel" hidden><div class="ai-heading">NOVA INTELLIGENCE</div><p>AI mode is ready for a model connection. Add a secure server-side AI endpoint to enable conversations.</p></section>
+ <div class="search-options"><span class="pill" id="modePill">BROWSER MODE</span><span class="pill" id="aiBackendStatus">AI BACKEND · CONNECTED</span></div>
+ <section class="ai-panel" id="aiPanel" hidden>
+  <div class="ai-heading">NOVA INTELLIGENCE <span class="nova-ai-live">● LIVE MODEL</span></div>
+  <div class="nova-chat-log" id="novaChatLog" aria-live="polite"><div class="nova-chat-empty">NOVA is online. Ask a question to begin.</div></div>
+  <div class="nova-chat-foot">Powered by Cloudflare Workers AI · GLM 4.7 Flash</div>
+ </section>
  <section class="section"><div class="section-head"><strong>QUICK ACCESS</strong><span>FREQUENTLY USED</span></div>
  <div class="grid">
   <button class="shortcut" data-url="https://www.google.com"><span class="site-icon"><img src="https://www.google.com/s2/favicons?domain=google.com&sz=64" alt="" loading="lazy"></span><b>Google</b><small>Search engine</small></button>
@@ -764,7 +781,7 @@ body:after{
 <script>
 const form=document.getElementById('searchForm'),input=document.getElementById('address');
 let currentMode='browser';
-function setMode(mode){currentMode=mode;const ai=mode==='ai';document.getElementById('modeEyebrow').textContent=ai?'NOVA FIRST · AI':'NOVA FIRST · BROWSER';document.getElementById('modeTitle').textContent=ai?'What can I help you think through?':'Where to next?';document.getElementById('modeTagline').textContent=ai?'Ask a question or start with an idea.':'A quieter space for the things you want to find.';document.getElementById('address').placeholder=ai?'AI is not connected yet — enter a web search instead':'Search the web or enter an address';document.getElementById('modePill').textContent=ai?'AI MODE · PREVIEW':'BROWSER MODE';document.getElementById('aiPanel').hidden=!ai;document.querySelectorAll('.mode-trigger').forEach(b=>b.setAttribute('aria-label',ai?'Switch to browser mode':'Switch to AI mode'));document.getElementById('heroLogo').classList.toggle('ai-active',ai)}
+function setMode(mode){currentMode=mode;const ai=mode==='ai';document.getElementById('modeEyebrow').textContent=ai?'NOVA FIRST · AI':'NOVA FIRST · BROWSER';document.getElementById('modeTitle').textContent=ai?'What can I help you think through?':'Where to next?';document.getElementById('modeTagline').textContent=ai?'Ask a question or start with an idea.':'A quieter space for the things you want to find.';document.getElementById('address').placeholder=ai?'Ask NOVA anything…':'Search the web or enter an address';document.getElementById('modePill').textContent=ai?'AI MODE · LIVE':'BROWSER MODE';document.getElementById('aiPanel').hidden=!ai;document.querySelectorAll('.mode-trigger').forEach(b=>b.setAttribute('aria-label',ai?'Switch to browser mode':'Switch to AI mode'));document.getElementById('heroLogo').classList.toggle('ai-active',ai)}
 document.querySelectorAll('.mode-trigger').forEach(b=>b.addEventListener('click',()=>setMode(currentMode==='browser'?'ai':'browser')));
 
 const recentKey='nova-first-recent-v1',savedKey='nova-first-saved-v1',hiddenKey='nova-first-hidden-v1';
@@ -776,7 +793,8 @@ function addRecent(url){if(hiddenMode)return;let list=[url,...read(recentKey).fi
 function navigate(value){const url=normalise(value);if(!url){showSearchNotice(value,'SEARCH CONNECTION REQUIRED','NOVA cannot open a search query externally. Its web-search backend is not connected yet.');document.querySelector('.nova-results-state').textContent='OFFLINE';return}addRecent(url);const tab=document.createElement('button');tab.className='tab active';tab.type='button';tab.textContent=url.replace(/^https?:\/\//,'').split('/')[0].slice(0,22);document.querySelectorAll('#workspaceTabs .tab').forEach(x=>x.classList.remove('active'));document.getElementById('newTab').before(tab);tab.addEventListener('click',()=>window.open(url,'_blank','noopener,noreferrer'));window.open(url,'_blank','noopener,noreferrer')}
 const resultsView=document.getElementById('novaResults');
 // Add your deployed Cloudflare Worker URL here, ending in /search.
-const NOVA_SEARCH_ENDPOINT='';
+const NOVA_API_BASE='https://nova-first-api.oddco-nova.workers.dev';
+const NOVA_SEARCH_ENDPOINT=NOVA_API_BASE+'/search';
 const resultsMessage=document.getElementById('novaResultsMessage');
 function renderSearchResults(query,results){
  resultsView.hidden=false;
@@ -797,6 +815,33 @@ function renderSearchResults(query,results){
   card.append(title,url,snippet);list.appendChild(card);
  });
  resultsView.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function appendChatMessage(role,text){
+ const log=document.getElementById('novaChatLog');
+ const empty=log.querySelector('.nova-chat-empty');if(empty)empty.remove();
+ const item=document.createElement('div');item.className='nova-chat-message '+(role==='user'?'from-user':'from-nova');
+ const label=document.createElement('span');label.className='nova-chat-label';label.textContent=role==='user'?'YOU':'NOVA';
+ const content=document.createElement('div');content.className='nova-chat-content';content.textContent=text;
+ item.append(label,content);log.appendChild(item);log.scrollTop=log.scrollHeight;return item;
+}
+async function runNOVAChat(message){
+ const log=document.getElementById('novaChatLog');
+ const send=appendChatMessage('user',message);
+ const pending=appendChatMessage('nova','Thinking…');pending.classList.add('is-pending');
+ input.disabled=true;
+ document.querySelector('.nova-results-state').textContent='AI ACTIVE';
+ try{
+  const response=await fetch(NOVA_API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'NOVA AI request failed.');
+  pending.querySelector('.nova-chat-content').textContent=data.answer||'The model returned an empty response.';
+  pending.classList.remove('is-pending');
+ }catch(error){
+  pending.querySelector('.nova-chat-content').textContent=error.message||'NOVA AI is temporarily unavailable.';
+  pending.classList.remove('is-pending');pending.classList.add('is-error');
+ }finally{
+  input.disabled=false;input.focus();log.scrollTop=log.scrollHeight;
+ }
 }
 async function runWebSearch(query){
  resultsView.hidden=false;
@@ -834,7 +879,7 @@ form.addEventListener('submit',e=>{
  if(!query)return;
  if(isWebAddress(query)){navigate(query);return}
  if(currentMode==='ai'){
-  showSearchNotice(query,'NOVA AI','NOVA AI is not connected to a live model yet. Your question is ready for the secure AI connection.');
+  runNOVAChat(query);
  }else if(NOVA_SEARCH_ENDPOINT){
   runWebSearch(query);
  }else{
