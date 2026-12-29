@@ -778,6 +778,84 @@ body.nova-ai-mode .bottom{display:none}
  body.nova-ai-mode .search-options,body.nova-ai-mode .ai-panel{grid-column:1 / -1}
 }
 
+
+/* SCREEN ROOM: keep the complete browser home interface inside the device viewport. */
+@media (orientation:portrait){
+ html:not(.nova-ai-mode),html:not(.nova-ai-mode) body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+ html:not(.nova-ai-mode) body{height:100dvh;position:fixed;inset:0}
+ html:not(.nova-ai-mode) .shell{
+  width:100%;height:100dvh;min-height:0;max-width:none;
+  padding:8px 12px calc(68px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;overflow:hidden;
+ }
+ html:not(.nova-ai-mode) .top{flex:0 0 auto;padding:3px 0 8px}
+ html:not(.nova-ai-mode) .mark{width:34px;height:34px;flex-basis:34px}
+ html:not(.nova-ai-mode) .mark .nova-symbol{width:26px;height:26px}
+ html:not(.nova-ai-mode) .tabs{flex:0 0 auto;min-height:0;padding:7px 0 5px;gap:5px}
+ html:not(.nova-ai-mode) .tab{padding:6px 9px;font-size:10px}
+ html:not(.nova-ai-mode) .main{
+  flex:1 1 auto;min-height:0;width:100%;max-width:900px;
+  margin:0 auto;padding:5px 0 4px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:stretch;gap:0;
+ }
+ html:not(.nova-ai-mode) .main>.orb{
+  align-self:center;width:48px;flex:0 0 48px;margin:0 auto 4px;
+ }
+ html:not(.nova-ai-mode) .main>.eyebrow{flex:0 0 auto;font-size:8px;text-align:center;line-height:1.2}
+ html:not(.nova-ai-mode) .main>h1{flex:0 0 auto;font-size:clamp(23px,6vw,29px);line-height:1.08;text-align:center;margin:3px 0}
+ html:not(.nova-ai-mode) .main>.tagline{flex:0 0 auto;font-size:10px;text-align:center;margin:0 0 7px;line-height:1.3}
+ html:not(.nova-ai-mode) .main>.search{flex:0 0 auto;min-height:42px;width:100%;padding:3px;gap:4px}
+ html:not(.nova-ai-mode) .main>.search input{min-width:0;padding:8px;font-size:12px}
+ html:not(.nova-ai-mode) .main>.search .go{min-height:34px;padding:0 13px}
+ html:not(.nova-ai-mode) .main>.action-row{flex:0 0 auto;justify-content:center;margin:6px 0}
+ html:not(.nova-ai-mode) .main>.action-row button,
+ html:not(.nova-ai-mode) .main>.action-row .privacy-toggle{padding:5px 9px;font-size:10px}
+ html:not(.nova-ai-mode) .main>.recent-panel{
+  flex:0 0 auto;min-height:0;margin:2px 0 6px;padding:7px 9px;
+ }
+ html:not(.nova-ai-mode) .recent-panel .section-head{margin:0 0 4px}
+ html:not(.nova-ai-mode) .recent-list{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ html:not(.nova-ai-mode) .recent-site{flex:0 0 auto;max-width:48%;padding:5px 7px;font-size:9px}
+ html:not(.nova-ai-mode) .main>.search-options{flex:0 0 auto;justify-content:center;gap:5px;margin:0 0 7px;font-size:8px}
+ html:not(.nova-ai-mode) .main>.search-options .pill{padding:4px 6px}
+ html:not(.nova-ai-mode) .main>.section{
+  flex:1 1 auto;min-height:0;margin:0;display:flex;flex-direction:column;overflow:hidden;
+ }
+ html:not(.nova-ai-mode) .main>.section .section-head{flex:0 0 auto;margin:0 0 5px}
+ html:not(.nova-ai-mode) .main>.section .grid{flex:1 1 auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+ html:not(.nova-ai-mode) .main>.section .shortcut{min-height:0;padding:7px 9px;gap:3px}
+ html:not(.nova-ai-mode) .main>.section .shortcut b{font-size:10px}
+ html:not(.nova-ai-mode) .main>.section .shortcut small{font-size:8px}
+ html:not(.nova-ai-mode) .main>.section .site-icon{width:19px;height:19px;flex-basis:19px}
+ html:not(.nova-ai-mode) .main>.notice{display:none}
+ html:not(.nova-ai-mode) .bottom{flex:0 0 auto;padding:6px 1px 0;font-size:8px}
+ html:not(.nova-ai-mode) .nova-dock{padding:5px 12px calc(6px + env(safe-area-inset-bottom))}
+ html:not(.nova-ai-mode) .dock-trigger{padding:8px 14px;font-size:10px}
+}
+@media (orientation:landscape){
+ html:not(.nova-ai-mode),html:not(.nova-ai-mode) body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+ html:not(.nova-ai-mode) body{height:100dvh;position:fixed;inset:0}
+ html:not(.nova-ai-mode) .shell{height:100dvh;min-height:0;max-width:none;overflow:hidden;padding:8px 20px 66px;display:flex;flex-direction:column}
+ html:not(.nova-ai-mode) .top{flex:0 0 auto;padding:3px 0 7px}
+ html:not(.nova-ai-mode) .tabs{flex:0 0 auto;padding:6px 0}
+ html:not(.nova-ai-mode) .main{flex:1;min-height:0;width:100%;max-width:1100px;margin:0 auto;padding:5px 0;overflow:hidden;display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto minmax(0,1fr);gap:4px 12px;align-content:stretch}
+ html:not(.nova-ai-mode) .main>.orb{grid-column:1;grid-row:1 / span 3;width:52px;margin:0;align-self:center}
+ html:not(.nova-ai-mode) .main>.eyebrow,html:not(.nova-ai-mode) .main>h1,html:not(.nova-ai-mode) .main>.tagline,html:not(.nova-ai-mode) .main>.search{grid-column:2}
+ html:not(.nova-ai-mode) .main>.eyebrow,html:not(.nova-ai-mode) .main>h1,html:not(.nova-ai-mode) .main>.tagline{text-align:left;margin:0}
+ html:not(.nova-ai-mode) .main>h1{font-size:25px;line-height:1.1}
+ html:not(.nova-ai-mode) .main>.tagline{font-size:10px}
+ html:not(.nova-ai-mode) .main>.search{width:100%;padding:3px}
+ html:not(.nova-ai-mode) .main>.action-row{grid-column:2;margin:0;justify-content:flex-start}
+ html:not(.nova-ai-mode) .main>.recent-panel{grid-column:2;margin:0;padding:5px 8px}
+ html:not(.nova-ai-mode) .main>.search-options{grid-column:2;margin:0}
+ html:not(.nova-ai-mode) .main>.section{grid-column:1 / -1;grid-row:7;min-height:0;overflow:hidden;margin:0}
+ html:not(.nova-ai-mode) .main>.section .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
+ html:not(.nova-ai-mode) .main>.section .shortcut{min-height:0;padding:7px}
+ html:not(.nova-ai-mode) .main>.notice{display:none}
+ html:not(.nova-ai-mode) .bottom{flex:0 0 auto;padding:5px 0 0}
+ html:not(.nova-ai-mode) .nova-dock{padding:4px 10px calc(5px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <body>
