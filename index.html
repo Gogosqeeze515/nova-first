@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07111c">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="nova-build" content="2026.12.29-r2">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./nova-icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./nova-icon.svg">
+<link rel="icon" href="./nova-icon.svg?v=20261229-r2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./nova-icon.svg?v=20261229-r2">
 <meta name="description" content="NOVA First — a focused AI browser experience by Odd Co.">
-<title>NOVA First — Odd Co.</title>
+<title>NOVA First — Odd Co. | Orbital Edition</title>
 <style>
 :root{color-scheme:dark;--bg:#050b12;--panel:#0b1723;--panel2:#102232;--line:rgba(99,190,220,.18);--cyan:#00cfff;--blue:#347bff;--muted:#8aa4b6;--text:#e8f6ff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#173b52 0,transparent 46%),radial-gradient(ellipse at 50% 62%,#0a2030 0,transparent 55%),linear-gradient(145deg,#040911,#07131f 58%,#03070d);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -45,6 +49,7 @@ button,input{font:inherit}button{color:inherit;cursor:pointer}.shell{min-height:
 </div>
 <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><button class="close" id="closeModal" aria-label="Close">×</button><h2 id="modalTitle">Your NOVA account</h2><p>Sign-in is part of the planned account system. It is not connected yet, so this preview will not collect or store a password.</p><div class="owner-note"><b>Owner account planned</b><br>Odd Official · owner entitlement to be assigned securely by the backend.</div><button class="go" id="modalOk">Understood</button></div></div>
 <script>
+// NOVA First build 2026.12.29-r2 — orbital logo and cache refresh.
 const form=document.getElementById('searchForm'),input=document.getElementById('address');
 function navigate(value){let q=value.trim();if(!q)return;let url;if(/^https?:\/\//i.test(q))url=q;else if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))url='https://'+q;else url='https://www.google.com/search?q='+encodeURIComponent(q);window.open(url,'_blank','noopener,noreferrer')}
 form.addEventListener('submit',e=>{e.preventDefault();navigate(input.value)});
