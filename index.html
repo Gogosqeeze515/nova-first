@@ -771,9 +771,9 @@ const recentKey='nova-first-recent-v1',savedKey='nova-first-saved-v1',hiddenKey=
 let hiddenMode=localStorage.getItem(hiddenKey)==='1',accountMode='signin';
 const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};
 function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
-function normalise(value){let q=value.trim();if(!q)return '';if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))return 'https://'+q;return 'https://www.google.com/search?q='+encodeURIComponent(q)}
+function normalise(value){const q=value.trim();if(!q)return '';if(/^https?:\\/\\//i.test(q))return q;if(/^[\\w-]+(\\.[\\w-]+)+(\\/.*)?$/.test(q))return 'https://'+q;return ''}
 function addRecent(url){if(hiddenMode)return;let list=[url,...read(recentKey).filter(x=>x!==url)].slice(0,8);write(recentKey,list);renderRecent()}
-function navigate(value){const url=normalise(value);if(!url)return;addRecent(url);const tab=document.createElement('button');tab.className='tab active';tab.type='button';tab.textContent=url.replace(/^https?:\/\//,'').split('/')[0].slice(0,22);document.querySelectorAll('#workspaceTabs .tab').forEach(x=>x.classList.remove('active'));document.getElementById('newTab').before(tab);tab.addEventListener('click',()=>window.open(url,'_blank','noopener,noreferrer'));window.open(url,'_blank','noopener,noreferrer')}
+function navigate(value){const url=normalise(value);if(!url){showSearchNotice(value,'SEARCH CONNECTION REQUIRED','NOVA cannot open a search query externally. Its web-search backend is not connected yet.');document.querySelector('.nova-results-state').textContent='OFFLINE';return}addRecent(url);const tab=document.createElement('button');tab.className='tab active';tab.type='button';tab.textContent=url.replace(/^https?:\/\//,'').split('/')[0].slice(0,22);document.querySelectorAll('#workspaceTabs .tab').forEach(x=>x.classList.remove('active'));document.getElementById('newTab').before(tab);tab.addEventListener('click',()=>window.open(url,'_blank','noopener,noreferrer'));window.open(url,'_blank','noopener,noreferrer')}
 const resultsView=document.getElementById('novaResults');
 // Add your deployed Cloudflare Worker URL here, ending in /search.
 const NOVA_SEARCH_ENDPOINT='';
