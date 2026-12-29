@@ -381,6 +381,33 @@ body:after{
 }
 
 
+
+/* Slow atmospheric substrate pulse: near-black to cyan-lit blue */
+body{
+ animation:nova-atmosphere 18s ease-in-out infinite alternate;
+}
+@keyframes nova-atmosphere{
+ 0%{
+  background-color:#020609;
+  background-image:
+   radial-gradient(ellipse at 50% 48%,rgba(0,217,255,.018),transparent 58%),
+   var(--nova-grid-wash,none);
+ }
+ 50%{
+  background-color:#020609;
+  background-image:
+   radial-gradient(ellipse at 50% 48%,rgba(0,217,255,.055),transparent 64%),
+   var(--nova-grid-wash,none);
+ }
+ 100%{
+  background-color:#020609;
+  background-image:
+   radial-gradient(ellipse at 50% 48%,rgba(0,217,255,.105),transparent 70%),
+   var(--nova-grid-wash,none);
+ }
+}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}}
+
 /* NOVA orbital mark — restrained mechanical motion */
 .nova-symbol{transform-origin:50% 50%;overflow:visible}
 .nova-symbol > ellipse{
