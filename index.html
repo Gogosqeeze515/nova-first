@@ -824,18 +824,22 @@ function appendChatMessage(role,text){
  const content=document.createElement('div');content.className='nova-chat-content';content.textContent=text;
  item.append(label,content);log.appendChild(item);log.scrollTop=log.scrollHeight;return item;
 }
+const novaConversation=[];
 async function runNOVAChat(message){
  const log=document.getElementById('novaChatLog');
- const send=appendChatMessage('user',message);
+ appendChatMessage('user',message);
+ novaConversation.push({role:'user',content:message});
  const pending=appendChatMessage('nova','Thinking…');pending.classList.add('is-pending');
  input.disabled=true;
  document.querySelector('.nova-results-state').textContent='AI ACTIVE';
  try{
-  const response=await fetch(NOVA_API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+  const response=await fetch(NOVA_API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:novaConversation.slice(-12)})});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||'NOVA AI request failed.');
-  pending.querySelector('.nova-chat-content').textContent=data.answer||'The model returned an empty response.';
+  const answer=data.answer||'The model returned an empty response.';
+  pending.querySelector('.nova-chat-content').textContent=answer;
   pending.classList.remove('is-pending');
+  novaConversation.push({role:'assistant',content:answer});
  }catch(error){
   pending.querySelector('.nova-chat-content').textContent=error.message||'NOVA AI is temporarily unavailable.';
   pending.classList.remove('is-pending');pending.classList.add('is-error');
