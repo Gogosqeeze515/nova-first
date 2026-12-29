@@ -380,6 +380,42 @@ body:after{
  opacity:.8;
 }
 
+
+/* NOVA orbital mark — restrained mechanical motion */
+.nova-symbol{transform-origin:50% 50%;overflow:visible}
+.nova-symbol > ellipse{
+ transform-box:view-box;transform-origin:150px 150px;
+ animation:nova-orbit-roll 18s linear infinite;
+}
+.nova-symbol > path:nth-of-type(1){
+ transform-box:view-box;transform-origin:150px 150px;
+ animation:nova-arc-turn 24s linear infinite;
+}
+.nova-symbol > path:nth-of-type(2){
+ transform-box:view-box;transform-origin:150px 150px;
+ animation:nova-arc-turn 32s linear infinite reverse;
+}
+.nova-symbol > circle:nth-of-type(2){
+ animation:nova-core-pulse 3.8s ease-in-out infinite;
+ transform-origin:150px 150px;
+}
+.nova-symbol > circle:nth-of-type(3){
+ animation:nova-beacon 2.8s ease-in-out infinite;
+}
+.nova-symbol > circle:nth-of-type(4){
+ animation:nova-beacon 2.8s ease-in-out infinite .9s;
+}
+.orb:before{animation:nova-ring-drift 20s linear infinite}
+.orb:after{animation:nova-ring-drift 28s linear infinite reverse}
+@keyframes nova-orbit-roll{to{transform:rotate(360deg)}}
+@keyframes nova-arc-turn{to{transform:rotate(360deg)}}
+@keyframes nova-core-pulse{0%,100%{opacity:.78;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes nova-beacon{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes nova-ring-drift{to{transform:rotateX(68deg) rotateZ(342deg)}}
+@media(prefers-reduced-motion:reduce){
+ .nova-symbol > ellipse,.nova-symbol > path,.nova-symbol > circle,.orb:before,.orb:after{animation:none!important}
+}
+
 </style>
 </head>
 <body>
