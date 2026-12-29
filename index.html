@@ -782,9 +782,12 @@ body:after{
 const form=document.getElementById('searchForm'),input=document.getElementById('address');
 let currentMode='browser';
 function setMode(mode){currentMode=mode;const ai=mode==='ai';document.getElementById('modeEyebrow').textContent=ai?'NOVA FIRST · AI':'NOVA FIRST · BROWSER';document.getElementById('modeTitle').textContent=ai?'What can I help you think through?':'Where to next?';document.getElementById('modeTagline').textContent=ai?'Ask a question or start with an idea.':'A quieter space for the things you want to find.';document.getElementById('address').placeholder=ai?'Ask NOVA anything…':'Search the web or enter an address';document.getElementById('modePill').textContent=ai?'AI MODE · LIVE':'BROWSER MODE';document.getElementById('aiPanel').hidden=!ai;document.querySelectorAll('.mode-trigger').forEach(b=>b.setAttribute('aria-label',ai?'Switch to browser mode':'Switch to AI mode'));document.getElementById('heroLogo').classList.toggle('ai-active',ai)}
-// Explicit handlers are attached to both NOVA logo buttons for reliable touch activation.
-document.getElementById('heroLogo').addEventListener('click',()=>setMode('ai'));
-document.getElementById('headerLogo').addEventListener('click',()=>setMode('ai'));
+// Capture logo taps at document level as well, so SVG/ring layers cannot swallow the interaction.
+function activateNOVAAI(){setMode('ai');document.getElementById('address').focus();document.getElementById('aiPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}
+document.addEventListener('click',event=>{const logo=event.target.closest('#heroLogo, #headerLogo');if(logo){event.preventDefault();activateNOVAAI();}},true);
+// Direct handlers remain as a fallback for standard click activation.
+document.getElementById('heroLogo').addEventListener('click',()=>activateNOVAAI());
+document.getElementById('headerLogo').addEventListener('click',()=>activateNOVAAI());
 document.getElementById('modePill').addEventListener('click',()=>setMode(currentMode==='browser'?'ai':'browser'));
 
 const recentKey='nova-first-recent-v1',savedKey='nova-first-saved-v1',hiddenKey='nova-first-hidden-v1';
