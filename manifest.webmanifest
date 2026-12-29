@@ -1,0 +1,19 @@
+{
+  "name": "NOVA First by Odd Co.",
+  "short_name": "NOVA",
+  "description": "A focused AI browser experience by Odd Co.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050b12",
+  "theme_color": "#07111c",
+  "icons": [
+    {
+      "src": "./nova-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
