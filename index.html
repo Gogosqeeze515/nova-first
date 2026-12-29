@@ -764,7 +764,7 @@ const recentKey='nova-first-recent-v1',savedKey='nova-first-saved-v1',hiddenKey=
 let hiddenMode=localStorage.getItem(hiddenKey)==='1',accountMode='signin';
 const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};
 function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
-function normalise(value){let q=value.trim();if(!q)return '';if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))return 'https://'+q;return ''}
+function normalise(value){let q=value.trim();if(!q)return '';if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))return 'https://'+q;return 'https://www.google.com/search?q='+encodeURIComponent(q)}
 function addRecent(url){if(hiddenMode)return;let list=[url,...read(recentKey).filter(x=>x!==url)].slice(0,8);write(recentKey,list);renderRecent()}
 function navigate(value){const url=normalise(value);if(!url)return;addRecent(url);const tab=document.createElement('button');tab.className='tab active';tab.type='button';tab.textContent=url.replace(/^https?:\/\//,'').split('/')[0].slice(0,22);document.querySelectorAll('#workspaceTabs .tab').forEach(x=>x.classList.remove('active'));document.getElementById('newTab').before(tab);tab.addEventListener('click',()=>window.open(url,'_blank','noopener,noreferrer'));window.open(url,'_blank','noopener,noreferrer')}
 const resultsView=document.getElementById('novaResults');
@@ -785,9 +785,9 @@ form.addEventListener('submit',e=>{
  if(!query)return;
  if(isWebAddress(query)){navigate(query);return}
  if(currentMode==='ai'){
-  showSearchNotice(query,'NOVA AI','NOVA AI is not connected to a live model yet. Your question has been kept inside NOVA; the next step is connecting its secure AI backend.');
+  showSearchNotice(query,'NOVA AI','NOVA AI is not connected to a live model yet. Your question is ready for the secure AI connection.');
  }else{
-  showSearchNotice(query,'NOVA SEARCH','Your query is staying inside NOVA. A live web-search provider is not connected yet, so this preview cannot retrieve real web results. We will connect the search service before enabling result cards.');
+  navigate(query);
  }
 });
 document.querySelectorAll('[data-url]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.url;navigate(b.dataset.url)}));
