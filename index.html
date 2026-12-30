@@ -1261,10 +1261,16 @@ function setNovaTheme(t,save=true){
  const root=document.documentElement;
  root.style.setProperty('--cyan',a);root.style.setProperty('--blue',b);root.style.setProperty('--bg',c);root.style.setProperty('--line',a+'66');
  root.style.setProperty('--nova-accent',a);root.style.setProperty('--nova-secondary',b);root.style.setProperty('--nova-base',c);
- const atmosphere='radial-gradient(ellipse at 50% 34%,'+a+'55,transparent 48%),radial-gradient(ellipse at 8% 92%,'+b+'55,transparent 45%),radial-gradient(ellipse at 94% 8%,'+a+'33,transparent 40%),linear-gradient(145deg,'+c+','+c+' 58%,#020609)';
- root.style.setProperty('background-color',c,'important');
- document.body.style.setProperty('background',atmosphere,'important');
+ const atmosphere='radial-gradient(ellipse at 50% 34%,'+a+'66,transparent 48%),radial-gradient(ellipse at 8% 92%,'+b+'66,transparent 45%),radial-gradient(ellipse at 94% 8%,'+a+'44,transparent 40%),linear-gradient(145deg,'+c+','+c+' 58%,'+c+')';
+ document.body.style.setProperty('background-image',atmosphere,'important');
  document.body.style.setProperty('background-color',c,'important');
+ document.body.style.setProperty('animation','none','important');
+ document.querySelectorAll('.mark,.orb').forEach(el=>{
+  el.style.setProperty('color',a,'important');
+  el.style.setProperty('border-color',a,'important');
+  el.style.setProperty('background','radial-gradient(circle at 35% 30%,'+a+'55,transparent 58%),linear-gradient(145deg,'+b+'66,'+c+')','important');
+  el.querySelectorAll('.nova-symbol').forEach(svg=>{svg.style.setProperty('color',a,'important');svg.style.setProperty('filter','drop-shadow(0 0 8px '+a+') drop-shadow(0 0 18px '+b+')','important');});
+ });
  themeInputs.accent.value=a;themeInputs.secondary.value=b;themeInputs.background.value=c;
  if(save){try{localStorage.setItem('novaFirstTheme',JSON.stringify({accent:a,secondary:b,background:c}))}catch(e){}}
 }
