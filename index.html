@@ -1269,7 +1269,7 @@ async function runNOVAChat(message){
   pending.querySelector('.nova-chat-content').textContent=error.message||'NOVA AI is temporarily unavailable.';
   pending.classList.remove('is-pending');pending.classList.add('is-error');
  }finally{
-  clearTimeout(timer);
+  
   if(etaTimer)clearInterval(etaTimer);updateEta();if(!document.getElementById('novaWorkingActivity').textContent.startsWith('Task stopped:'))etaEl.textContent='STATUS: '+(document.getElementById('novaCodeStatus').textContent.startsWith('SUCCESS')?'COMPLETE':'FINISHED')+' · TOTAL TIME: '+Math.floor((Date.now()-etaStarted)/1000)+' SECONDS';
   input.disabled=false;log.scrollTop=log.scrollHeight;
  }
@@ -1513,11 +1513,8 @@ async function requestCode(kind){
    if(!answer)throw new Error('The live stream ended without returning any code or explanation.');
    return {answer,model};
   })();
-  const result=await Promise.race([
-   operation,
-   new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error('TIMEOUT: NOVA Code did not finish within 90 seconds. Try a smaller task.'))},90000)})
-  ]);
-  let answer=result.answer;
+  const result=await operation;
+   let answer=result.answer;
   if(kind!=='explain'){
    answer=answer.replace(/^\x60\x60\x60(?:[a-z0-9_+-]+)?[ \t]*\r?\n/i,'').replace(/\r?\n\x60\x60\x60[ \t]*$/,'').trim();
    if(!answer)throw new Error('NOVA returned an empty code file.');
