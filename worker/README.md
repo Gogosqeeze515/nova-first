@@ -11,7 +11,7 @@ The local server uses a simulation from preview.js when OPENROUTER_API_KEY is ab
 
 ## Runtime configuration for a future release
 
-Use the cf CLI for this project. Configure a LIMITER rate-limit binding, APP_ORIGINS as comma-separated approved frontend origins, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY matching config.js, plus server-only secrets OPENROUTER_API_KEY, SUPABASE_SECRET_KEY and TAVILY_API_KEY. A new deployment must not include preview or localUsage bindings. Point REEPD_API at the updated Worker origin only after verification. Add the final frontend URL to the project's allowed Supabase email redirects.
+Use the cf CLI for this project. Configure a LIMITER rate-limit binding, APP_ORIGINS as comma-separated approved frontend origins, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY matching config.js, plus server-only secrets OPENROUTER_API_KEY, SUPABASE_SECRET_KEY and TAVILY_API_KEY. The Free model catalogue routes `reepd/free` to OpenRouter's `openrouter/free` router, which selects an eligible zero-price chat model across providers. Free-model availability and rate limits are controlled by OpenRouter and upstream providers; never add paid fallbacks. A new deployment must not include preview or localUsage bindings. Point REEPD_API at the updated Worker origin only after verification. Add the final frontend URL to the project's allowed Supabase email redirects.
 
 Chat and Code accept a model ID and optional effort from worker/models.js. Deploy that module with the entry point. Omitted model IDs use the first free model. Paid IDs and unsupported effort settings are rejected.
 
