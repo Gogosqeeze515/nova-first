@@ -47,6 +47,5 @@ function botMove(){
 }
 document.querySelector('#undo').onclick=()=>{if(busy)return;game.undo();if(game.turn()==='b')game.undo();selected=null;render();};
 document.querySelector('#restart').onclick=()=>{game.reset();selected=null;busy=false;render();};
-level.addEventListener('change',()=>{});
 render();
 })();
