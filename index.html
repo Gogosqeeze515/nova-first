@@ -1030,6 +1030,16 @@ body:after{
 .orb:before{border-color:color-mix(in srgb,var(--nova-accent) 72%,transparent)!important}
 .orb:after{border-color:color-mix(in srgb,var(--nova-secondary) 78%,transparent)!important}
 
+/* NOVA Code output switch */
+.nova-code-view-switch{display:flex;gap:7px;margin:10px 0 7px}
+.nova-code-view-switch button{flex:1;min-height:38px;border:1px solid rgba(0,217,255,.38);border-radius:7px;background:#07151e;color:#9eb9c5;font-size:11px;font-weight:800;letter-spacing:.08em}
+.nova-code-view-switch button.active{background:linear-gradient(135deg,rgba(0,217,255,.2),rgba(0,105,150,.22));border-color:var(--nova-accent);color:#e8fbff;box-shadow:inset 0 0 16px rgba(0,217,255,.08)}
+.nova-code-output-panel{min-height:150px;padding:12px;border:1px solid rgba(0,217,255,.24);border-radius:9px;background:rgba(2,9,15,.78);margin-bottom:9px}
+.nova-code-output-label{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--nova-accent);margin:2px 0 7px}
+.nova-working-task{font-size:13px;line-height:1.5;color:#e6f7ff;white-space:pre-wrap;overflow-wrap:anywhere;min-height:28px;margin-bottom:14px}
+.nova-working-activity{font-size:12px;line-height:1.55;color:#a9c4d0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:34px}
+.nova-code-stream-note{font-size:10px;line-height:1.45;color:#708895;margin-top:15px;border-top:1px solid rgba(0,217,255,.12);padding-top:8px}
+#novaCodeEditorPanel #novaCodeEditor{width:100%;min-height:230px}
 </style>
 <style id="nova-ios-input-fix">
 /* iOS Safari zooms focused form controls below 16px. Keep editable controls at 16px. */
@@ -1105,7 +1115,21 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button type="button" id="novaCodeDownload">DOWNLOAD FILE</button>
   <button type="button" id="novaCodePreviewBtn">PREVIEW HTML</button>
  </div>
- <textarea id="novaCodeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// Your code will appear here."></textarea>
+ <div class="nova-code-view-switch" role="tablist" aria-label="NOVA Code output view">
+  <button type="button" id="novaWorkingTab" class="active" role="tab" aria-selected="true">WORKING ON</button>
+  <button type="button" id="novaCodeTab" role="tab" aria-selected="false">CODE SO FAR</button>
+ </div>
+ <div id="novaWorkingPanel" class="nova-code-output-panel" role="tabpanel">
+  <div class="nova-code-output-label">CURRENT TASK</div>
+  <div id="novaWorkingTask" class="nova-working-task">NOVA is waiting for a coding task.</div>
+  <div class="nova-code-output-label">ACTIVITY</div>
+  <div id="novaWorkingActivity" class="nova-working-activity" aria-live="polite">When you start a task, NOVA's progress will appear here.</div>
+  <div class="nova-code-stream-note">NOVA currently returns the completed result in one response, so partial generated code is not available during generation yet.</div>
+ </div>
+ <div id="novaCodeEditorPanel" class="nova-code-output-panel" role="tabpanel" hidden>
+  <div class="nova-code-output-label">LATEST CODE RECEIVED</div>
+  <textarea id="novaCodeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// Your code will appear here."></textarea>
+ </div>
  <iframe id="novaCodePreview" title="HTML preview" sandbox="allow-scripts"></iframe>
  <div id="novaCodeStatus" aria-live="polite">Project files are saved in this browser on this device.</div>
 </section>
@@ -1389,9 +1413,23 @@ document.getElementById('novaCodeOpen').addEventListener('click',showCode);
 document.getElementById('novaChatOpen').addEventListener('click',showChat);
 try{const saved=JSON.parse(localStorage.getItem(codeStoreKey)||'null');if(saved){codeEditor.value=saved.code||'';document.getElementById('novaCodeFilename').value=saved.filename||'index.html';document.getElementById('novaCodeLanguage').value=saved.language||'html';}}catch{}
 document.getElementById('novaCodeSave').addEventListener('click',()=>{try{localStorage.setItem(codeStoreKey,JSON.stringify({code:codeEditor.value,filename:document.getElementById('novaCodeFilename').value,language:document.getElementById('novaCodeLanguage').value}));setCodeStatus('Saved locally on this device.')}catch{setCodeStatus('Could not save. Browser storage may be full or unavailable.')}});
+function setNovaCodeView(view){
+ const working=view!=='code';
+ document.getElementById('novaWorkingPanel').hidden=!working;
+ document.getElementById('novaCodeEditorPanel').hidden=working;
+ document.getElementById('novaWorkingTab').classList.toggle('active',working);
+ document.getElementById('novaCodeTab').classList.toggle('active',!working);
+ document.getElementById('novaWorkingTab').setAttribute('aria-selected',String(working));
+ document.getElementById('novaCodeTab').setAttribute('aria-selected',String(!working));
+}
+document.getElementById('novaWorkingTab').addEventListener('click',()=>setNovaCodeView('working'));
+document.getElementById('novaCodeTab').addEventListener('click',()=>setNovaCodeView('code'));
 async function requestCode(kind){
  const task=codeTask.value.trim();
  if(!task){setCodeStatus('Enter a coding task above, then tap GENERATE / EDIT.');codeTask.focus();return}
+ document.getElementById('novaWorkingTask').textContent=task;
+ document.getElementById('novaWorkingActivity').textContent=kind==='explain'?'Reviewing the current file and preparing an explanation…':'Analysing your request and current file…';
+ setNovaCodeView('working');
  const buttons=['novaCodeGenerate','novaCodeExplain'];
  buttons.forEach(id=>{const el=document.getElementById(id);el.disabled=true;el.setAttribute('aria-busy','true')});
  const activeButton=document.getElementById(kind==='explain'?'novaCodeExplain':'novaCodeGenerate');
@@ -1428,12 +1466,15 @@ async function requestCode(kind){
    answer=answer.replace(/^\x60\x60\x60(?:[a-z0-9_+-]+)?[ \t]*\r?\n/i,'').replace(/\r?\n\x60\x60\x60[ \t]*$/,'').trim();
    if(!answer)throw new Error('NOVA returned an empty code file.');
    codeEditor.value=answer;
+   document.getElementById('novaWorkingActivity').textContent='Generation finished. The latest complete result is available in CODE SO FAR.';
+   setNovaCodeView('code');
    setCodeStatus('SUCCESS — code returned by '+result.model+'. Review it, then save or download the file.');
   }else{
    setCodeStatus('EXPLANATION — '+result.model+'\n\n'+answer);
   }
  }catch(error){
   const message=controller.signal.aborted?'TIMEOUT: NOVA Code did not finish within 90 seconds.':(error&&error.message)||'Unknown request error.';
+  document.getElementById('novaWorkingActivity').textContent='Task stopped: '+message;
   setCodeStatus('NOVA CODE ERROR — '+message);
  }finally{
   clearTimeout(timer);
