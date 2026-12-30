@@ -62,7 +62,8 @@ async function accountState(env,userId) {
   }
   const key=env.SUPABASE_SECRET_KEY
   if(!key)return {plan:'free',used:0}
-  const headers={apikey:key,Authorization:'Bearer '+key}
+  const headers={apikey:key}
+  if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key
   const start=new Date()
   start.setUTCDate(1);start.setUTCHours(0,0,0,0)
   const [subResponse,usageResponse]=await Promise.all([
