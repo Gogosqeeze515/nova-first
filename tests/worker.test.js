@@ -63,7 +63,7 @@ test('failed usage writes retry with the same ID',async t=>{
  const {env}=setup(t)
  const original=globalThis.fetch, ids=[]
  t.mock.method(globalThis,'fetch',async(address,options)=>{
-   if(!address.endsWith('/reepd_usage'))return original(address,options)
+   if(!address.endsWith('/reepd_usage') || options.method!=='POST')return original(address,options)
    ids.push(JSON.parse(options.body).id)
    return new Response(null,{status:503})
  })
