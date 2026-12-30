@@ -1,8 +1,7 @@
-"""Generate a local teacher dataset and fine-tune a Reepd student checkpoint.
+"""Generate local teacher responses and fine-tune a local Reepd student.
 
-All teacher and student checkpoints are loaded from local directories. The
-script never calls a hosted inference API. Use only checkpoints and prompts
-you are permitted to use, and review generated examples before deployment.
+Teacher/student checkpoints are local directories. No hosted inference API is
+called. Chat templates are applied where supported; review all synthetic data.
 """
 import argparse
 import json
@@ -10,8 +9,7 @@ from pathlib import Path
 
 import torch
 from torch.utils.data import Dataset
-from transformers import (AutoModelForCausalLM, AutoTokenizer, Trainer,
-                          TrainingArguments)
+from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments
 
 
 def read_prompts(path):
@@ -30,12 +28,24 @@ def read_prompts(path):
     return rows
 
 
+def make_chat_prompt(tokenizer, prompt):
+    messages = [{"role": "user", "content": prompt}]
+    if getattr(tokenizer, "chat_template", None):
+        return tokenizer.apply_chat_template(
+            messages, tokenize=True, add_generation_prompt=True,
+            return_tensors="pt"
+        )
+    return tokenizer(prompt, return_tensors="pt")["input_ids"]
+
+
 def generate_teacher_data(teacher_paths, prompts, output, max_new_tokens):
     output.parent.mkdir(parents=True, exist_ok=True)
     count = 0
     with output.open("w", encoding="utf-8") as sink:
         for teacher_path in teacher_paths:
-            tokenizer = AutoTokenizer.from_pretrained(teacher_path, local_files_only=True, trust_remote_code=False)
+            tokenizer = AutoTokenizer.from_pretrained(
+                teacher_path, local_files_only=True, trust_remote_code=False
+            )
             if tokenizer.pad_token is None:
                 tokenizer.pad_token = tokenizer.eos_token
             model = AutoModelForCausalLM.from_pretrained(
@@ -44,20 +54,22 @@ def generate_teacher_data(teacher_paths, prompts, output, max_new_tokens):
             )
             model.eval()
             for prompt in prompts:
-                encoded = tokenizer(prompt, return_tensors="pt")
-                encoded = {k: v.to(model.device) for k, v in encoded.items()}
+                input_ids = make_chat_prompt(tokenizer, prompt).to(model.device)
                 with torch.inference_mode():
                     generated = model.generate(
-                        **encoded, max_new_tokens=max_new_tokens,
-                        do_sample=False, pad_token_id=tokenizer.pad_token_id
+                        input_ids=input_ids, max_new_tokens=max_new_tokens,
+                        do_sample=False, pad_token_id=tokenizer.pad_token_id,
+                        eos_token_id=tokenizer.eos_token_id
                     )
                 completion = tokenizer.decode(
-                    generated[0, encoded["input_ids"].shape[1]:],
-                    skip_special_tokens=True
+                    generated[0, input_ids.shape[1]:], skip_special_tokens=True
                 ).strip()
                 if completion:
-                    sink.write(json.dumps({"prompt": prompt, "completion": completion,
-                                           "teacher": Path(teacher_path).name}, ensure_ascii=False) + "\n")
+                    sink.write(json.dumps({
+                        "prompt": prompt,
+                        "completion": completion,
+                        "teacher": Path(teacher_path).name
+                    }, ensure_ascii=False) + "\n")
                     count += 1
             del model
             if torch.cuda.is_available():
@@ -69,16 +81,23 @@ class DistillationDataset(Dataset):
     def __init__(self, rows, tokenizer, max_length):
         self.items = []
         for row in rows:
-            prompt = row["prompt"]
-            completion = row["completion"]
-            prefix = tokenizer(prompt, add_special_tokens=True)["input_ids"]
-            full = tokenizer(prompt + completion, add_special_tokens=True,
-                             truncation=True, max_length=max_length)["input_ids"]
-            if len(full) <= len(prefix):
+            prompt_ids = make_chat_prompt(tokenizer, row["prompt"])[0].tolist()
+            completion_ids = tokenizer(
+                row["completion"], add_special_tokens=False
+            )["input_ids"]
+            if tokenizer.eos_token_id is not None:
+                completion_ids.append(tokenizer.eos_token_id)
+            full = (prompt_ids + completion_ids)[:max_length]
+            target_start = min(len(prompt_ids), len(full))
+            if len(full) <= target_start:
                 continue
             labels = full.copy()
-            labels[:min(len(prefix), len(labels))] = [-100] * min(len(prefix), len(labels))
-            self.items.append({"input_ids": full, "attention_mask": [1] * len(full), "labels": labels})
+            labels[:target_start] = [-100] * target_start
+            self.items.append({
+                "input_ids": full,
+                "attention_mask": [1] * len(full),
+                "labels": labels
+            })
 
     def __len__(self):
         return len(self.items)
@@ -92,7 +111,7 @@ class PadBatch:
         self.tokenizer = tokenizer
 
     def __call__(self, features):
-        max_len = max(len(x["input_ids"]) for x in features)
+        max_len = max(len(item["input_ids"]) for item in features)
         pad_id = self.tokenizer.pad_token_id
         batch = {"input_ids": [], "attention_mask": [], "labels": []}
         for item in features:
@@ -100,14 +119,20 @@ class PadBatch:
             batch["input_ids"].append(item["input_ids"] + [pad_id] * pad)
             batch["attention_mask"].append(item["attention_mask"] + [0] * pad)
             batch["labels"].append(item["labels"] + [-100] * pad)
-        return {key: torch.tensor(value, dtype=torch.long) for key, value in batch.items()}
+        return {
+            key: torch.tensor(value, dtype=torch.long)
+            for key, value in batch.items()
+        }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--teachers", required=True, help="Comma-separated local teacher checkpoint directories")
-    parser.add_argument("--student", required=True, help="Local student/base checkpoint directory")
-    parser.add_argument("--prompts", required=True, help="JSONL file with one {'prompt': '...'} per line")
+    parser.add_argument("--teachers", required=True,
+                        help="Comma-separated local teacher checkpoint directories")
+    parser.add_argument("--student", required=True,
+                        help="Local student/base checkpoint directory")
+    parser.add_argument("--prompts", required=True,
+                        help="JSONL file with one {'prompt': '...'} per line")
     parser.add_argument("--out", default="artifacts/reepd-distilled")
     parser.add_argument("--teacher-data", default="data/generated/teacher-responses.jsonl")
     parser.add_argument("--max-new-tokens", type=int, default=512)
@@ -118,33 +143,57 @@ def main():
     parser.add_argument("--reuse-teacher-data", action="store_true")
     args = parser.parse_args()
 
-    teacher_paths = [x.strip() for x in args.teachers.split(",") if x.strip()]
+    if args.max_new_tokens < 1 or args.max_length < 2 or args.epochs <= 0 or args.batch_size < 1:
+        parser.error("Token limits, epochs and batch size must be positive")
+    teacher_paths = [value.strip() for value in args.teachers.split(",") if value.strip()]
+    if not teacher_paths:
+        parser.error("Provide at least one local teacher checkpoint")
     prompts = read_prompts(args.prompts)
     teacher_data = Path(args.teacher_data)
+
     if not args.reuse_teacher_data:
-        total = generate_teacher_data(teacher_paths, prompts, teacher_data, args.max_new_tokens)
+        total = generate_teacher_data(
+            teacher_paths, prompts, teacher_data, args.max_new_tokens
+        )
         print(f"Generated {total} teacher examples from {len(teacher_paths)} local teacher(s)")
     if not teacher_data.is_file():
         raise SystemExit(f"Teacher dataset not found: {teacher_data}")
-    rows = [json.loads(line) for line in teacher_data.read_text(encoding="utf-8").splitlines() if line.strip()]
-    tokenizer = AutoTokenizer.from_pretrained(args.student, local_files_only=True, trust_remote_code=False)
+
+    rows = [
+        json.loads(line)
+        for line in teacher_data.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    tokenizer = AutoTokenizer.from_pretrained(
+        args.student, local_files_only=True, trust_remote_code=False
+    )
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
+    if tokenizer.pad_token is None:
+        raise SystemExit("Student tokenizer must define a pad token or EOS token")
     model = AutoModelForCausalLM.from_pretrained(
-        args.student, local_files_only=True, torch_dtype="auto", trust_remote_code=False
+        args.student, local_files_only=True, torch_dtype="auto",
+        trust_remote_code=False
     )
     dataset = DistillationDataset(rows, tokenizer, args.max_length)
     if not len(dataset):
-        raise SystemExit("No usable teacher examples. Check the prompts and student tokenizer.")
+        raise SystemExit("No usable teacher examples. Check prompts and student tokenizer.")
+
     training = TrainingArguments(
-        output_dir=args.out, num_train_epochs=args.epochs,
+        output_dir=args.out,
+        num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
-        learning_rate=args.learning_rate, logging_steps=10,
-        save_strategy="epoch", report_to="none",
-        fp16=torch.cuda.is_available(), remove_unused_columns=False
+        learning_rate=args.learning_rate,
+        logging_steps=10,
+        save_strategy="epoch",
+        report_to="none",
+        fp16=torch.cuda.is_available(),
+        remove_unused_columns=False
     )
-    trainer = Trainer(model=model, args=training, train_dataset=dataset,
-                      data_collator=PadBatch(tokenizer))
+    trainer = Trainer(
+        model=model, args=training, train_dataset=dataset,
+        data_collator=PadBatch(tokenizer)
+    )
     trainer.train()
     trainer.save_model(args.out)
     tokenizer.save_pretrained(args.out)
