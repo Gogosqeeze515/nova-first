@@ -110,6 +110,7 @@ function syncChoice(changed=false){
    const picker=bar.querySelector('.model-picker')
    picker.firstChild.textContent=model.name
    picker.setAttribute('aria-label','AI model, '+model.name)
+   bar.querySelector(':scope > small').textContent=(preview?'Preview · ':'')+plan.toUpperCase()+' · '+fmt(Math.max(0,planLimit-planUsed))+' tokens left'
    for(const option of bar.querySelectorAll('[data-id]')) {
      const item=models.find(m=>m.id===option.dataset.id)
      option.disabled=tierRank[item.plan]>tierRank[plan]
@@ -486,6 +487,8 @@ async function run(kind='edit'){
    const body=mode==='chat'?{...selected,messages:[...history.slice(-10).map(({role,content})=>({role,content})),entry]}:{...selected,task:text,kind,code:before,filename:filename.value}
    const {answer,simulated,usage:counts}=await post(mode,body,data.session.access_token,job.signal)
    if(request!==job || owner!==user?.id)return
+   planUsed+=Number(counts.input||0)+Number(counts.output||0)
+   syncChoice()
    const line=(simulated?'Simulated · ':'')+fmt(counts.input)+' input · '+fmt(counts.output)+' output tokens'
    if(mode==='chat'){
      history.push(entry,{role:'assistant',content:answer,name,line})
