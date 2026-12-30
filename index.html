@@ -1175,6 +1175,9 @@ html.nova-ai-mode .nova-chat-log{flex:1;min-height:0;max-height:none;overscroll-
  <div class="nova-code-actions" id="novaCodeActions">
   <button type="button" id="novaCodeGenerate" class="nova-start-code" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('edit')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">START CODE</button>
   <button type="button" id="novaCodeExplain" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('explain')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">EXPLAIN</button>
+  <button type="button" id="novaCodeTest">TEST CODE</button>
+  <button type="button" id="novaCodeCopy">COPY CODE</button>
+  <button type="button" id="novaCodePaste">PASTE CODE</button>
   <button type="button" id="novaCodeDownload">DOWNLOAD FILE</button>
   <button type="button" id="novaCodePreviewBtn">PREVIEW HTML</button>
  </div>
@@ -1616,6 +1619,25 @@ async function requestCode(kind){
 window.NOVA_CODE_RUN=requestCode;
 document.getElementById('novaCodeDownload').addEventListener('click',()=>{const blob=new Blob([codeEditor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=document.getElementById('novaCodeFilename').value.trim()||'nova-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 document.getElementById('novaCodePreviewBtn').addEventListener('click',()=>{const frame=document.getElementById('novaCodePreview');if(document.getElementById('novaCodeLanguage').value!=='html'){setCodeStatus('HTML preview is only available for HTML files.');return}frame.srcdoc=codeEditor.value;frame.style.display='block';});
+document.getElementById('novaCodeTest').addEventListener('click',()=>{
+ const language=document.getElementById('novaCodeLanguage').value,code=codeEditor.value;
+ if(!code.trim()){setCodeStatus('TEST FAILED — the editor is empty.');return;}
+ try{
+  if(language==='html'){const frame=document.getElementById('novaCodePreview');frame.srcdoc=code;frame.style.display='block';setCodeStatus('HTML TEST STARTED — sandbox preview loaded below. Check it for visual or runtime issues.');}
+  else if(language==='javascript'){new Function(code);setCodeStatus('JAVASCRIPT TEST PASSED — syntax is valid. Syntax check only; code was not executed.');}
+  else if(language==='json'){JSON.parse(code);setCodeStatus('JSON TEST PASSED — valid JSON.');}
+  else if(language==='css'){const sheet=new CSSStyleSheet();sheet.replaceSync(code);setCodeStatus('CSS TEST PASSED — stylesheet parsed successfully.');}
+  else{setCodeStatus(language.toUpperCase()+' TEST UNAVAILABLE — no '+language+' runtime/compiler is connected.');}
+ }catch(error){setCodeStatus('TEST FAILED — '+(error.message||String(error)));}
+});
+document.getElementById('novaCodeCopy').addEventListener('click',async()=>{
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(codeEditor.value);}else{codeEditor.focus();codeEditor.select();if(!document.execCommand('copy'))throw new Error('blocked');}setCodeStatus('CODE COPIED — ready to paste anywhere.');}
+ catch(error){setCodeStatus('COPY FAILED — select the code and use Copy from the iPhone text menu.');}
+});
+document.getElementById('novaCodePaste').addEventListener('click',async()=>{
+ try{if(!navigator.clipboard||!window.isSecureContext)throw new Error('blocked');const pasted=await navigator.clipboard.readText();if(!pasted){setCodeStatus('CLIPBOARD EMPTY — copy code first.');return;}const start=codeEditor.selectionStart,end=codeEditor.selectionEnd;codeEditor.setRangeText(pasted,start,end,'end');codeEditor.focus({preventScroll:true});setCodeStatus('PASTED '+pasted.length+' CHARACTERS INTO THE EDITOR.');}
+ catch(error){setCodeStatus('PASTE PERMISSION BLOCKED — tap the editor where the code should go, then use the iPhone Paste menu. Long-press paste also works.');}
+});
 
 </script>
 </body>
