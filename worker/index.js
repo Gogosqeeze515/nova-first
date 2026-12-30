@@ -121,7 +121,7 @@ export default {
       const authorization=request.headers.get('Authorization')
       const unauthorized=()=>reply({error:'Please sign in to continue.'},401)
       if(!/^Bearer [^\s]+$/i.test(authorization || '')) return unauthorized()
-      if(!configured || (!env.preview && ((!env.localUsage && !env.SUPABASE_SECRET_KEY) || !env.OPENROUTER_API_KEY)))
+      if(!configured || (!env.preview && ((!env.localUsage && !env.SUPABASE_SECRET_KEY))))
         return reply({error:'The AI service is not configured yet.'},503)
       const auth=await fetch(url+'/auth/v1/user',{headers:{apikey:key,authorization},signal:AbortSignal.timeout(8000)})
       if(!auth.ok) return auth.status<500?unauthorized():reply({error:'Account service unavailable.'},503)
@@ -132,7 +132,7 @@ export default {
         const state=await accountState(env,user.id)
         const tier=plans[state.plan]
         const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] &&
-          (item.plan==='free' || (env.REEPD_INFERENCE_URL && env[item.env])))
+          (env.preview || (env.REEPD_INFERENCE_URL && env[item.env])))
         return reply({plan:state.plan,planName:tier.name,monthlyLimit:tier.monthlyTokens,
           used:state.used,remaining:Math.max(0,tier.monthlyTokens-state.used),
           models:available.map(item=>item.id)})
@@ -151,6 +151,7 @@ export default {
         return reply({error:'Your monthly token allowance is used up. It resets at the start of next month.'},429)
       const ownModelReady=choice.provider==='self-hosted' && env.REEPD_INFERENCE_URL && env[choice.env]
       if(choice.plan!=='free' && !ownModelReady)return reply({error:'This Reepd model server is not configured yet.'},503)
+      if(!ownModelReady && !env.preview)return reply({error:'The native Reepd model is not deployed yet. No third-party model will be used.'},503)
       const params={messages,max_tokens:choice.maxOutputTokens[feature]}
       let result
       if(ownModelReady && !env.preview) {
@@ -160,20 +161,7 @@ export default {
         const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({model:env[choice.env],...params}),signal:AbortSignal.timeout(75000)})
         result=await response.json().catch(()=>null)
         if(!response.ok || !result || result.error)return reply({error:'Reepd inference is unavailable. Check the model server.'},503)
-      } else if(env.preview) result=await env.AI.run(choice.fallbackId||model,params)
-      else {
-        const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{
-          method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},
-          body:JSON.stringify({model:choice.fallbackId,...params,provider:{max_price:{prompt:0,completion:0,request:0},require_parameters:true}}),
-          signal:AbortSignal.timeout(75000)
-        })
-        result=await response.json().catch(()=>null)
-        if(!response.ok || !result || result.error){
-          if(response.status===429 || result?.error?.code===429)
-            return reply({error:'Free model request limit reached. Try again later.'},429)
-          return reply({error:'The free model is unavailable. Try again later.'},503)
-        }
-      }
+      } else if(env.preview) result=await env.AI.run('reepd-preview-simulation',params)
       const usage=result?.usage ?? result?.result?.usage
       const input=usage?.prompt_tokens ?? usage?.input_tokens
       const output=usage?.completion_tokens ?? usage?.output_tokens
