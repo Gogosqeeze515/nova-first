@@ -389,3 +389,14 @@ body[data-theme="dreamcore"]{--theme-ai-font:"Reepd Dreamcore",system-ui,sans-se
 .intro h1,.intro>p,.composer textarea,#empty h2,.turn:not(.user){font-family:var(--ai-font-override,var(--theme-ai-font))}
 .turn pre,.turn code,#source{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .font-tab select{max-width:min(180px,40vw)}
+
+/* Each wallpaper is a typography preset. Manual font choices last until the next theme switch. */
+body{font-family:var(--ai-font-override,var(--theme-ai-font));--theme-heading-tracking:-.045em;--theme-message-tracking:0em}
+body[data-theme="ocean"]{--theme-heading-tracking:-.02em;--theme-message-tracking:.008em}
+body[data-theme="forest"]{--theme-heading-tracking:-.035em;--theme-message-tracking:.005em}
+body[data-theme="sunset"]{--theme-heading-tracking:-.005em;--theme-message-tracking:.012em}
+body[data-theme="dreamcore"]{--theme-heading-tracking:0em;--theme-message-tracking:.008em}
+.intro h1,#empty h2{letter-spacing:var(--theme-heading-tracking)}
+.turn,.composer textarea,.intro>p{font-family:var(--ai-font-override,var(--theme-ai-font));letter-spacing:var(--theme-message-tracking)}
+.turn pre,.turn code,#source{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:normal}
+.font-tab select{font-family:var(--ai-font-override,var(--theme-ai-font))}

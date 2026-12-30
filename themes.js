@@ -6,13 +6,13 @@
  const themeNames={midnight:'Space Grotesk',ocean:'DM Sans',forest:'Lora',sunset:'Montserrat',dreamcore:'Nunito'};
  const choices=[['theme','Theme default'],['system','System'],['arial','Arial'],['georgia','Georgia'],['verdana','Verdana'],['mono','Monospace']];
  let saved='theme';
- try{const old=localStorage.getItem('reepd-font');saved=localStorage.getItem('reepd-font-mode')||(old&&old!=='system'?old:'theme')}catch{}
+ try{saved=localStorage.getItem('reepd-font-mode-v2')||'theme'}catch{}
  const themeLabel=()=> 'Theme · '+(themeNames[document.body.dataset.theme]||themeNames.midnight);
  function apply(value){
   const selected=value==='theme'||Object.hasOwn(fonts,value)?value:'theme';
   if(selected==='theme'){document.documentElement.style.removeProperty('--font-family');document.documentElement.style.removeProperty('--ai-font-override')}
   else{document.documentElement.style.setProperty('--font-family',fonts[selected]);document.documentElement.style.setProperty('--ai-font-override',fonts[selected])}
-  try{localStorage.setItem('reepd-font-mode',selected)}catch{}
+  try{localStorage.setItem('reepd-font-mode-v2',selected)}catch{}
   document.querySelectorAll('[data-font-picker],#font-select').forEach(p=>{p.value=selected;const opt=p.querySelector('option[value="theme"]');if(opt)opt.textContent=themeLabel()});
  }
  function populate(select){
@@ -24,7 +24,7 @@
  for(const bar of document.querySelectorAll('.model-bar')){
   const label=document.createElement('label');label.className='font-tab';const caption=document.createElement('span');caption.textContent='Font';const select=document.createElement('select');populate(select);label.append(caption,select);bar.append(label)
  }
- document.getElementById('theme-select')?.addEventListener('change',()=>document.querySelectorAll('[data-font-picker] option[value="theme"]').forEach(opt=>opt.textContent=themeLabel()));
+ document.getElementById('theme-select')?.addEventListener('change',()=>apply('theme'));
  apply(saved)
 })();
 

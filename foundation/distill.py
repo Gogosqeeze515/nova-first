@@ -127,11 +127,11 @@ class PadBatch:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--teachers", required=True,
+    parser.add_argument("--teachers", default="",
                         help="Comma-separated local teacher checkpoint directories")
     parser.add_argument("--student", required=True,
                         help="Local student/base checkpoint directory")
-    parser.add_argument("--prompts", required=True,
+    parser.add_argument("--prompts",
                         help="JSONL file with one {'prompt': '...'} per line")
     parser.add_argument("--out", default="artifacts/reepd-distilled")
     parser.add_argument("--teacher-data", default="data/generated/teacher-responses.jsonl")
@@ -146,12 +146,12 @@ def main():
     if args.max_new_tokens < 1 or args.max_length < 2 or args.epochs <= 0 or args.batch_size < 1:
         parser.error("Token limits, epochs and batch size must be positive")
     teacher_paths = [value.strip() for value in args.teachers.split(",") if value.strip()]
-    if not teacher_paths:
-        parser.error("Provide at least one local teacher checkpoint")
-    prompts = read_prompts(args.prompts)
+    if not args.reuse_teacher_data and (not teacher_paths or not args.prompts):
+        parser.error("Provide local --teachers and --prompts, or reuse reviewed data with --reuse-teacher-data")
     teacher_data = Path(args.teacher_data)
 
     if not args.reuse_teacher_data:
+        prompts = read_prompts(args.prompts)
         total = generate_teacher_data(
             teacher_paths, prompts, teacher_data, args.max_new_tokens
         )
@@ -164,6 +164,8 @@ def main():
         for line in teacher_data.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    if not rows or any(not isinstance(row.get("prompt"), str) or not row["prompt"].strip() or not isinstance(row.get("completion"), str) or not row["completion"].strip() for row in rows):
+        raise SystemExit("Each training example must have a non-empty prompt and completion.")
     tokenizer = AutoTokenizer.from_pretrained(
         args.student, local_files_only=True, trust_remote_code=False
     )

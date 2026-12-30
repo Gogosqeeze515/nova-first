@@ -114,3 +114,17 @@ These files are the training pipeline, not trained weights. No source model
 checkpoints were downloaded, no merge or training job was run, and no
 production model was deployed by this repository update. A real training run
 requires the checkpoint files, curated data and suitable GPU compute.
+
+## Reviewed starter corpus (not trained checkpoints)
+
+`data/starter-train.jsonl` contains 33 original, curated examples covering general explanation, arithmetic/reasoning, coding, instruction following, and honest/safe handling of uncertainty. `data/starter-eval.jsonl` contains 12 distinct held-out prompts with expected answers or grading criteria. Never include the evaluation rows in training. This small starter corpus is a smoke-test dataset, not sufficient to create a broadly capable model. Expand and verify the corpus before a real deployment; do not use private user conversations as training data.
+
+On a machine with suitable GPU compute and three separately licensed local checkpoint directories, run supervised fine-tuning for each tier separately:
+
+```bash
+python foundation/distill.py --student models/reepd-free-base --reuse-teacher-data --teacher-data foundation/data/starter-train.jsonl --out artifacts/reepd-free
+python foundation/distill.py --student models/reepd-plus-base --reuse-teacher-data --teacher-data foundation/data/starter-train.jsonl --out artifacts/reepd-plus
+python foundation/distill.py --student models/reepd-pro-base --reuse-teacher-data --teacher-data foundation/data/starter-train.jsonl --out artifacts/reepd-pro
+```
+
+These commands require the actual checkpoint directories and sufficient GPU memory; the directories are placeholders, not available weights. Evaluate each model before and after training on the held-out prompts and broader relevant benchmarks. Only deploy after validation. No model weights were trained or served by adding this dataset.
