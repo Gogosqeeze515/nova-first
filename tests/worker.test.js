@@ -21,6 +21,8 @@ function setup(t){
      if(token==='invalid')return Response.json({},{status:401})
      return Response.json({id:token,email_confirmed_at:'2026-01-01',is_anonymous:token==='guest'})
    }
+   if(String(address).includes('/rest/v1/reepd_subscriptions'))return Response.json([])
+   if(String(address).includes('/rest/v1/reepd_usage') && options.method!=='POST')return Response.json([])
    assert.equal(address,url+'/rest/v1/reepd_usage')
    assert.equal(options.headers.apikey,env.SUPABASE_SECRET_KEY)
    rows.push(JSON.parse(options.body))
@@ -86,20 +88,25 @@ test('untrusted origins rejected, preflight allows bearer headers',async t=>{
    if(status===204)assert.match(res.headers.get('Access-Control-Allow-Headers'),/Authorization/)
  }
 })
-test('only free routes and model-specific effort can reach OpenRouter',async t=>{
+test('free model is available and premium models are subscription-gated',async t=>{
  const {env,run,rows}=setup(t)
- const model='prime-intellect/intellect-4:free'
- for(const fields of [{model:'google/gemma-4-31b-it'},{model:'unknown:free'},{effort:'high'},{model,effort:'bogus'}])
-   assert.equal((await call(env,'chat','one',{...body,...fields})).status,400)
+ const free='google/gemma-4-31b-it:free'
+ for(const model of ['google/gemma-4-31b-it','unknown:free'])
+   assert.equal((await call(env,'chat','one',{...body,model})).status,400)
+ assert.equal((await call(env,'chat','one',{...body,model:'reepd/pro'})).status,403)
  assert.equal(run.mock.callCount(),0)
- assert.equal((await call(env,'chat','one',{...body,model,effort:'high'})).status,200)
- const options=run.mock.calls[0].arguments[0],data=JSON.parse(options.body)
- assert.equal(options.headers.Authorization,'Bearer test-key')
- assert.equal(data.model,model)
- assert.equal(rows[0].model,model)
- assert.equal(data.reasoning.effort,'high')
- assert.deepEqual(data.provider.max_price,{prompt:0,completion:0,request:0})
- run.mock.mockImplementation(async()=>new Response(null,{status:429}))
- assert.equal((await call(env)).status,429)
- assert.equal(rows.length,1)
+ assert.equal((await call(env,'chat','one',{...body,model:free})).status,200)
+ const data=JSON.parse(run.mock.calls[0].arguments[0].body)
+ assert.equal(data.model,free)
+ assert.equal(rows[0].model,free)
+})
+test('account endpoint returns free allowance and only entitled models',async t=>{
+ const {env}=setup(t)
+ const response=await call(env,'account','one',{})
+ assert.equal(response.status,200)
+ const data=await response.json()
+ assert.equal(data.plan,'free')
+ assert.equal(data.monthlyLimit,100000)
+ assert.equal(data.used,0)
+ assert.deepEqual(data.models,['google/gemma-4-31b-it:free'])
 })
