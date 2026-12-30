@@ -965,6 +965,39 @@ html:not(.nova-ai-mode),html:not(.nova-ai-mode) body{margin:0!important;min-heig
  <aside class="menu-panel" id="menuPanel" hidden><button type="button" data-menu="recent">Recent sites</button><button type="button" data-menu="saved">Saved sites</button><button type="button" data-menu="account">Account</button><button type="button" data-menu="about">About NOVA</button></aside>
  <div class="search-options"><button class="pill" id="modePill" type="button" aria-label="Toggle browser and AI mode">BROWSER MODE</button><span class="pill" id="aiBackendStatus">AI BACKEND · CONNECTED</span></div>
  <section class="ai-panel" id="aiPanel" hidden>
+<style id="nova-code-styles">
+#novaCodeWorkspace{display:none;min-height:0;flex:1;overflow:hidden;border:1px solid rgba(0,217,255,.24);border-radius:14px;background:linear-gradient(145deg,rgba(4,19,27,.96),rgba(2,8,13,.98));padding:10px;gap:8px;flex-direction:column}
+#novaCodeWorkspace.open{display:flex}
+.nova-code-toolbar,.nova-code-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nova-code-toolbar select,.nova-code-toolbar button,.nova-code-actions button{background:#071923;color:#c5ccd6;border:1px solid rgba(0,217,255,.28);border-radius:8px;padding:7px 9px;font-size:11px}
+#novaCodeTask{width:100%;min-height:48px;max-height:90px;resize:vertical;background:#02090e;color:#d8f8ff;border:1px solid rgba(0,217,255,.25);border-radius:9px;padding:9px;font:12px/1.4 system-ui}
+#novaCodeEditor{width:100%;min-height:130px;flex:1;resize:none;background:#010609;color:#b8f5ff;border:1px solid rgba(0,217,255,.28);border-radius:9px;padding:10px;font:11px/1.5 ui-monospace,SFMono-Regular,monospace;tab-size:2;white-space:pre;overflow:auto}
+#novaCodeStatus{font-size:10px;color:#75cfe0;min-height:13px}
+#novaCodePreview{display:none;flex:1;min-height:120px;width:100%;background:#fff;border:0;border-radius:8px}
+.nova-code-tab{color:#7deaff!important;border-color:rgba(0,217,255,.45)!important}
+#novaCodeWorkspace button:disabled{opacity:.45}
+</style>
+<div class="nova-code-toolbar">
+ <button type="button" id="novaCodeOpen" class="nova-code-tab">⌘ NOVA CODE</button>
+ <button type="button" id="novaChatOpen">◉ CHAT</button>
+</div>
+<section id="novaCodeWorkspace" aria-label="NOVA coding workspace">
+ <div class="nova-code-toolbar">
+  <select id="novaCodeLanguage" aria-label="Code language"><option value="html">HTML</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="python">Python</option><option value="css">CSS</option><option value="json">JSON</option><option value="other">Other</option></select>
+  <input id="novaCodeFilename" value="index.html" aria-label="File name" style="min-width:0;flex:1;background:#06131a;color:#d8f8ff;border:1px solid rgba(0,217,255,.25);border-radius:8px;padding:7px;font-size:11px">
+  <button type="button" id="novaCodeSave">SAVE</button>
+ </div>
+ <textarea id="novaCodeTask" placeholder="Describe what to build, fix, explain, or refactor…"></textarea>
+ <div class="nova-code-actions">
+  <button type="button" id="novaCodeGenerate">GENERATE / EDIT</button>
+  <button type="button" id="novaCodeExplain">EXPLAIN</button>
+  <button type="button" id="novaCodeDownload">DOWNLOAD FILE</button>
+  <button type="button" id="novaCodePreviewBtn">PREVIEW HTML</button>
+ </div>
+ <textarea id="novaCodeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// Your code will appear here."></textarea>
+ <iframe id="novaCodePreview" title="HTML preview" sandbox="allow-scripts"></iframe>
+ <div id="novaCodeStatus" aria-live="polite">Project files are saved in this browser on this device.</div>
+</section>
   <div class="ai-heading">NOVA INTELLIGENCE <span class="nova-ai-live">● LIVE MODEL</span></div>
   <div class="nova-chat-log" id="novaChatLog" aria-live="polite"><div class="nova-chat-empty">NOVA is online. Ask a question to begin.</div></div>
   <div class="nova-chat-foot">Powered by Cloudflare Workers AI · GLM 4.7 Flash</div>
@@ -1140,6 +1173,38 @@ function closeSubscription(){subscriptionModal.classList.remove('open')}
 document.getElementById('closeSubscription').addEventListener('click',closeSubscription);
 subscriptionModal.addEventListener('click',e=>{if(e.target===subscriptionModal)closeSubscription()});
 dockSheet.querySelectorAll('[data-dock]').forEach(b=>b.addEventListener('click',()=>{dockSheet.hidden=true;dockTrigger.setAttribute('aria-expanded','false');const action=b.dataset.dock;if(action==='home'){setMode('browser');window.scrollTo({top:0,behavior:'smooth'})}if(action==='search'){input.focus();window.scrollTo({top:0,behavior:'smooth'})}if(action==='recent')document.getElementById('recentPanel').scrollIntoView({behavior:'smooth'});if(action==='saved'){const list=read(savedKey);alert(list.length?list.join('\\n'):'No saved sites yet.')}if(action==='account')openModal();if(action==='subscribe')subscriptionModal.classList.add('open')}));
+
+
+const codeWorkspace=document.getElementById('novaCodeWorkspace');
+const codeEditor=document.getElementById('novaCodeEditor');
+const codeTask=document.getElementById('novaCodeTask');
+const codeStatus=document.getElementById('novaCodeStatus');
+const codeStoreKey='nova-first-code-project-v1';
+function setCodeStatus(s){codeStatus.textContent=s}
+function showCode(){codeWorkspace.classList.add('open');document.getElementById('novaChatLog').style.display='none';document.querySelector('.nova-chat-foot').style.display='none';}
+function showChat(){codeWorkspace.classList.remove('open');document.getElementById('novaChatLog').style.display='';document.querySelector('.nova-chat-foot').style.display='';}
+document.getElementById('novaCodeOpen').addEventListener('click',showCode);
+document.getElementById('novaChatOpen').addEventListener('click',showChat);
+try{const saved=JSON.parse(localStorage.getItem(codeStoreKey)||'null');if(saved){codeEditor.value=saved.code||'';document.getElementById('novaCodeFilename').value=saved.filename||'index.html';document.getElementById('novaCodeLanguage').value=saved.language||'html';}}catch{}
+document.getElementById('novaCodeSave').addEventListener('click',()=>{try{localStorage.setItem(codeStoreKey,JSON.stringify({code:codeEditor.value,filename:document.getElementById('novaCodeFilename').value,language:document.getElementById('novaCodeLanguage').value}));setCodeStatus('Saved locally on this device.')}catch{setCodeStatus('Could not save. Browser storage may be full or unavailable.')}});
+async function requestCode(kind){
+ const task=codeTask.value.trim();
+ if(!task){setCodeStatus('Describe the coding task first.');return}
+ const buttons=['novaCodeGenerate','novaCodeExplain'];buttons.forEach(id=>document.getElementById(id).disabled=true);
+ setCodeStatus('NOVA is working…');
+ try{
+  const response=await fetch(NOVA_API_BASE+'/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,kind,language:document.getElementById('novaCodeLanguage').value,filename:document.getElementById('novaCodeFilename').value,code:codeEditor.value.slice(0,24000)})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Coding request failed.');
+  if(kind!=='explain')codeEditor.value=data.answer||'';
+  setCodeStatus(kind==='explain'?(data.answer||'No explanation returned.'):'Code generated. Review it, then save or download the file.');
+  if(kind==='explain')codeStatus.style.whiteSpace='pre-wrap';else codeStatus.style.whiteSpace='';
+ }catch(error){setCodeStatus(error.message||'NOVA Code is temporarily unavailable.')}
+ finally{buttons.forEach(id=>document.getElementById(id).disabled=false)}
+}
+document.getElementById('novaCodeGenerate').addEventListener('click',()=>requestCode('edit'));
+document.getElementById('novaCodeExplain').addEventListener('click',()=>requestCode('explain'));
+document.getElementById('novaCodeDownload').addEventListener('click',()=>{const blob=new Blob([codeEditor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=document.getElementById('novaCodeFilename').value.trim()||'nova-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+document.getElementById('novaCodePreviewBtn').addEventListener('click',()=>{const frame=document.getElementById('novaCodePreview');if(document.getElementById('novaCodeLanguage').value!=='html'){setCodeStatus('HTML preview is only available for HTML files.');return}frame.srcdoc=codeEditor.value;frame.style.display='block';});
 
 </script>
 </body>
