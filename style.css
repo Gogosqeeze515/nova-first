@@ -400,3 +400,18 @@ body[data-theme="dreamcore"]{--theme-heading-tracking:0em;--theme-message-tracki
 .turn,.composer textarea,.intro>p{font-family:var(--ai-font-override,var(--theme-ai-font));letter-spacing:var(--theme-message-tracking)}
 .turn pre,.turn code,#source{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:normal}
 .font-tab select{font-family:var(--ai-font-override,var(--theme-ai-font))}
+
+/* Reepd command prompt */
+#command-prompt{width:min(680px,calc(100vw - 28px));padding:0;border:1px solid #8b82b855;border-radius:16px;background:#101018;color:#f4f1ff;box-shadow:0 24px 90px #000a}
+#command-prompt::backdrop{background:#03030acc;backdrop-filter:blur(5px)}
+.command-window{padding:0 16px 14px;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.command-heading{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ffffff20;color:#c9c0ff}
+.command-heading button{border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
+.command-output{height:260px;overflow:auto;padding:12px 2px;color:#d7d3e5;white-space:pre-wrap}
+.command-output p{margin:0 0 7px}
+.command-output .command-echo{color:#9ee6c3}
+.command-output .command-error{color:#ff9a9a}
+.command-form{display:flex;align-items:center;gap:9px;border-top:1px solid #ffffff20;padding-top:12px;color:#9ee6c3}
+.command-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:inherit}
+#command-open{white-space:nowrap}
+@media(max-width:650px){#command-open{font-size:12px;padding:8px}.command-output{height:220px}}
