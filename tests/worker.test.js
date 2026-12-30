@@ -19,7 +19,7 @@ function setup(t){
    if(address===url+'/auth/v1/user'){
      const token=options.headers.authorization.split(' ')[1]
      if(token==='invalid')return Response.json({},{status:401})
-     return Response.json({id:token,email_confirmed_at:'2026-01-01',is_anonymous:token==='guest'})
+     return Response.json({id:token,email_confirmed_at:'2026-01-01',is_anonymous:token==='guest',app_metadata:token==='temporary'?{ban_until:new Date(Date.now()+86400000).toISOString()}:token==='permanent'?{ban_permanent:true}:token==='expired'?{ban_until:'2000-01-01T00:00:00.000Z'}:{}})
    }
    if(String(address).includes('/rest/v1/reepd_subscriptions'))return Response.json([])
    if(String(address).includes('/rest/v1/reepd_usage') && options.method!=='POST')return Response.json([])
@@ -109,4 +109,25 @@ test('account endpoint returns free allowance and only entitled models',async t=
  assert.equal(data.monthlyLimit,100000)
  assert.equal(data.used,0)
  assert.deepEqual(data.models,['reepd/free'])
+})
+
+test('temporary and permanent bans are enforced by the API before inference',async t=>{
+ const {env,run,rows}=setup(t)
+ for(const token of ['temporary','permanent'])for(const path of ['chat','code']){
+   const response=await call(env,path,token)
+   assert.equal(response.status,403)
+   const data=await response.json()
+   assert.equal(data.code,'ACCOUNT_BANNED')
+   assert.equal(data.permanent,token==='permanent')
+   if(token==='temporary')assert.ok(Date.parse(data.until)>Date.now())
+   else assert.equal(data.until,null)
+ }
+ assert.equal(run.mock.callCount(),0)
+ assert.equal(rows.length,0)
+})
+test('expired bans do not block a verified account',async t=>{
+ const {env,run}=setup(t)
+ const response=await call(env,'chat','expired')
+ assert.equal(response.status,200)
+ assert.equal(run.mock.callCount(),1)
 })
