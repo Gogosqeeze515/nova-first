@@ -90,8 +90,8 @@ test('untrusted origins rejected, preflight allows bearer headers',async t=>{
 })
 test('free model is available and premium models are subscription-gated',async t=>{
  const {env,run,rows}=setup(t)
- const free='google/gemma-4-31b-it:free'
- for(const model of ['google/gemma-4-31b-it','unknown:free'])
+ const free='reepd/free'
+ for(const model of ['reepd/free','unknown:free'])
    assert.equal((await call(env,'chat','one',{...body,model})).status,400)
  assert.equal((await call(env,'chat','one',{...body,model:'reepd/pro'})).status,403)
  assert.equal(run.mock.callCount(),0)
@@ -108,5 +108,5 @@ test('account endpoint returns free allowance and only entitled models',async t=
  assert.equal(data.plan,'free')
  assert.equal(data.monthlyLimit,100000)
  assert.equal(data.used,0)
- assert.deepEqual(data.models,['google/gemma-4-31b-it:free'])
+ assert.deepEqual(data.models,['reepd/free'])
 })
