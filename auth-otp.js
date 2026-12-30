@@ -3,6 +3,8 @@
   const form = $('#authForm');
   const account = $('#account');
   const otpPanel = $('#authOtp');
+  const recoveryPanel = $('#authRecovery');
+  const recoveryForm = $('#recoveryForm');
   const otpForm = $('#otpForm');
   const codeInput = $('#otpCode');
   const note = $('#otpNote');
@@ -59,6 +61,9 @@
       authClient = createClient(url, key, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
+      authClient.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') showRecovery();
+      });
       return authClient;
     })();
     try {
@@ -73,6 +78,72 @@
     $('#verifyCode').disabled = value;
     resendButton.disabled = value || resendSeconds > 0;
   }
+
+  function showRecovery() {
+    form.hidden = true;
+    otpPanel.hidden = true;
+    recoveryPanel.hidden = false;
+    $('#switch').hidden = true;
+    $('#forgotPassword').hidden = true;
+    $('#authTitle').textContent = 'Choose a new password';
+    $('#authReason').textContent = 'Your password reset link has been verified.';
+    $('#authNote').textContent = '';
+    if (!account.open) account.showModal();
+    $('#newPassword').focus();
+  }
+
+  $('#forgotPassword').addEventListener('click', async () => {
+    const email = $('#email').value.trim();
+    if (!email) {
+      $('#authNote').textContent = 'Enter your account email first, then select Forgot password?';
+      $('#email').focus();
+      return;
+    }
+    const button = $('#forgotPassword');
+    button.disabled = true;
+    $('#authNote').textContent = 'Sending password reset email…';
+    try {
+      const auth = await init();
+      const { error } = await auth.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + location.pathname
+      });
+      if (error) throw error;
+      $('#authNote').textContent = 'If an account exists for that email, a password reset link will arrive shortly. Check your inbox and spam folder.';
+    } catch (error) {
+      $('#authNote').textContent = error.message || 'Could not send a password reset email. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  recoveryForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const password = $('#newPassword').value;
+    const confirmation = $('#confirmPassword').value;
+    if (password.length < 8) {
+      $('#authNote').textContent = 'Use at least 8 characters for your new password.';
+      return;
+    }
+    if (password !== confirmation) {
+      $('#authNote').textContent = 'The passwords do not match.';
+      $('#confirmPassword').focus();
+      return;
+    }
+    const submit = $('#savePassword');
+    submit.disabled = true;
+    $('#authNote').textContent = 'Updating your password…';
+    try {
+      const auth = await init();
+      const { error } = await auth.auth.updateUser({ password });
+      if (error) throw error;
+      $('#authNote').textContent = 'Your password has been updated. Reopening Reepd…';
+      location.reload();
+    } catch (error) {
+      $('#authNote').textContent = error.message || 'Could not update your password. Request a new reset link and try again.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
 
   // Intercept registration only; the existing app handler continues to handle sign-in.
   form.addEventListener('submit', async event => {
@@ -157,6 +228,8 @@
     stopCooldown();
     pendingEmail = '';
     otpPanel.hidden = true;
+    recoveryPanel.hidden = true;
+    recoveryForm.reset();
     form.hidden = false;
     $('#switch').hidden = false;
     busy = false;
