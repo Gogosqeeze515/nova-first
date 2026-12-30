@@ -1442,8 +1442,6 @@ async function requestCode(kind){
  }
 }
 window.NOVA_CODE_RUN=requestCode;
-document.getElementById('novaCodeGenerate').addEventListener('click',()=>requestCode('edit'));
-document.getElementById('novaCodeExplain').addEventListener('click',()=>requestCode('explain'));
 document.getElementById('novaCodeDownload').addEventListener('click',()=>{const blob=new Blob([codeEditor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=document.getElementById('novaCodeFilename').value.trim()||'nova-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 document.getElementById('novaCodePreviewBtn').addEventListener('click',()=>{const frame=document.getElementById('novaCodePreview');if(document.getElementById('novaCodeLanguage').value!=='html'){setCodeStatus('HTML preview is only available for HTML files.');return}frame.srcdoc=codeEditor.value;frame.style.display='block';});
 
