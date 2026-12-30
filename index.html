@@ -1264,15 +1264,20 @@ const themeInputs={accent:document.getElementById('novaAccent'),secondary:docume
 const themeDefaults={accent:'#00e5ff',secondary:'#1685ff',background:'#020609'};
 function setNovaTheme(t,save=true){
  const a=/^#[0-9a-f]{6}$/i.test(t.accent)?t.accent:themeDefaults.accent,b=/^#[0-9a-f]{6}$/i.test(t.secondary)?t.secondary:themeDefaults.secondary,c=/^#[0-9a-f]{6}$/i.test(t.background)?t.background:themeDefaults.background;
- document.documentElement.style.setProperty('--cyan',a);document.documentElement.style.setProperty('--blue',b);document.documentElement.style.setProperty('--bg',c);document.documentElement.style.setProperty('--line',a+'44');
- document.body.style.background='radial-gradient(ellipse at 50% -18%,'+b+'35 0,transparent 46%),radial-gradient(ellipse at 50% 62%,'+a+'16 0,transparent 55%),linear-gradient(145deg,'+c+','+c+' 58%,#03070d)';
+ const root=document.documentElement;
+ root.style.setProperty('--cyan',a);root.style.setProperty('--blue',b);root.style.setProperty('--bg',c);root.style.setProperty('--line',a+'66');
+ root.style.setProperty('--nova-accent',a);root.style.setProperty('--nova-secondary',b);root.style.setProperty('--nova-base',c);
+ const atmosphere='radial-gradient(ellipse at 50% 34%,'+a+'55,transparent 48%),radial-gradient(ellipse at 8% 92%,'+b+'55,transparent 45%),radial-gradient(ellipse at 94% 8%,'+a+'33,transparent 40%),linear-gradient(145deg,'+c+','+c+' 58%,#020609)';
+ root.style.setProperty('background-color',c,'important');
+ document.body.style.setProperty('background',atmosphere,'important');
+ document.body.style.setProperty('background-color',c,'important');
  themeInputs.accent.value=a;themeInputs.secondary.value=b;themeInputs.background.value=c;
  if(save){try{localStorage.setItem('novaFirstTheme',JSON.stringify({accent:a,secondary:b,background:c}))}catch(e){}}
 }
 try{const t=JSON.parse(localStorage.getItem('novaFirstTheme')||'null');setNovaTheme(t||themeDefaults,false)}catch(e){setNovaTheme(themeDefaults,false)}
 document.getElementById('novaCustomizeToggle').addEventListener('click',()=>{themePanel.hidden=!themePanel.hidden});
 Object.entries(themeInputs).forEach(([k,input])=>input.addEventListener('input',()=>setNovaTheme({...Object.fromEntries(Object.entries(themeInputs).map(([key,node])=>[key,node.value])),[k]:input.value})));
-const themePresets={cyan:{accent:'#00e5ff',secondary:'#1685ff',background:'#031522'},ice:{accent:'#b8f5ff',secondary:'#3bbcff',background:'#08202b'},amber:{accent:'#ffd166',secondary:'#ff7b24',background:'#241304'},green:{accent:'#4dffb5',secondary:'#00bd91',background:'#031d14'}};
+const themePresets={cyan:{accent:'#00e5ff',secondary:'#1685ff',background:'#06283a'},ice:{accent:'#b8f5ff',secondary:'#3bbcff',background:'#103847'},amber:{accent:'#ffd166',secondary:'#ff7b24',background:'#3b260b'},green:{accent:'#4dffb5',secondary:'#00bd91',background:'#073a2a'}};
 document.querySelectorAll('[data-nova-preset]').forEach(btn=>btn.addEventListener('click',()=>setNovaTheme(themePresets[btn.dataset.novaPreset])));
 document.getElementById('novaThemeReset').addEventListener('click',()=>setNovaTheme(themeDefaults));
 const modal=document.getElementById('modal');function close(){modal.classList.remove('open')}function openModal(){modal.classList.add('open');document.getElementById('closeModal').focus()}
