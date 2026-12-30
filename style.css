@@ -330,6 +330,34 @@ body[data-theme="midnight"] .meteor-field,body:not([data-theme]) .meteor-field{d
  .meteor:first-child{opacity:.75;transform:rotate(-32deg)}
 }
 
+/* Fixed stars stay visible on Midnight, even with reduced motion enabled. */
+.starfield{position:absolute;inset:0 0 28%;pointer-events:none;overflow:hidden;z-index:0}
+.starfield .night-star{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#ebf2ff;opacity:var(--o);box-shadow:0 0 5px #b9caff9c}
+.starfield .night-star.bright{background:#fff;box-shadow:0 0 3px #fff,0 0 8px #a8bcff9c}
+.meteor{z-index:1;width:clamp(105px,17vw,205px);height:12px;filter:drop-shadow(0 0 5px #baccffcc);background:
+ radial-gradient(circle at 6px 50%,#fff 0 2px,#e1eafff5 2.5px,#9dc1ff77 3.7px,transparent 6px),
+ linear-gradient(90deg,#fff 0%,#e9efff 9%,#a6c6ffb5 27%,#9bb8ff50 58%,transparent 100%) 6px center / calc(100% - 6px) 2.5px no-repeat}
+.meteor:nth-child(1){--meteor-top:15%;--meteor-left:74%;--meteor-period:4.8s;--meteor-delay:0s}
+.meteor:nth-child(2){--meteor-top:26%;--meteor-left:58%;--meteor-period:6.4s;--meteor-delay:-4.7s}
+.meteor:nth-child(3){--meteor-top:10%;--meteor-left:88%;--meteor-period:8s;--meteor-delay:-5.2s}
+.meteor:nth-child(4){--meteor-top:33%;--meteor-left:83%;--meteor-period:7.2s;--meteor-delay:-1.7s;width:clamp(70px,12vw,150px)}
+@keyframes reepd-meteor-flight{
+ 0%{opacity:1;transform:translate3d(0,0,0) rotate(-32deg)}
+ 12%{opacity:1}
+ 26%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
+ 100%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
+}
+@media(max-width:650px){
+ .meteor:nth-child(1){--meteor-left:66%;--meteor-top:16%}
+ .meteor:nth-child(2){--meteor-left:46%;--meteor-top:25%}
+ .meteor:nth-child(3){--meteor-left:80%;--meteor-top:10%}
+ .meteor:nth-child(4){--meteor-left:73%;--meteor-top:34%}
+}
+@media(prefers-reduced-motion:reduce){
+ .meteor{animation:none;opacity:0}
+ .meteor:first-child{opacity:.9;transform:rotate(-32deg)}
+}
+
 /* Preserve the scene while keeping the navigation legible against bright sky or water. */
 body[data-theme]:not([data-theme="midnight"]):not(.working) header {text-shadow:0 1px 8px #000b}
 body[data-theme]:not([data-theme="midnight"]):not(.working) header .primary {text-shadow:none}
