@@ -107,7 +107,7 @@
   otpForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
-    const token = codeInput.value.replace(/\\D/g, '');
+    const token = codeInput.value.replace(/\D/g, '');
     if (!/^[0-9]{6}$/.test(token)) {
       showNote('Enter all six digits from the verification email.', true);
       codeInput.focus();
@@ -162,6 +162,6 @@
     busy = false;
   });
   codeInput.addEventListener('input', () => {
-    codeInput.value = codeInput.value.replace(/\\D/g, '').slice(0, 6);
+    codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
   });
 })();
