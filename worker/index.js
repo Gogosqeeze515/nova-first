@@ -79,6 +79,16 @@ async function accountState(env,userId) {
   return {plan,used}
 }
 
+function activeBan(user) {
+  const meta=user?.app_metadata || {}
+  if(meta.ban_permanent===true || meta.ban_type==='permanent')
+    return {permanent:true}
+  const until=Date.parse(meta.ban_until || '')
+  if(Number.isFinite(until) && until>Date.now())
+    return {permanent:false,until:new Date(until).toISOString()}
+  return null
+}
+
 async function record(env, row) {
   if(env.preview || env.localUsage)return (env.preview || env.localUsage).record(row)
   const key=env.SUPABASE_SECRET_KEY
@@ -127,6 +137,9 @@ export default {
       if(!auth.ok) return auth.status<500?unauthorized():reply({error:'Account service unavailable.'},503)
       const user=await auth.json()
       if(!user.id || user.is_anonymous || !user.email_confirmed_at) return unauthorized()
+      const ban=activeBan(user)
+      if(ban) return reply({error:ban.permanent?'This account is permanently banned.':'This account is temporarily banned.',
+        code:'ACCOUNT_BANNED',permanent:ban.permanent,until:ban.until||null},403)
       if(path==='/preview')return reply((env.preview || env.localUsage).read(user.id))
       if(path==='/account') {
         const state=await accountState(env,user.id)
