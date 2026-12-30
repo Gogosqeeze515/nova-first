@@ -258,7 +258,7 @@ body[data-theme="sunset"] {
 }
 body[data-theme="dreamcore"] {
  --ink:#fff8ff;--muted:#e2cfe9;--line:#f8d9ff45;--lavender:#f6c5ff;
- --theme-wallpaper:url("backgrounds/dreamcore-celestial-gate.webp");
+ --theme-wallpaper:url("backgrounds/dreamcore-tropical-gate.webp");
  --theme-base:#28213a;
  --theme-tint:rgba(22,13,35,.18);
  --theme-position:center bottom;
