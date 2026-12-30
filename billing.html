@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<meta name="description" content="REEPD billing centre. Subscription checkout opens at launch.">
+<title>REEPD Billing Centre</title>
+<link rel="icon" href="reepd-icon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+.billing-wrap{width:min(1050px,92%);margin:0 auto;padding:58px 0 70px}
+.billing-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 4%;border-bottom:1px solid var(--line)}
+.billing-nav a{color:var(--ink);text-decoration:none}
+.billing-head{text-align:center;max-width:720px;margin:0 auto 32px}
+.billing-head .eyebrow{color:var(--lavender);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.billing-head h1{font-size:clamp(36px,6vw,58px);margin:12px 0}
+.billing-head p,.muted{color:var(--muted);line-height:1.7}
+.launch-panel{border:1px solid var(--lavender);border-radius:20px;padding:22px;background:#a78bfa0b;margin:0 auto 28px;max-width:780px;text-align:center}
+.launch-panel h2{margin:0 0 8px;font-size:20px}
+.launch-panel p{margin:6px 0;color:var(--muted);line-height:1.65}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;margin-bottom:10px}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#eab308}
+.billing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:15px}
+.plan{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--panel,rgba(255,255,255,.035));display:flex;flex-direction:column;min-height:250px}
+.plan.featured{border-color:var(--lavender)}
+.plan h3{margin:0 0 8px;font-size:18px}
+.price{font-size:30px;font-weight:750;margin:5px 0}
+.price small{font-size:12px;color:var(--muted);font-weight:500}
+.tokens{color:var(--lavender);font-size:13px;font-weight:700;margin:3px 0 12px}
+.plan ul{padding-left:18px;margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.75}
+.plan button{margin-top:auto;border:1px solid var(--line);border-radius:11px;padding:11px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:not-allowed}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:24px}
+.info{border:1px solid var(--line);border-radius:16px;padding:18px}
+.info h3{margin:0 0 7px;font-size:16px}
+.info p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.billing-foot{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;margin:26px auto 0;max-width:720px}
+@media(max-width:560px){.billing-wrap{padding-top:38px}}
+</style>
+</head>
+<body>
+<header class="billing-nav"><a class="brand" href="index.html"><img src="reepd-icon.svg" alt="" width="28">REEPD</a><a href="pricing.html">View pricing</a></header>
+<main class="billing-wrap">
+<section class="billing-head">
+<div class="eyebrow">REEPD account centre</div>
+<h1>Billing, made simple.</h1>
+<p>Your home for REEPD plans and subscription information. Paid billing is being prepared for launch.</p>
+</section>
+<section class="launch-panel" aria-labelledby="launch-title">
+<div class="status">Pre-launch · Payments disabled</div>
+<h2 id="launch-title">Billing opens on March 26.</h2>
+<p>No card details are needed now. This page does not collect, store or transmit payment information, and no subscription payments can be made before checkout is activated.</p>
+</section>
+<section class="billing-grid" aria-label="REEPD plans">
+<article class="plan"><h3>REEPD Free</h3><div class="price">$0 <small>/ month</small></div><div class="tokens">100,000 tokens monthly</div><ul><li>1 hour voice chat daily</li><li>10 model switches daily</li><li>Standard AI and coding</li><li>Web search and chat history</li></ul><button type="button" disabled>Included at launch</button></article>
+<article class="plan"><h3>REEPD Double</h3><div class="price">$5.99 <small>/ month</small></div><div class="tokens">200,000 tokens monthly</div><ul><li>Everything in Free</li><li>2 hours voice chat daily</li><li>20 model switches daily</li></ul><button type="button" disabled>Checkout opens at launch</button></article>
+<article class="plan"><h3>REEPD Infinite Talk</h3><div class="price">$10.99 <small>/ month</small></div><div class="tokens">500,000 tokens monthly</div><ul><li>Everything in Free</li><li>Unlimited voice chat</li></ul><button type="button" disabled>Checkout opens at launch</button></article>
+<article class="plan featured"><h3>REEPD Unlimited</h3><div class="price">$30 <small>/ month</small></div><div class="tokens">2,000,000 tokens monthly</div><ul><li>Unlimited voice chat</li><li>Unlimited model switching</li><li>Advanced AI models and coding</li></ul><button type="button" disabled>Checkout opens at launch</button></article>
+<article class="plan"><h3>REEPD Ultra Smart</h3><div class="price">$49.99 <small>/ month</small></div><div class="tokens">10,000,000 tokens monthly</div><ul><li>Everything in Unlimited</li><li>Image generation and custom API integration</li><li>Spam/scam detection and extra tools</li></ul><button type="button" disabled>Checkout opens at launch</button></article>
+</section>
+<section class="info-grid">
+<article class="info"><h3>Payment methods</h3><p>Card payments, including supported Visa cards, are planned for launch. Supported networks and payment availability will depend on the payment processor and region.</p></article>
+<article class="info"><h3>Token balance</h3><p>Unused tokens do not expire. Each monthly allowance is added to the existing balance, according to the plan terms.</p></article>
+<article class="info"><h3>Secure checkout</h3><p>When payments are enabled, checkout will be handled by a payment provider. REEPD will not ask you to type full card details into this page.</p></article>
+</section>
+<p class="billing-foot">Pre-launch information only. No payment processor is connected, no subscriptions are active, and no card details are requested on this page. Plan features and payment availability will be confirmed before checkout opens.</p>
+</main>
+</body>
+</html>
