@@ -856,6 +856,88 @@ body.nova-ai-mode .bottom{display:none}
  html:not(.nova-ai-mode) .nova-dock{padding:4px 10px calc(5px + env(safe-area-inset-bottom))}
 }
 
+
+/* FINAL VIEWPORT FIT — compact landscape and portrait layouts */
+html:not(.nova-ai-mode),html:not(.nova-ai-mode) body{margin:0!important;min-height:0!important;overscroll-behavior:none}
+@media (orientation:landscape){
+ html:not(.nova-ai-mode) body{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important}
+ html:not(.nova-ai-mode) .shell{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;max-width:none!important;margin:0!important;padding:5px 14px 48px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+ html:not(.nova-ai-mode) .top{flex:0 0 auto!important;padding:2px 0 5px!important}
+ html:not(.nova-ai-mode) .mark{width:30px!important;height:30px!important;flex-basis:30px!important}
+ html:not(.nova-ai-mode) .mark .nova-symbol{width:23px!important;height:23px!important}
+ html:not(.nova-ai-mode) .brand-name{font-size:12px!important}
+ html:not(.nova-ai-mode) .brand-sub{font-size:8px!important}
+ html:not(.nova-ai-mode) .account{padding:5px 9px!important;font-size:10px!important}
+ html:not(.nova-ai-mode) .tabs{flex:0 0 auto!important;padding:4px 0!important;min-height:0!important}
+ html:not(.nova-ai-mode) .tab{padding:4px 8px!important;font-size:9px!important}
+ html:not(.nova-ai-mode) .main{flex:1 1 auto!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:3px 0!important;overflow:hidden!important;display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;grid-template-rows:repeat(7,minmax(0,1fr))!important;gap:3px 14px!important;align-content:stretch!important;align-items:stretch!important}
+ html:not(.nova-ai-mode) .main>.orb{grid-column:1!important;grid-row:1!important;justify-self:center!important;align-self:center!important;width:38px!important;height:38px!important;min-height:0!important;margin:0!important}
+ html:not(.nova-ai-mode) .main>.eyebrow{grid-column:2!important;grid-row:1!important;align-self:end!important;font-size:7px!important;line-height:1!important}
+ html:not(.nova-ai-mode) .main>h1{grid-column:2!important;grid-row:2!important;align-self:center!important;text-align:left!important;font-size:clamp(17px,3vw,23px)!important;line-height:1.05!important;margin:0!important}
+ html:not(.nova-ai-mode) .main>.tagline{grid-column:2!important;grid-row:3!important;align-self:center!important;text-align:left!important;font-size:9px!important;line-height:1.2!important;margin:0!important}
+ html:not(.nova-ai-mode) .main>.search{grid-column:2!important;grid-row:4!important;align-self:center!important;width:100%!important;min-height:34px!important;padding:2px!important;margin:0!important}
+ html:not(.nova-ai-mode) .main>.search input{padding:6px 8px!important;font-size:10px!important}
+ html:not(.nova-ai-mode) .main>.search .go{padding:0 10px!important;font-size:10px!important}
+ html:not(.nova-ai-mode) .main>.action-row{grid-column:2!important;grid-row:5!important;align-self:center!important;justify-content:flex-start!important;gap:5px!important;margin:0!important}
+ html:not(.nova-ai-mode) .main>.action-row button,html:not(.nova-ai-mode) .main>.action-row .privacy-toggle{padding:4px 7px!important;font-size:8px!important}
+ html:not(.nova-ai-mode) .main>.recent-panel{grid-column:2!important;grid-row:6!important;align-self:center!important;min-height:0!important;margin:0!important;padding:4px 7px!important}
+ html:not(.nova-ai-mode) .main>.recent-panel .section-head{margin:0 0 3px!important}
+ html:not(.nova-ai-mode) .recent-list{gap:4px!important;flex-wrap:nowrap!important;overflow:hidden!important}
+ html:not(.nova-ai-mode) .recent-site{padding:3px 5px!important;font-size:8px!important}
+ html:not(.nova-ai-mode) .main>.search-options{grid-column:2!important;grid-row:7!important;align-self:start!important;justify-content:flex-start!important;margin:0!important;font-size:7px!important;gap:4px!important}
+ html:not(.nova-ai-mode) .main>.search-options .pill{padding:3px 5px!important}
+ html:not(.nova-ai-mode) .main>.section{grid-column:1!important;grid-row:2 / 8!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;margin:0!important;align-self:stretch!important;display:flex!important;flex-direction:column!important}
+ html:not(.nova-ai-mode) .main>.section .section-head{flex:0 0 auto!important;margin:0 0 5px!important}
+ html:not(.nova-ai-mode) .main>.section .grid{flex:1 1 auto!important;min-height:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+ html:not(.nova-ai-mode) .main>.section .shortcut{min-height:0!important;padding:6px!important;gap:3px!important}
+ html:not(.nova-ai-mode) .main>.section .shortcut b{font-size:9px!important}
+ html:not(.nova-ai-mode) .main>.section .shortcut small{font-size:7px!important}
+ html:not(.nova-ai-mode) .main>.section .site-icon{width:17px!important;height:17px!important;flex-basis:17px!important}
+ html:not(.nova-ai-mode) .main>.notice{display:none!important}
+ html:not(.nova-ai-mode) .bottom{flex:0 0 auto!important;padding:3px 0 0!important;font-size:7px!important}
+ html:not(.nova-ai-mode) .nova-dock{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding:3px 8px calc(3px + env(safe-area-inset-bottom))!important}
+ html:not(.nova-ai-mode) .dock-trigger{padding:5px 11px!important;font-size:9px!important}
+}
+@media (orientation:portrait){
+ html:not(.nova-ai-mode) body{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important}
+ html:not(.nova-ai-mode) .shell{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;max-width:none!important;padding:6px 11px 49px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+ html:not(.nova-ai-mode) .top{flex:0 0 auto!important;padding:2px 0 5px!important}
+ html:not(.nova-ai-mode) .mark{width:30px!important;height:30px!important;flex-basis:30px!important}
+ html:not(.nova-ai-mode) .mark .nova-symbol{width:23px!important;height:23px!important}
+ html:not(.nova-ai-mode) .brand-name{font-size:12px!important}
+ html:not(.nova-ai-mode) .brand-sub{font-size:8px!important}
+ html:not(.nova-ai-mode) .account{padding:5px 9px!important;font-size:10px!important}
+ html:not(.nova-ai-mode) .tabs{flex:0 0 auto!important;padding:4px 0!important;min-height:0!important}
+ html:not(.nova-ai-mode) .tab{padding:4px 8px!important;font-size:9px!important}
+ html:not(.nova-ai-mode) .main{flex:1 1 auto!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:3px 0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}
+ html:not(.nova-ai-mode) .main>.orb{align-self:center!important;width:40px!important;height:40px!important;flex:0 0 40px!important;margin:0 0 3px!important}
+ html:not(.nova-ai-mode) .main>.eyebrow{flex:0 0 auto!important;text-align:center!important;font-size:7px!important}
+ html:not(.nova-ai-mode) .main>h1{flex:0 0 auto!important;text-align:center!important;font-size:clamp(20px,5.5vw,26px)!important;line-height:1.05!important;margin:2px 0!important}
+ html:not(.nova-ai-mode) .main>.tagline{flex:0 0 auto!important;text-align:center!important;font-size:9px!important;margin:0 0 5px!important}
+ html:not(.nova-ai-mode) .main>.search{flex:0 0 auto!important;width:100%!important;min-height:36px!important;padding:2px!important;margin:0!important}
+ html:not(.nova-ai-mode) .main>.search input{padding:7px 8px!important;font-size:11px!important}
+ html:not(.nova-ai-mode) .main>.search .go{padding:0 11px!important;font-size:10px!important}
+ html:not(.nova-ai-mode) .main>.action-row{flex:0 0 auto!important;justify-content:center!important;margin:4px 0!important;gap:5px!important}
+ html:not(.nova-ai-mode) .main>.action-row button,html:not(.nova-ai-mode) .main>.action-row .privacy-toggle{padding:4px 7px!important;font-size:8px!important}
+ html:not(.nova-ai-mode) .main>.recent-panel{flex:0 0 auto!important;min-height:0!important;margin:0 0 4px!important;padding:5px 7px!important}
+ html:not(.nova-ai-mode) .main>.recent-panel .section-head{margin:0 0 3px!important}
+ html:not(.nova-ai-mode) .recent-list{flex-wrap:nowrap!important;overflow:hidden!important;gap:4px!important}
+ html:not(.nova-ai-mode) .recent-site{padding:3px 5px!important;font-size:8px!important}
+ html:not(.nova-ai-mode) .main>.search-options{flex:0 0 auto!important;justify-content:center!important;margin:0 0 5px!important;font-size:7px!important;gap:4px!important}
+ html:not(.nova-ai-mode) .main>.search-options .pill{padding:3px 5px!important}
+ html:not(.nova-ai-mode) .main>.section{flex:1 1 auto!important;min-height:0!important;margin:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+ html:not(.nova-ai-mode) .main>.section .section-head{flex:0 0 auto!important;margin:0 0 4px!important}
+ html:not(.nova-ai-mode) .main>.section .grid{flex:1 1 auto!important;min-height:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+ html:not(.nova-ai-mode) .main>.section .shortcut{min-height:0!important;padding:6px 8px!important;gap:3px!important}
+ html:not(.nova-ai-mode) .main>.section .shortcut b{font-size:9px!important}
+ html:not(.nova-ai-mode) .main>.section .shortcut small{font-size:7px!important}
+ html:not(.nova-ai-mode) .main>.section .site-icon{width:17px!important;height:17px!important;flex-basis:17px!important}
+ html:not(.nova-ai-mode) .main>.notice{display:none!important}
+ html:not(.nova-ai-mode) .bottom{flex:0 0 auto!important;padding:3px 0 0!important;font-size:7px!important}
+ html:not(.nova-ai-mode) .nova-dock{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding:3px 8px calc(3px + env(safe-area-inset-bottom))!important}
+ html:not(.nova-ai-mode) .dock-trigger{padding:5px 11px!important;font-size:9px!important}
+}
+
 </style>
 </head>
 <body>
