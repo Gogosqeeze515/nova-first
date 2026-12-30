@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<meta name="description" content="Explore REEPD AI plans, monthly token allowances, voice chat and advanced tools.">
+<title>REEPD Plans</title>
+<link rel="icon" href="reepd-icon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+.pricing-wrap{width:min(1120px,92%);margin:0 auto;padding:72px 0 48px}
+.pricing-top{text-align:center;margin:0 auto 38px;max-width:720px}
+.pricing-top .eyebrow{color:var(--lavender);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.pricing-top h1{font-size:clamp(38px,7vw,64px);margin:12px 0}
+.pricing-top p{color:var(--muted);line-height:1.7}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px;align-items:stretch}
+.plan-card{background:var(--panel,rgba(255,255,255,.035));border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;min-height:340px}
+.plan-card.featured{border-color:var(--lavender);box-shadow:0 0 30px #a78bfa18}
+.plan-card h2{font-size:20px;margin:0 0 8px}
+.plan-price{font-size:34px;font-weight:750;letter-spacing:-.04em;margin:10px 0 2px}
+.plan-price small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.token-count{color:var(--lavender);font-weight:700;margin:8px 0 16px}
+.plan-card ul{padding-left:19px;margin:0 0 22px;color:var(--muted);line-height:1.8;font-size:14px}
+.plan-card .plan-action{margin-top:auto;display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700}
+.plan-card.featured .plan-action{background:var(--lavender);color:#15121d;border-color:transparent}
+.rollover{margin:26px 0 0;padding:20px;border:1px solid var(--line);border-radius:18px;background:#ffffff06}
+.rollover h2{margin:0 0 8px;font-size:18px}
+.rollover p{margin:6px 0;color:var(--muted);line-height:1.65}
+.checkout-note{text-align:center;color:var(--muted);font-size:13px;margin:22px auto 0;max-width:720px;line-height:1.6}
+.pricing-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 4%;border-bottom:1px solid var(--line)}
+.pricing-nav a{color:var(--ink);text-decoration:none}
+@media(max-width:560px){.pricing-wrap{padding-top:42px}.plan-card{min-height:0}}
+</style>
+</head>
+<body>
+<header class="pricing-nav"><a class="brand" href="index.html"><img src="reepd-icon.svg" alt="" width="28">REEPD</a><a href="index.html">← Back to REEPD</a></header>
+<main class="pricing-wrap">
+<section class="pricing-top">
+<div class="eyebrow">Simple plans. More room to think.</div>
+<h1>Choose your REEPD plan.</h1>
+<p>Start free, then move up when you need more monthly tokens, voice time, model choice and advanced tools.</p>
+</section>
+<section class="plan-grid" aria-label="REEPD subscription plans">
+<article class="plan-card">
+<h2>REEPD Free</h2><div class="plan-price">$0 <small>/ month</small></div><div class="token-count">100,000 tokens added monthly</div>
+<ul><li>1 hour of voice chat daily</li><li>10 model switches daily</li><li>Standard AI and coding</li><li>Web search and private search</li><li>Chat history and code editor with preview</li><li>All backgrounds and fonts</li></ul>
+<a class="plan-action" href="index.html">Get started</a>
+</article>
+<article class="plan-card">
+<h2>REEPD Double</h2><div class="plan-price">$5.99 <small>/ month</small></div><div class="token-count">200,000 tokens added monthly</div>
+<ul><li>Everything in Free</li><li>2 hours of voice chat daily</li><li>20 model switches daily</li></ul>
+<a class="plan-action" href="index.html">Coming soon</a>
+</article>
+<article class="plan-card">
+<h2>REEPD Infinite Talk</h2><div class="plan-price">$10.99 <small>/ month</small></div><div class="token-count">500,000 tokens added monthly</div>
+<ul><li>Everything in Free</li><li>Unlimited voice chat</li></ul>
+<a class="plan-action" href="index.html">Coming soon</a>
+</article>
+<article class="plan-card featured">
+<h2>REEPD Unlimited</h2><div class="plan-price">$30 <small>/ month</small></div><div class="token-count">2,000,000 tokens added monthly</div>
+<ul><li>Unlimited voice chat</li><li>Unlimited model switching</li><li>Advanced AI models</li><li>Advanced coding</li><li>All standard REEPD features</li></ul>
+<a class="plan-action" href="index.html">Coming soon</a>
+</article>
+<article class="plan-card">
+<h2>REEPD Ultra Smart</h2><div class="plan-price">$49.99 <small>/ month</small></div><div class="token-count">10,000,000 tokens added monthly</div>
+<ul><li>Everything in Unlimited</li><li>Most powerful AI models</li><li>Advanced coding and image generation</li><li>Custom API integration</li><li>Spam and scam detection</li><li>Ad blocker and antivirus protection</li></ul>
+<a class="plan-action" href="index.html">Coming soon</a>
+</article>
+</section>
+<section class="rollover">
+<h2>Tokens that stay yours.</h2>
+<p>Unused tokens do not expire. Your plan’s monthly token allowance is added to your existing balance each billing cycle, so your balance can build over time.</p>
+</section>
+<p class="checkout-note">Plan information is published for preview. Paid checkout, recurring billing, plan activation and the persistent token-balance system are not connected yet. No payment will be taken from this page.</p>
+</main>
+</body>
+</html>
