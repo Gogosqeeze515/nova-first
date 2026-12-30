@@ -373,3 +373,19 @@ body[data-theme="dreamcore"]{--logo-glow:#f0b5ed88}
 .brand img[data-theme-logo]{filter:drop-shadow(0 0 7px var(--logo-glow))}
 .crest[data-theme-logo]{filter:drop-shadow(0 0 19px var(--logo-glow))}
 #empty img[data-theme-logo],dialog img[data-theme-logo]{filter:drop-shadow(0 0 9px var(--logo-glow))}
+
+/* Lightweight, self-hosted theme fonts. Only the active theme face is requested.
+   All fonts are distributed under the OFL; code remains monospace. */
+@font-face{font-family:"Reepd Midnight";src:url("fonts/midnight.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Reepd Ocean";src:url("fonts/ocean.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Reepd Forest";src:url("fonts/forest.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Reepd Sunset";src:url("fonts/sunset.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Reepd Dreamcore";src:url("fonts/dreamcore.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+body{--theme-ai-font:"Reepd Midnight",system-ui,sans-serif}
+body[data-theme="ocean"]{--theme-ai-font:"Reepd Ocean",system-ui,sans-serif}
+body[data-theme="forest"]{--theme-ai-font:"Reepd Forest",Georgia,serif}
+body[data-theme="sunset"]{--theme-ai-font:"Reepd Sunset",system-ui,sans-serif}
+body[data-theme="dreamcore"]{--theme-ai-font:"Reepd Dreamcore",system-ui,sans-serif}
+.intro h1,.intro>p,.composer textarea,#empty h2,.turn:not(.user){font-family:var(--ai-font-override,var(--theme-ai-font))}
+.turn pre,.turn code,#source{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.font-tab select{max-width:min(180px,40vw)}
