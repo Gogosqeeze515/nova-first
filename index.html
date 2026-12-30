@@ -383,16 +383,10 @@ body:after{
 
 
 /* Slow atmospheric substrate pulse — visible luminance shift, coordinate grid preserved */
-body{
- animation:nova-atmosphere 18s ease-in-out infinite alternate;
- background-color:#020609;
-}
-@keyframes nova-atmosphere{
- 0%,100%{
-  background-color:#020609;
-  background-image:
-   radial-gradient(ellipse at 50% 46%,rgba(0,112,145,.055) 0%,rgba(0,70,96,.025) 34%,transparent 70%);
- }
+/* Theme-safe atmosphere: do not animate body backgrounds; that overrides selected palettes. */
+ body{animation:none!important;background-color:var(--nova-base,#020609)!important}
+ body:after{animation:nova-atmosphere-glow 18s ease-in-out infinite alternate}
+ @keyframes nova-atmosphere-glow{0%,100%{opacity:.32}50%{opacity:.9}}
  50%{
   background-color:#061722;
   background-image:
