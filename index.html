@@ -1469,38 +1469,8 @@ async function requestCode(kind){
  const previousLabel=activeButton.textContent;
  activeButton.textContent='WORKING…';
  codeStatus.style.whiteSpace='pre-wrap';
- setCodeStatus('Sending your request to NOVA…\nThe model may take up to 90 seconds for a larger coding task.');
- const controller=new AbortController();let timer;
- try{
-  const currentCode=codeEditor.value.slice(0,14000);
-  const operation=(async()=>{
-   const response=await fetch(NOVA_API_BASE+'/code',{method:'POST',headers:{'Content-Type':'application/json','Accept':'text/event-stream'},body:JSON.stringify({task,kind,stream:true,language:document.getElementById('novaCodeLanguage').value,filename:document.getElementById('novaCodeFilename').value,code:currentCode})});
-   if(!response.ok){const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{}throw new Error(data.error||data.message||('HTTP '+response.status+': '+raw.slice(0,220)))}
-   const type=response.headers.get('content-type')||'';
-   if(!type.includes('text/event-stream'))throw new Error('The server did not start a live code stream. Received '+type+'.');
-   if(!response.body)throw new Error('The browser did not provide a readable response stream.');
-   let answer='',model='NOVA',buffer='';
-   const decoder=new TextDecoder(),reader=response.body.getReader();
-   const handleBlock=(block)=>{
-    let event='message';const dataLines=[];
-    for(const line of block.split(/\r?\n/)){if(line.startsWith('event:'))event=line.slice(6).trim();else if(line.startsWith('data:'))dataLines.push(line.slice(5).trim())}
-    if(!dataLines.length)return;
-    let data;try{data=JSON.parse(dataLines.join('\n'))}catch{return}
-    if(event==='status'){document.getElementById('novaWorkingActivity').textContent=data.message||'NOVA is working…';return}
-    if(event==='delta'&&typeof data.text==='string'&&data.text){
-     answer+=data.text;
-     if(kind==='explain'){
-      document.getElementById('novaWorkingActivity').textContent='Explanation arriving…\n\n'+answer;
-     }else{
-      codeEditor.value=answer;
-      document.getElementById('novaWorkingActivity').textContent='Writing code live… '+answer.length.toLocaleString()+' characters received. Switch to CODE SO FAR to inspect it.';
-     }
-     return;
-    }
-    if(event==='done'){model=data.model||model;return}
-    if(event==='error')throw new Error(data.message||'The live stream failed.');
-   };
-   try{
+ setCodeStatus('Sending your request to NOVA…\nNo fixed time limit. Code will stream as it is generated.');
+  try{
     while(true){
      const part=await reader.read();if(part.done)break;
      buffer+=decoder.decode(part.value,{stream:true});
