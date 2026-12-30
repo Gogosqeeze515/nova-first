@@ -363,3 +363,13 @@ body[data-theme]:not([data-theme="midnight"]):not(.working) header .primary {tex
 .ban-expiry{color:#aaa6b0;font-size:13px;margin:18px 0 0}
 @media(max-width:480px){.ban-locks{gap:9px}.ban-lock{width:64px;height:64px}.ban-screen.permanent .ban-lock{width:58px;height:58px}}
 @media(prefers-reduced-motion:reduce){.ban-screen *{animation:none!important;transition:none!important}}
+
+/* Theme-matched logo glows; the original iris geometry remains unchanged. */
+body{--logo-glow:#ad9aff88}
+body[data-theme="ocean"]{--logo-glow:#51d5ed88}
+body[data-theme="forest"]{--logo-glow:#9edb8880}
+body[data-theme="sunset"]{--logo-glow:#ff9b5988}
+body[data-theme="dreamcore"]{--logo-glow:#f0b5ed88}
+.brand img[data-theme-logo]{filter:drop-shadow(0 0 7px var(--logo-glow))}
+.crest[data-theme-logo]{filter:drop-shadow(0 0 19px var(--logo-glow))}
+#empty img[data-theme-logo],dialog img[data-theme-logo]{filter:drop-shadow(0 0 9px var(--logo-glow))}
