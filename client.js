@@ -206,8 +206,8 @@ function changeUser(next){
    loadAccount()
    $('[data-signin]').hidden=$('[data-register]').hidden=!!user
    $('#profile').hidden=!user
-   $('#profile span').textContent=user?.email?.split('@')[0]||'Account'
-   $('#identity').textContent=user?.email||''
+   $('#profile span').textContent=(user?.user_metadata?.username||user?.email?.split('@')[0]||'Account')+(user?.app_metadata?.role==='owner'?' · Owner':'')
+   $('#identity').textContent=user?[user.user_metadata?.username,user.app_metadata?.role==='owner'?'Owner':null,user.email].filter(Boolean).join(' · '):''
    $('#totals').replaceChildren()
  }
 }
