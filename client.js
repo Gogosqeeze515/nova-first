@@ -248,6 +248,7 @@ function authForm(create){
  $('#password').placeholder=create?'At least 8 characters':'Your password'
  $('#password').value=''
  $('#switch').textContent=create?'Already registered? Sign in':'New to Reepd? Create an account'
+ $('#forgotPassword').hidden=create
  $('#authNote').textContent=''
  ready.then(()=>{
    if(!client){
