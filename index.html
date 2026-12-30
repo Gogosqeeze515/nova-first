@@ -1319,7 +1319,15 @@ async function requestCode(kind){
  const buttons=['novaCodeGenerate','novaCodeExplain'];buttons.forEach(id=>document.getElementById(id).disabled=true);
  setCodeStatus('NOVA is working…');
  try{
-  const response=await fetch(NOVA_API_BASE+'/code',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({task,kind,language:document.getElementById('novaCodeLanguage').value,filename:document.getElementById('novaCodeFilename').value,code:codeEditor.value.slice(0,24000)})});
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),45000);
+  let response;
+  try{
+   response=await fetch(NOVA_API_BASE+'/code',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:controller.signal,body:JSON.stringify({task,kind,language:document.getElementById('novaCodeLanguage').value,filename:document.getElementById('novaCodeFilename').value,code:codeEditor.value.slice(0,24000)})});
+  }catch(networkError){
+   if(networkError.name==='AbortError')throw new Error('NOVA Code timed out after 45 seconds. The Worker or AI model did not respond.');
+   throw new Error('Could not reach NOVA Code: '+(networkError.message||'network error'));
+  }finally{clearTimeout(timeout)}
   const raw=await response.text();
   let data={};
   try{data=JSON.parse(raw)}catch{throw new Error('NOVA Code received a non-JSON response (HTTP '+response.status+'). Check the Worker deployment and try again.')}
