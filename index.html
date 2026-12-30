@@ -975,6 +975,57 @@ body{background-image:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--
 .bottom,.section,.recent-panel{border-color:color-mix(in srgb,var(--nova-accent) 30%,transparent)!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:var(--nova-accent)!important}
 *{accent-color:var(--nova-accent)}
+
+/* THEME SYNC: selected colours drive the full atmosphere and both NOVA marks. */
+:root{
+ --nova-accent:var(--cyan);
+ --nova-secondary:var(--blue);
+ --nova-base:var(--bg);
+}
+html,body{background-color:var(--nova-base)!important}
+body{
+ background:
+  radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--nova-accent) 19%,transparent),transparent 43%),
+  radial-gradient(ellipse at 8% 92%,color-mix(in srgb,var(--nova-secondary) 20%,transparent),transparent 40%),
+  radial-gradient(ellipse at 94% 8%,color-mix(in srgb,var(--nova-accent) 13%,transparent),transparent 36%),
+  linear-gradient(145deg,var(--nova-base),color-mix(in srgb,var(--nova-base) 78%,var(--nova-secondary)) 58%,var(--nova-base))!important;
+ background-color:var(--nova-base)!important;
+}
+body:before{
+ background-image:
+  linear-gradient(color-mix(in srgb,var(--nova-accent) 13%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--nova-accent) 13%,transparent) 1px,transparent 1px),
+  linear-gradient(color-mix(in srgb,var(--nova-secondary) 7%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--nova-secondary) 7%,transparent) 1px,transparent 1px)!important;
+}
+body:after{
+ background:
+  repeating-linear-gradient(180deg,color-mix(in srgb,var(--nova-accent) 5%,transparent) 0,color-mix(in srgb,var(--nova-accent) 5%,transparent) 1px,transparent 1px,transparent 4px),
+  linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--nova-secondary) 8%,transparent) 50%,transparent 100%),
+  radial-gradient(ellipse at 50% 48%,transparent 34%,color-mix(in srgb,var(--nova-base) 78%,transparent) 100%)!important;
+}
+.mark,.orb{color:var(--nova-accent)!important}
+.mark .nova-symbol,.orb .nova-symbol,.nova-symbol{
+ color:var(--nova-accent)!important;
+ filter:drop-shadow(0 0 7px color-mix(in srgb,var(--nova-accent) 90%,transparent)) drop-shadow(0 0 19px color-mix(in srgb,var(--nova-secondary) 72%,transparent))!important;
+}
+.nova-symbol circle,.nova-symbol path,.nova-symbol ellipse{
+ stroke:currentColor!important;
+}
+.nova-symbol circle[fill="currentColor"]{fill:var(--nova-accent)!important}
+.mark{
+ background:
+  radial-gradient(circle at 36% 28%,color-mix(in srgb,var(--nova-accent) 25%,transparent),transparent 52%),
+  linear-gradient(145deg,color-mix(in srgb,var(--nova-secondary) 30%,var(--nova-base)),var(--nova-base))!important;
+}
+.orb{
+ background:
+  radial-gradient(circle at 34% 25%,color-mix(in srgb,var(--nova-accent) 30%,transparent),transparent 25%),
+  radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--nova-secondary) 38%,var(--nova-base)),var(--nova-base) 72%)!important;
+}
+.orb:before{border-color:color-mix(in srgb,var(--nova-accent) 72%,transparent)!important}
+.orb:after{border-color:color-mix(in srgb,var(--nova-secondary) 78%,transparent)!important}
+
 </style>
 </head>
 <body>
