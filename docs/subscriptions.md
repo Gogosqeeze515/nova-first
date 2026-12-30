@@ -14,11 +14,9 @@ Token usage counts both prompt and completion tokens. The monthly window resets 
 
 ## Model routing
 
-- Reepd Free uses the Reepd-hosted model when `REEPD_INFERENCE_URL` and `REEPD_FREE_MODEL_ID` are configured.
-- Until that free Reepd checkpoint is deployed, Free falls back to the explicitly free Gemma route. The UI still calls this tier Reepd Free; this fallback is not an independently trained Reepd model.
-- Reepd Plus requires `REEPD_PLUS_MODEL_ID`.
-- Reepd Pro requires `REEPD_PRO_MODEL_ID`.
-- Plus and Pro are never routed to a third-party free model. All Reepd-hosted tiers use the same OpenAI-compatible `/v1/chat/completions` server at `REEPD_INFERENCE_URL`.
+- All three tiers route only to the Reepd-hosted inference server configured by `REEPD_INFERENCE_URL` and their corresponding `REEPD_*_MODEL_ID` variable.
+- If a Reepd checkpoint is not configured, the gateway returns an unavailable error. It does not fall back to a third-party model.
+- All Reepd-hosted tiers use the OpenAI-compatible `/v1/chat/completions` endpoint.
 
 Configure these server-side secrets/variables on the Worker:
 
@@ -45,4 +43,4 @@ The subscription table is deliberately inaccessible to browser clients. A truste
 
 - Current allowance values can be changed in `worker/models.js`.
 - The current monthly check reads the usage ledger before inference. As with any check-then-write design, simultaneous requests can briefly race near the quota boundary; production billing should move quota reservation and usage settlement into an atomic database transaction.
-- The independent Reepd Seed architecture in `foundation/` is not yet trained or deployed. Setting a model ID does not create model weights; it must point to a compatible, trained checkpoint served by the configured inference server.
+- The independent Reepd Seed architecture in `foundation/` is not yet trained or deployed. The model workshop includes a MergeKit SLERP workflow and a local multi-teacher distillation/fine-tuning baseline. These workflows require compatible, legally usable local checkpoints and suitable compute; no merge or training run has occurred. Setting a model ID does not create model weights; it must point to a compatible, trained checkpoint served by the configured inference server.
