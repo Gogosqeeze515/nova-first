@@ -193,28 +193,18 @@ iframe{background:white;padding:0}
 
 
 /* Reepd theme palettes */
-body[data-theme="light"]{--ink:#202333;--muted:#626b7c;--line:#27334a24;--lavender:#6553b8;background:#f4f6fb;color:var(--ink)}
-body[data-theme="light"] .hero{background-color:#edf0fa;background-image:linear-gradient(135deg,#eef1fb,#dce4f5)}
-body[data-theme="light"] h1{background-image:linear-gradient(#27314b,#6657a4)}
-body[data-theme="light"] .intro>p,body[data-theme="light"] nav{color:#4d5870}
-body[data-theme="light"] .composer,body[data-theme="light"] dialog{background:#fff;color:#202333;border-color:#cbd2e3}
-body[data-theme="light"] input,body[data-theme="light"] pre,body[data-theme="light"] #source{background:#f8f9fd;color:#202333}
-body[data-theme="light"] .turn.user{background:#e3e6f5}
-body[data-theme="light"] #bottom{background:linear-gradient(transparent,#f4f6fb 65%)}
-body[data-theme="light"] .toolbar button:not(.selected){color:#596176}
-body[data-theme="light"] .model-picker,body[data-theme="light"] .model-bar label,body[data-theme="light"] .model-menu,body[data-theme="light"] #choose,body[data-theme="light"] #modes,body[data-theme="light"] #threads{color:#202333;background:#fff;border-color:#cbd2e3}
-body[data-theme="ocean"]{--ink:#e8f7ff;--muted:#9bbacb;--line:#8bd7f52b;--lavender:#63d5e8;background:#061522;color:var(--ink)}
-body[data-theme="ocean"] .hero{background-color:#061522;background-image:radial-gradient(ellipse at 50% 20%,#10405a,#061522 68%)}
+body[data-theme="ocean"]{--ink:#e8f7ff;--muted:#9bbacb;--line:#8bd7f52b;--lavender:#63d5e8;color:var(--ink);background-color:#031522;background-image:radial-gradient(ellipse at 50% 0%,#1d7890 0%,transparent 48%),radial-gradient(ellipse at 15% 85%,#07536a 0%,transparent 38%),linear-gradient(180deg,#062b45 0%,#031522 65%,#010b16 100%);background-attachment:fixed}
+body[data-theme="ocean"] .hero{background-color:transparent;background-image:radial-gradient(ellipse at 50% 0%,#53d8e833,transparent 45%),radial-gradient(circle at 12% 24%,#b8f6ff44 0 2px,transparent 3px),radial-gradient(circle at 82% 38%,#b8f6ff33 0 3px,transparent 4px),radial-gradient(circle at 70% 72%,#b8f6ff2b 0 2px,transparent 3px)}
 body[data-theme="ocean"] .composer,body[data-theme="ocean"] dialog{background:#0b2638;color:var(--ink);border-color:#3e91ad66}
 body[data-theme="ocean"] .turn.user{background:#12445a}
 body[data-theme="ocean"] #bottom{background:linear-gradient(transparent,#061522 65%)}
-body[data-theme="forest"]{--ink:#eff9ed;--muted:#a9c0a5;--line:#a3d29a2b;--lavender:#9bd68b;background:#101b13;color:var(--ink)}
-body[data-theme="forest"] .hero{background-color:#101b13;background-image:radial-gradient(ellipse at 50% 20%,#29452b,#101b13 68%)}
+body[data-theme="forest"]{--ink:#eff9ed;--muted:#a9c0a5;--line:#a3d29a2b;--lavender:#9bd68b;color:var(--ink);background-color:#07140d;background-image:radial-gradient(ellipse at 50% 0%,#547d35 0%,transparent 42%),radial-gradient(ellipse at 5% 65%,#1d5a2b 0%,transparent 40%),radial-gradient(ellipse at 95% 80%,#164b2a 0%,transparent 42%),linear-gradient(180deg,#193a24 0%,#0a2115 55%,#06110b 100%);background-attachment:fixed}
+body[data-theme="forest"] .hero{background-color:transparent;background-image:radial-gradient(ellipse at 50% 0%,#a0c76b30,transparent 45%),linear-gradient(90deg,#06150b99,transparent 22%,transparent 78%,#06150b99)}
 body[data-theme="forest"] .composer,body[data-theme="forest"] dialog{background:#1a2a1d;color:var(--ink);border-color:#75a86d66}
 body[data-theme="forest"] .turn.user{background:#304b32}
 body[data-theme="forest"] #bottom{background:linear-gradient(transparent,#101b13 65%)}
-body[data-theme="sunset"]{--ink:#fff2ed;--muted:#d0aaa0;--line:#f3a18a30;--lavender:#ffad91;background:#21131a;color:var(--ink)}
-body[data-theme="sunset"] .hero{background-color:#21131a;background-image:radial-gradient(ellipse at 50% 20%,#633344,#21131a 68%)}
+body[data-theme="sunset"]{--ink:#fff2ed;--muted:#d0aaa0;--line:#f3a18a30;--lavender:#ffad91;color:var(--ink);background-color:#21131a;background-image:radial-gradient(circle at 50% 36%,#ffe9a8 0%,#ffb45f 9%,#f06b54 17%,transparent 17.5%),linear-gradient(180deg,#39234b 0%,#a34b58 42%,#e77b57 66%,#40243a 100%);background-attachment:fixed}
+body[data-theme="sunset"] .hero{background-color:transparent;background-image:linear-gradient(180deg,transparent 48%,#f4a36b20 70%,transparent 100%)}
 body[data-theme="sunset"] .composer,body[data-theme="sunset"] dialog{background:#35202a;color:var(--ink);border-color:#c4778066}
 body[data-theme="sunset"] .turn.user{background:#58313d}
 body[data-theme="sunset"] #bottom{background:linear-gradient(transparent,#21131a 65%)}
