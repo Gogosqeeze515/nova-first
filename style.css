@@ -258,9 +258,9 @@ body[data-theme="sunset"] {
 }
 body[data-theme="dreamcore"] {
  --ink:#fff8ff;--muted:#e2cfe9;--line:#f8d9ff45;--lavender:#f6c5ff;
- --theme-wallpaper:url("backgrounds/dreamcore-pearly-islands.svg");
+ --theme-wallpaper:url("backgrounds/dreamcore-celestial-gate.webp");
  --theme-base:#28213a;
- --theme-tint:rgba(22,13,35,.23);
+ --theme-tint:rgba(22,13,35,.18);
  --theme-position:center bottom;
  color:var(--ink);
 }
@@ -342,7 +342,7 @@ body[data-theme]:not([data-theme="midnight"]):not(.working) header .primary {tex
  body[data-theme="ocean"]{--theme-position:84% bottom}
  body[data-theme="forest"]{--theme-position:65% bottom}
  body[data-theme="sunset"]{--theme-position:42% bottom}
- body[data-theme="dreamcore"]{--theme-position:86% bottom}
+ body[data-theme="dreamcore"]{--theme-position:50% center}
  body[data-theme].working{background-position:center top,var(--theme-position)}
 }
 
