@@ -1107,7 +1107,19 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{di
  <aside id="novaThemePanel" hidden aria-label="NOVA color customization"><div class="nova-theme-grid"><label class="nova-theme-choice">Accent<input type="color" id="novaAccent" value="#00cfff"></label><label class="nova-theme-choice">Secondary<input type="color" id="novaSecondary" value="#347bff"></label><label class="nova-theme-choice">Background<input type="color" id="novaBackground" value="#050b12"></label></div><div class="nova-theme-presets"><button type="button" data-nova-preset="cyan">NOVA Cyan</button><button type="button" data-nova-preset="ice">Ice</button><button type="button" data-nova-preset="amber">Amber</button><button type="button" data-nova-preset="green">Emerald</button><button type="button" id="novaThemeReset">Reset</button></div></aside>
  <div class="search-options"><button class="pill" id="modePill" type="button" aria-label="Toggle browser and AI mode">BROWSER MODE</button><span class="pill" id="aiBackendStatus">AI BACKEND · CONNECTED</span></div>
  <section class="ai-panel" id="aiPanel" hidden>
+ <div class="nova-main-mode-switch" role="tablist" aria-label="NOVA workspace mode"><button type="button" id="novaChatOpen" class="active" role="tab" aria-selected="true">CHAT</button><button type="button" id="novaCodeOpen" role="tab" aria-selected="false">CODE</button><button type="button" id="novaDiagnosticsOpen">DIAGNOSTICS</button></div>
 <style id="nova-code-styles">
+.nova-main-mode-switch{position:sticky;top:0;z-index:30;display:flex;gap:7px;padding:4px 0 11px;margin-bottom:10px;background:rgba(4,12,18,.98);border-bottom:1px solid rgba(0,217,255,.2)}
+.nova-main-mode-switch button{flex:1;min-height:42px;border:1px solid rgba(0,217,255,.28);border-radius:9px;background:#06131a;color:#a9c4d0;font-size:12px;font-weight:800;letter-spacing:.1em;touch-action:manipulation}
+.nova-main-mode-switch button.active{background:linear-gradient(110deg,#063342,#07536a);border-color:#00d9ff;color:#eaffff;box-shadow:inset 0 0 18px rgba(0,217,255,.12)}
+.nova-chat-composer{display:flex;gap:8px;align-items:flex-end;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,217,255,.18)}
+#novaChatMessage{flex:1;min-width:0;min-height:46px;max-height:120px;resize:vertical;padding:12px;border:1px solid rgba(0,217,255,.3);border-radius:10px;background:#02090e;color:#e7faff;font:16px/1.4 system-ui}
+#novaChatSend{min-height:46px;padding:0 16px;border:0;border-radius:10px;background:linear-gradient(110deg,#00c9ef,#70efff);color:#001016;font-size:12px;font-weight:900;touch-action:manipulation}
+#novaChatSend:disabled{opacity:.5}
+html.nova-ai-mode .search{display:none!important}
+html.nova-ai-mode .ai-panel{display:flex;flex-direction:column;min-height:0;height:calc(100dvh - 14px - env(safe-area-inset-bottom));max-height:calc(100dvh - 14px - env(safe-area-inset-bottom));margin:0;overflow:hidden}
+html.nova-ai-mode .nova-chat-log{flex:1;min-height:0;max-height:none;overscroll-behavior:contain}
+
 #novaCodeWorkspace{display:none;min-height:0;flex:1;overflow:hidden;border:1px solid rgba(0,217,255,.24);border-radius:14px;background:linear-gradient(145deg,rgba(4,19,27,.96),rgba(2,8,13,.98));padding:10px;gap:8px;flex-direction:column}
 #novaCodeWorkspace.open{display:flex}
 .nova-code-toolbar,.nova-code-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1123,11 +1135,6 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{di
 #novaCodeActions .nova-start-code{flex:1 1 100%;min-height:48px;background:linear-gradient(100deg,#00d9ff,#67efff);color:#001016;border:0;border-radius:9px;font-size:13px;font-weight:900;letter-spacing:.09em;box-shadow:0 0 18px rgba(0,217,255,.2)}
 #novaCodeActions button:not(.nova-start-code){flex:1 1 auto}
 </style>
-<div class="nova-code-toolbar">
- <button type="button" id="novaCodeOpen" class="nova-code-tab">⌘ NOVA CODE</button>
- <button type="button" id="novaChatOpen">◉ CHAT</button>
- <button type="button" id="novaDiagnosticsOpen">▣ DIAGNOSTICS</button>
-</div>
 <section id="novaDiagnostics" hidden aria-label="NOVA system diagnostics" style="border:1px solid rgba(0,217,255,.3);border-radius:10px;padding:12px;margin:8px 0;background:#030b11;text-align:left">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#00d9ff;font-size:12px;letter-spacing:.12em">SYSTEM DIAGNOSTICS</strong><button type="button" id="novaDiagnosticsRun" style="background:#ffc94d;color:#020609;border:0;border-radius:4px;padding:8px 11px;font-weight:700">RUN TESTS</button></div>
  <p id="novaDiagnosticsSummary" aria-live="polite" style="font-size:11px;color:#9aabb5;margin:8px 0">Not tested yet. Run tests to check the live AI services.</p>
@@ -1174,7 +1181,8 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{di
 </section>
   <div class="ai-heading">NOVA INTELLIGENCE <span class="nova-ai-live">● LIVE MODEL</span></div>
   <div class="nova-chat-log" id="novaChatLog" aria-live="polite"><div class="nova-chat-empty">NOVA is online. Ask a question to begin.</div></div>
-  <div class="nova-chat-foot">Powered by Cloudflare Workers AI · Qwen 3.8 27B</div>
+  <form class="nova-chat-composer" id="novaChatForm"><textarea id="novaChatMessage" rows="1" placeholder="Message NOVA…" aria-label="Message NOVA"></textarea><button id="novaChatSend" type="submit">SEND ↗</button></form>
+  <div class="nova-chat-foot">Powered by Cloudflare Workers AI · GPT-OSS-120B</div>
  </section>
  <section class="section"><div class="section-head"><strong>QUICK ACCESS</strong><span>FREQUENTLY USED</span></div>
  <div class="grid">
@@ -1260,6 +1268,8 @@ async function runNOVAChat(message){
  novaConversation.push({role:'user',content:message});
  const pending=appendChatMessage('nova','Thinking…');pending.classList.add('is-pending');
  input.disabled=true;
+ const chatBox=document.getElementById('novaChatMessage');if(chatBox)chatBox.disabled=true;
+ const sendButton=document.getElementById('novaChatSend');if(sendButton)sendButton.disabled=true;
  document.querySelector('.nova-results-state').textContent='AI ACTIVE';
  const controller=new AbortController();
  let timer;
@@ -1280,6 +1290,8 @@ async function runNOVAChat(message){
  }finally{
   clearTimeout(timer);
   input.disabled=false;
+  const chatBox=document.getElementById('novaChatMessage');if(chatBox)chatBox.disabled=false;
+  const sendButton=document.getElementById('novaChatSend');if(sendButton)sendButton.disabled=false;
   log.scrollTop=log.scrollHeight;
  }
 }
@@ -1461,10 +1473,11 @@ const codeTask=document.getElementById('novaCodeTask');
 const codeStatus=document.getElementById('novaCodeStatus');
 const codeStoreKey='nova-first-code-project-v1';
 function setCodeStatus(s){codeStatus.textContent=s}
-function showCode(){setMode('ai');document.documentElement.classList.add('nova-code-mode');document.body.classList.add('nova-code-mode');const panel=document.getElementById('aiPanel');panel.hidden=false;codeWorkspace.classList.add('open');document.getElementById('novaChatLog').style.display='none';document.querySelector('.nova-chat-foot').style.display='none';setNovaCodeView('code');document.getElementById('novaCodeEditorPanel').hidden=false;codeEditor.style.display='block';codeEditor.style.visibility='visible';codeEditor.style.height='300px';codeEditor.style.minHeight='300px';}
-function showChat(){document.documentElement.classList.remove('nova-code-mode');document.body.classList.remove('nova-code-mode');codeWorkspace.classList.remove('open');document.getElementById('novaChatLog').style.display='';document.querySelector('.nova-chat-foot').style.display='';}
+function showCode(){setMode('ai');document.getElementById('novaChatForm').style.display='none';document.getElementById('novaChatOpen').classList.remove('active');document.getElementById('novaCodeOpen').classList.add('active');document.getElementById('novaChatOpen').setAttribute('aria-selected','false');document.getElementById('novaCodeOpen').setAttribute('aria-selected','true');document.documentElement.classList.add('nova-code-mode');document.body.classList.add('nova-code-mode');const panel=document.getElementById('aiPanel');panel.hidden=false;codeWorkspace.classList.add('open');document.getElementById('novaChatLog').style.display='none';document.querySelector('.nova-chat-foot').style.display='none';setNovaCodeView('code');document.getElementById('novaCodeEditorPanel').hidden=false;codeEditor.style.display='block';codeEditor.style.visibility='visible';codeEditor.style.height='300px';codeEditor.style.minHeight='300px';}
+function showChat(){setMode('ai');document.documentElement.classList.remove('nova-code-mode');document.body.classList.remove('nova-code-mode');codeWorkspace.classList.remove('open');document.getElementById('novaChatLog').style.display='';document.getElementById('novaChatForm').style.display='flex';document.querySelector('.nova-chat-foot').style.display='';document.getElementById('novaChatOpen').classList.add('active');document.getElementById('novaCodeOpen').classList.remove('active');document.getElementById('novaChatOpen').setAttribute('aria-selected','true');document.getElementById('novaCodeOpen').setAttribute('aria-selected','false');document.getElementById('novaChatMessage').focus({preventScroll:true});}
 document.getElementById('novaCodeOpen').addEventListener('click',showCode);
 document.getElementById('novaChatOpen').addEventListener('click',showChat);
+document.getElementById('novaChatForm').addEventListener('submit',e=>{e.preventDefault();const box=document.getElementById('novaChatMessage');const message=box.value.trim();if(!message)return;box.value='';runNOVAChat(message)});
 try{const saved=JSON.parse(localStorage.getItem(codeStoreKey)||'null');if(saved){codeEditor.value=saved.code||'';document.getElementById('novaCodeFilename').value=saved.filename||'index.html';document.getElementById('novaCodeLanguage').value=saved.language||'html';}}catch{}
 document.getElementById('novaCodeSave').addEventListener('click',()=>{try{localStorage.setItem(codeStoreKey,JSON.stringify({code:codeEditor.value,filename:document.getElementById('novaCodeFilename').value,language:document.getElementById('novaCodeLanguage').value}));setCodeStatus('Saved locally on this device.')}catch{setCodeStatus('Could not save. Browser storage may be full or unavailable.')}});
 function setNovaCodeView(view){
