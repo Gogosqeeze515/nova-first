@@ -1052,6 +1052,19 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #address,#novaCodeTask,#novaCodeEditor,#novaCodeFilename,input:not([type=checkbox]):not([type=color]),textarea,select{font-size:16px!important;line-height:1.4!important;touch-action:manipulation}
 #address{min-height:46px}
 </style>
+<style id="nova-code-editor-visibility-fix">
+/* Force the actual editor surface to retain a visible, usable area on mobile. */
+#aiPanel:not([hidden]){display:flex!important;flex-direction:column!important;overflow:visible!important;height:auto!important;max-height:none!important;min-height:0!important}
+#novaCodeWorkspace.open{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:460px!important;max-height:none!important;overflow:visible!important}
+#novaCodeEditorPanel:not([hidden]){display:flex!important;visibility:visible!important;flex:0 0 auto!important;flex-direction:column!important;width:100%!important;min-height:330px!important;height:auto!important;opacity:1!important}
+#novaCodeEditorPanel #novaCodeEditor{display:block!important;visibility:visible!important;width:100%!important;height:300px!important;min-height:300px!important;max-height:none!important;flex:0 0 300px!important;opacity:1!important}
+#novaWorkingPanel:not([hidden]){display:block!important;visibility:visible!important;min-height:180px!important}
+#novaCodeEditorPanel[hidden],#novaWorkingPanel[hidden]{display:none!important}
+@media(max-width:600px){
+ #novaCodeWorkspace.open{min-height:440px!important;padding:9px!important}
+ #novaCodeEditorPanel #novaCodeEditor{height:280px!important;min-height:280px!important;flex-basis:280px!important}
+}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -1412,7 +1425,7 @@ const codeTask=document.getElementById('novaCodeTask');
 const codeStatus=document.getElementById('novaCodeStatus');
 const codeStoreKey='nova-first-code-project-v1';
 function setCodeStatus(s){codeStatus.textContent=s}
-function showCode(){setMode('ai');document.getElementById('aiPanel').hidden=false;codeWorkspace.classList.add('open');document.getElementById('novaChatLog').style.display='none';document.querySelector('.nova-chat-foot').style.display='none';setNovaCodeView('code');}
+function showCode(){setMode('ai');const panel=document.getElementById('aiPanel');panel.hidden=false;codeWorkspace.classList.add('open');document.getElementById('novaChatLog').style.display='none';document.querySelector('.nova-chat-foot').style.display='none';setNovaCodeView('code');document.getElementById('novaCodeEditorPanel').hidden=false;codeEditor.style.display='block';codeEditor.style.visibility='visible';codeEditor.style.height='300px';codeEditor.style.minHeight='300px';}
 function showChat(){codeWorkspace.classList.remove('open');document.getElementById('novaChatLog').style.display='';document.querySelector('.nova-chat-foot').style.display='';}
 document.getElementById('novaCodeOpen').addEventListener('click',showCode);
 document.getElementById('novaChatOpen').addEventListener('click',showChat);
