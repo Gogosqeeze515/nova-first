@@ -1052,28 +1052,29 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #address,#novaCodeTask,#novaCodeEditor,#novaCodeFilename,input:not([type=checkbox]):not([type=color]),textarea,select{font-size:16px!important;line-height:1.4!important;touch-action:manipulation}
 #address{min-height:46px}
 </style>
-<style id="nova-code-editor-visibility-fix">
-/* Force the actual editor surface to retain a visible, usable area on mobile. */
-#aiPanel:not([hidden]){display:flex!important;flex-direction:column!important;overflow:visible!important;height:auto!important;max-height:none!important;min-height:0!important}
-#novaCodeWorkspace.open{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:460px!important;max-height:none!important;overflow:visible!important}
-#novaCodeEditorPanel:not([hidden]){display:flex!important;visibility:visible!important;flex:0 0 auto!important;flex-direction:column!important;width:100%!important;min-height:330px!important;height:auto!important;opacity:1!important}
-#novaCodeEditorPanel #novaCodeEditor{display:block!important;visibility:visible!important;width:100%!important;height:300px!important;min-height:300px!important;max-height:none!important;flex:0 0 300px!important;opacity:1!important}
-#novaWorkingPanel:not([hidden]){display:block!important;visibility:visible!important;min-height:180px!important}
-#novaCodeEditorPanel[hidden],#novaWorkingPanel[hidden]{display:none!important}
-@media(max-width:600px){
- #novaCodeWorkspace.open{min-height:440px!important;padding:9px!important}
- #novaCodeEditorPanel #novaCodeEditor{height:280px!important;min-height:280px!important;flex-basis:280px!important}
-}
-</style>
 <style id="nova-code-eta-style">.nova-working-eta{margin-top:12px;padding:9px 10px;border:1px solid rgba(0,217,255,.25);border-radius:7px;background:rgba(0,217,255,.055);color:var(--nova-accent,#00d9ff);font-size:10px;font-weight:800;letter-spacing:.07em;line-height:1.5}</style>
-<style id="nova-code-scroll-fix">/* NOVA Code is taller than the viewport: make the fixed app shell itself scrollable in code mode. */html.nova-ai-mode body.nova-code-mode{position:fixed!important;inset:0!important;height:100%!important;overflow:hidden!important}html.nova-ai-mode body.nova-code-mode .shell{position:fixed!important;inset:0!important;height:100dvh!important;min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}html.nova-ai-mode body.nova-code-mode .main{display:flex!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:18px!important}html.nova-ai-mode body.nova-code-mode .ai-panel{display:flex!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}html.nova-ai-mode body.nova-code-mode #novaCodeWorkspace.open{overflow:visible!important}</style>\n<style id="nova-code-document-scroll-fix">
-/* Code mode returns the document to normal flow; scrolling the document is more reliable on iOS than scrolling a fixed app shell. */
-html.nova-ai-mode.nova-code-mode{position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
-html.nova-ai-mode.nova-code-mode body.nova-code-mode{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100svh!important;overflow:visible!important;overscroll-behavior:auto!important}
-html.nova-ai-mode.nova-code-mode body.nova-code-mode .shell{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100svh!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;padding:8px 12px calc(32px + env(safe-area-inset-bottom))!important}
-html.nova-ai-mode.nova-code-mode body.nova-code-mode .main{display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
-html.nova-ai-mode.nova-code-mode body.nova-code-mode .ai-panel{display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
-html.nova-ai-mode.nova-code-mode body.nova-code-mode #novaCodeWorkspace.open{overflow:visible!important;max-height:none!important}
+\n<style id="nova-code-scroll-final">
+/* In code mode, explicitly undo the AI compact viewport lock. The document itself is the only vertical scroller. */
+html.nova-ai-mode.nova-code-mode,
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode{
+ position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100%!important;max-height:none!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important;
+}
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .shell{
+ position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:1500px!important;height:auto!important;min-height:100svh!important;max-height:none!important;margin:0 auto!important;padding:10px 12px calc(40px + env(safe-area-inset-bottom))!important;overflow:visible!important;
+}
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .main{
+ display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:20px 0 20px!important;overflow:visible!important;align-items:center!important;
+}
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .ai-panel{
+ display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode #novaCodeWorkspace.open{
+ display:flex!important;flex:0 0 auto!important;position:relative!important;width:100%!important;height:auto!important;min-height:460px!important;max-height:none!important;overflow:visible!important;
+}
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode #novaCodeEditorPanel:not([hidden]){display:flex!important;flex:0 0 auto!important;min-height:330px!important;height:auto!important;overflow:visible!important}
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode #novaCodeEditor{display:block!important;flex:0 0 300px!important;width:100%!important;height:300px!important;min-height:300px!important;max-height:none!important}
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .nova-dock,
+html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{display:none!important}
 </style>
 </head>
 <body>
