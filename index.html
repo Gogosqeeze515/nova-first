@@ -1457,7 +1457,7 @@ async function requestCode(kind){
     if(event==='delta'&&typeof data.text==='string'&&data.text){
      answer+=data.text;
      if(kind==='explain'){
-      document.getElementById('novaWorkingActivity').textContent='Explanation arriving…\\n\\n'+answer;
+      document.getElementById('novaWorkingActivity').textContent='Explanation arriving…\n\n'+answer;
      }else{
       codeEditor.value=answer;
       document.getElementById('novaWorkingActivity').textContent='Writing code live… '+answer.length.toLocaleString()+' characters received. Switch to CODE SO FAR to inspect it.';
