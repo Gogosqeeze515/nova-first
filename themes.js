@@ -24,7 +24,7 @@
  for(const bar of document.querySelectorAll('.model-bar')){
   const label=document.createElement('label');label.className='font-tab';const caption=document.createElement('span');caption.textContent='Font';const select=document.createElement('select');populate(select);label.append(caption,select);bar.append(label)
  }
- document.getElementById('theme-select')?.addEventListener('change',()=>apply('theme'));
+ document.getElementById('theme-select')?.addEventListener('change',()=>{let mode='theme';try{mode=localStorage.getItem('reepd-font-mode-v2')||'theme'}catch{}apply(mode)});
  apply(saved)
 })();
 
