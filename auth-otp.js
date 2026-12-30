@@ -8,9 +8,11 @@
   const note = $('#otpNote');
   const resendButton = $('#resendCode');
   let authClient;
+  let initPromise;
   let pendingEmail = '';
   let resendTimer = null;
   let resendSeconds = 0;
+  let busy = false;
 
   function showNote(message, error = false) {
     note.textContent = message;
@@ -30,64 +32,73 @@
     resendButton.textContent = 'Resend in 30s';
     resendTimer = setInterval(() => {
       resendSeconds -= 1;
-      if (resendSeconds <= 0) {
-        stopCooldown();
-      } else {
-        resendButton.textContent = 'Resend in ' + resendSeconds + 's';
-      }
+      if (resendSeconds <= 0) stopCooldown();
+      else resendButton.textContent = 'Resend in ' + resendSeconds + 's';
     }, 1000);
   }
-  function showCode(email) {
+  function showCode(email, message) {
     pendingEmail = email;
     form.hidden = true;
     $('#switch').hidden = true;
     $('#authNote').textContent = '';
     otpPanel.hidden = false;
     $('#authTitle').textContent = 'Verify your email';
-    $('#otpMessage').textContent = 'Enter the six-digit code sent to ' + email + '.';
+    $('#otpMessage').textContent = 'Enter the six-digit code sent to ' + email + '. Check your spam or junk folder if it is not in your inbox.';
     codeInput.value = '';
-    showNote('The code expires according to the email verification settings.');
+    showNote(message || 'A verification request was accepted. Enter the six-digit code from the email.');
     startCooldown();
     codeInput.focus();
   }
-  function returnToSignup() {
-    otpPanel.hidden = true;
-    form.hidden = false;
-    $('#switch').hidden = false;
-    stopCooldown();
-    pendingEmail = '';
-    codeInput.value = '';
-    showNote('');
-  }
   async function init() {
-    const { url, key } = window.REEPD_SUPABASE || {};
-    if (!url || !key) return;
-    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.117.0');
-    authClient = createClient(url, key);
+    if (authClient) return authClient;
+    if (initPromise) return initPromise;
+    initPromise = (async () => {
+      const { url, key } = window.REEPD_SUPABASE || {};
+      if (!url || !key) throw new Error('Account services are not configured yet.');
+      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.117.0');
+      authClient = createClient(url, key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      return authClient;
+    })();
+    try {
+      return await initPromise;
+    } catch (error) {
+      initPromise = null;
+      throw error;
+    }
+  }
+  function setBusy(value) {
+    busy = value;
+    $('#verifyCode').disabled = value;
+    resendButton.disabled = value || resendSeconds > 0;
   }
 
-  // Capture the sign-up submit before the existing sign-in handler.
+  // Intercept registration only; the existing app handler continues to handle sign-in.
   form.addEventListener('submit', async event => {
     if ($('#authTitle').textContent !== 'Create your account') return;
     event.preventDefault();
     event.stopImmediatePropagation();
+    if (busy) return;
     const submit = form.querySelector('button[type="submit"],button:not([type])');
     submit.disabled = true;
-    $('#authNote').textContent = 'Sending your verification code…';
+    $('#authNote').textContent = 'Requesting your verification email…';
     try {
-      await init();
-      if (!authClient) throw new Error('Account services are not configured yet.');
+      const auth = await init();
       const email = $('#email').value.trim();
       const password = $('#password').value;
-      const { data, error } = await authClient.auth.signUp({ email, password });
+      const { data, error } = await auth.auth.signUp({ email, password });
       if (error) throw error;
       if (data.session) {
         location.reload();
         return;
       }
-      showCode(email);
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        throw new Error('An account may already exist for this email. Try signing in or use the password reset option.');
+      }
+      showCode(email, 'Supabase accepted the request. If no email arrives, the Supabase email template or SMTP delivery settings need attention.');
     } catch (error) {
-      $('#authNote').textContent = error.message || 'Could not send the verification code. Please try again.';
+      $('#authNote').textContent = error.message || 'Could not request a verification email. Please try again.';
     } finally {
       submit.disabled = false;
     }
@@ -95,62 +106,62 @@
 
   otpForm.addEventListener('submit', async event => {
     event.preventDefault();
-    const token = codeInput.value.replace(/\D/g, '');
+    if (busy) return;
+    const token = codeInput.value.replace(/\\D/g, '');
     if (!/^[0-9]{6}$/.test(token)) {
-      showNote('Enter all six digits from the email.', true);
+      showNote('Enter all six digits from the verification email.', true);
       codeInput.focus();
       return;
     }
-    const button = $('#verifyCode');
-    button.disabled = true;
+    setBusy(true);
     showNote('Verifying your email…');
     try {
-      await init();
-      const { data, error } = await authClient.auth.verifyOtp({
+      const auth = await init();
+      const { data, error } = await auth.auth.verifyOtp({
         email: pendingEmail,
         token,
         type: 'signup'
       });
       if (error) throw error;
-      if (!data.session) throw new Error('Email verified, but a session was not created. Please sign in.');
+      if (!data.session) throw new Error('The code was accepted, but no session was created. Please sign in.');
       location.reload();
     } catch (error) {
       showNote(error.message || 'That code could not be verified. Check it and try again.', true);
       codeInput.select();
     } finally {
-      button.disabled = false;
+      setBusy(false);
     }
   });
 
   resendButton.addEventListener('click', async () => {
-    if (!pendingEmail || resendButton.disabled) return;
-    resendButton.disabled = true;
-    showNote('Sending a new code…');
+    if (!pendingEmail || resendSeconds > 0 || busy) return;
+    setBusy(true);
+    showNote('Requesting another verification email…');
     try {
-      await init();
-      const { error } = await authClient.auth.resend({
+      const auth = await init();
+      const { error } = await auth.auth.resend({
         type: 'signup',
         email: pendingEmail
       });
       if (error) throw error;
-      showNote('A new verification code has been sent.');
+      showNote('Supabase accepted the resend request. Check your inbox and spam or junk folder.');
       startCooldown();
     } catch (error) {
-      showNote(error.message || 'Could not resend the code. Please try again.', true);
-      resendButton.disabled = false;
-      resendButton.textContent = 'Resend code';
+      showNote(error.message || 'Could not resend the verification email. Please try again later.', true);
+    } finally {
+      setBusy(false);
     }
   });
 
-  $('#switch').addEventListener('click', returnToSignup);
   account.addEventListener('close', () => {
     stopCooldown();
     pendingEmail = '';
     otpPanel.hidden = true;
     form.hidden = false;
     $('#switch').hidden = false;
+    busy = false;
   });
   codeInput.addEventListener('input', () => {
-    codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+    codeInput.value = codeInput.value.replace(/\\D/g, '').slice(0, 6);
   });
 })();
