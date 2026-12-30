@@ -1262,14 +1262,27 @@ function appendChatMessage(role,text){
  item.append(label,content);log.appendChild(item);log.scrollTop=log.scrollHeight;return item;
 }
 const novaConversation=[];
-async function runNOVAChat(message){
+const novaChatQueue=[];
+let novaChatProcessing=false;
+function runNOVAChat(message){
+ novaChatQueue.push(message);
+ if(!novaChatProcessing)drainNOVAChatQueue();
+}
+async function drainNOVAChatQueue(){
+ if(novaChatProcessing)return;
+ novaChatProcessing=true;
+ try{
+  while(novaChatQueue.length)await processNOVAChat(novaChatQueue.shift());
+ }finally{
+  novaChatProcessing=false;
+  if(novaChatQueue.length)drainNOVAChatQueue();
+ }
+}
+async function processNOVAChat(message){
  const log=document.getElementById('novaChatLog');
  appendChatMessage('user',message);
  novaConversation.push({role:'user',content:message});
  const pending=appendChatMessage('nova','Thinking…');pending.classList.add('is-pending');
- input.disabled=true;
- const chatBox=document.getElementById('novaChatMessage');if(chatBox)chatBox.disabled=true;
- const sendButton=document.getElementById('novaChatSend');if(sendButton)sendButton.disabled=true;
  document.querySelector('.nova-results-state').textContent='AI ACTIVE';
  const controller=new AbortController();
  let timer;
@@ -1289,9 +1302,6 @@ async function runNOVAChat(message){
   pending.classList.remove('is-pending');pending.classList.add('is-error');
  }finally{
   clearTimeout(timer);
-  input.disabled=false;
-  const chatBox=document.getElementById('novaChatMessage');if(chatBox)chatBox.disabled=false;
-  const sendButton=document.getElementById('novaChatSend');if(sendButton)sendButton.disabled=false;
   log.scrollTop=log.scrollHeight;
  }
 }
