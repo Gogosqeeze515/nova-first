@@ -1053,7 +1053,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #address{min-height:46px}
 </style>
 <style id="nova-code-eta-style">.nova-working-eta{margin-top:12px;padding:9px 10px;border:1px solid rgba(0,217,255,.25);border-radius:7px;background:rgba(0,217,255,.055);color:var(--nova-accent,#00d9ff);font-size:10px;font-weight:800;letter-spacing:.07em;line-height:1.5}</style>
-\n<style id="nova-code-scroll-final">
+<style id="nova-code-scroll-final">
 /* In code mode, explicitly undo the AI compact viewport lock. The document itself is the only vertical scroller. */
 html.nova-ai-mode.nova-code-mode,
 html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode{
@@ -1075,6 +1075,10 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode #novaCodeEdito
 html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode #novaCodeEditor{display:block!important;flex:0 0 300px!important;width:100%!important;height:300px!important;min-height:300px!important;max-height:none!important}
 html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .nova-dock,
 html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{display:none!important}
+</style>
+<style id="nova-logo-hit-target-fix">
+#heroLogo,#headerLogo{position:relative!important;z-index:40!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+#heroLogo .nova-symbol,#headerLogo .nova-symbol{pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -1174,7 +1178,7 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{di
   <button class="shortcut" data-url="https://www.wikipedia.org"><span class="site-icon"><img src="https://www.google.com/s2/favicons?domain=wikipedia.org&sz=64" alt="" loading="lazy"></span><b>Wikipedia</b><small>Reference</small></button>
   <button class="shortcut" data-url="https://github.com"><span class="site-icon"><img src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="" loading="lazy"></span><b>GitHub</b><small>Development</small></button>
  </div></section>
- <p class="notice">NOVA First preview. Websites open in your browser; AI conversations, secure accounts and paid subscriptions require backend services that are not connected yet.</p>
+ <p class="notice">NOVA First preview. Websites open in your browser. AI chat and code use the configured NOVA backend; secure accounts and paid subscriptions are not connected yet.</p>
 </main>
 <footer class="bottom"><span>© 2026 ODD CO. · NOVA FIRST</span><span class="status"><i class="dot"></i> BROWSER SHELL · LOCAL</span></footer>
 </div>
@@ -1196,7 +1200,7 @@ const form=document.getElementById('searchForm'),input=document.getElementById('
 let currentMode='browser';
 function setMode(mode){currentMode=mode;const ai=mode==='ai';document.documentElement.classList.toggle('nova-ai-mode',ai);document.body.classList.toggle('nova-ai-mode',ai);document.getElementById('modeEyebrow').textContent=ai?'NOVA FIRST · AI':'NOVA FIRST · BROWSER';document.getElementById('modeTitle').textContent=ai?'What can I help you think through?':'Where to next?';document.getElementById('modeTagline').textContent=ai?'Ask a question or start with an idea.':'A quieter space for the things you want to find.';document.getElementById('address').placeholder=ai?'Ask NOVA anything…':'Search the web or enter an address';document.getElementById('modePill').textContent=ai?'AI MODE · LIVE':'BROWSER MODE';document.getElementById('aiPanel').hidden=!ai;document.querySelectorAll('.mode-trigger').forEach(b=>b.setAttribute('aria-label',ai?'Switch to browser mode':'Switch to AI mode'));document.getElementById('heroLogo').classList.toggle('ai-active',ai)}
 // Capture logo taps at document level as well, so SVG/ring layers cannot swallow the interaction.
-function activateNOVAAI(){setMode('ai');}
+function activateNOVAAI(){setMode('ai');document.getElementById('aiPanel').hidden=false;showChat();}
 window.NOVA_OPEN_AI=activateNOVAAI;
 document.addEventListener('click',event=>{const logo=event.target.closest('#heroLogo, #headerLogo');if(logo){event.preventDefault();activateNOVAAI();}},true);
 // Direct handlers remain as a fallback for standard click activation.
@@ -1385,9 +1389,22 @@ async function diagnosticRequest(path,payload){
  const controller=new AbortController();let timer;
  try{
   const operation=(async()=>{
-   const response=await fetch(NOVA_API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:controller.signal,body:JSON.stringify(payload)});
+   const response=await fetch(NOVA_API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':payload.stream?'text/event-stream':'application/json'},signal:controller.signal,body:JSON.stringify(payload)});
    const raw=await response.text();
-   let data={};try{data=JSON.parse(raw)}catch{}
+   let data={};
+   if((response.headers.get('content-type')||'').includes('text/event-stream')){
+    let answer='',model='NOVA';
+    for(const block of raw.split(/\r?\n\r?\n/)){
+     let event='message';const lines=[];
+     for(const line of block.split(/\r?\n/)){if(line.startsWith('event:'))event=line.slice(6).trim();else if(line.startsWith('data:'))lines.push(line.slice(5).trim());}
+     if(!lines.length)continue;
+     let item;try{item=JSON.parse(lines.join('\n'))}catch{continue;}
+     if(event==='delta'&&typeof item.text==='string')answer+=item.text;
+     if(event==='done')model=item.model||model;
+     if(event==='error')throw new Error(item.message||'Code diagnostic stream failed.');
+    }
+    data={answer,model};
+   }else{try{data=JSON.parse(raw)}catch{}}
    if(!response.ok)throw new Error((data.error||data.message||raw||'HTTP '+response.status).slice(0,180));
    if(!raw.trim())throw new Error('Server returned an empty response body');
    if(!Object.keys(data).length)throw new Error('Server returned non-JSON response: '+raw.slice(0,100));
@@ -1395,10 +1412,10 @@ async function diagnosticRequest(path,payload){
   })();
   return await Promise.race([
    operation,
-   new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error('TIMEOUT: request did not fully finish within 30 seconds'))},30000)})
+   new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error('TIMEOUT: diagnostic request did not finish within 60 seconds'))},60000)})
   ]);
  }catch(e){
-  if(controller.signal.aborted)throw new Error('TIMEOUT: request did not fully finish within 30 seconds');
+  if(controller.signal.aborted)throw new Error('TIMEOUT: diagnostic request did not finish within 60 seconds');
   throw e;
  }finally{clearTimeout(timer)}
 }
@@ -1407,7 +1424,7 @@ function diagnosticAnswer(data){
 }
 document.getElementById('novaDiagnosticsRun').addEventListener('click',async()=>{
  const button=document.getElementById('novaDiagnosticsRun'),summary=document.getElementById('novaDiagnosticsSummary');
- button.disabled=true;button.textContent='TESTING…';summary.textContent='Running live checks. Each request has a 30-second full-response timeout.';
+ button.disabled=true;button.textContent='TESTING…';summary.textContent='Running live checks. Each request has a 60-second diagnostic limit.';
  ['page','worker','chat','code'].forEach(k=>diagnosticRow(k,'TESTING'));
  diagnosticRow('page','PASS','diagnostic JavaScript is running');
  try{
@@ -1421,7 +1438,7 @@ document.getElementById('novaDiagnosticsRun').addEventListener('click',async()=>
   diagnosticRow('worker','FAIL',message.slice(0,110));diagnosticRow('chat','FAIL',message.slice(0,110));
  }
  try{
-  const code=await diagnosticRequest('/code',{task:'Return exactly this one-line JavaScript file: console.log("NOVA CODE TEST OK");',kind:'edit',language:'javascript',filename:'diagnostic.js',code:''});
+  const code=await diagnosticRequest('/code',{task:'Return exactly this one-line JavaScript file: console.log("NOVA CODE TEST OK");',kind:'edit',language:'javascript',filename:'diagnostic.js',code:'',stream:true});
   const answer=diagnosticAnswer(code);
   if(typeof answer!=='string'||!answer.trim())throw new Error('Worker responded, but no recognized code text field was returned');
   diagnosticRow('code','PASS',(code.model||'AI model')+' returned text');
