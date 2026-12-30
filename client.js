@@ -30,8 +30,9 @@ const account=$('#account'), usage=$('#usage'), source=$('#source'), filename=$(
 const modes={chat:'Chat',search:'Web search',code:'Code'}
 const prompts={chat:'Ask Reepd anything…',search:'Search the web or enter an address…',code:'Describe what you want to build…'}
 const fmt=n=>Number(n).toLocaleString()
-let mode='chat',client,user,pending,registering=false,history=[],request,toastTimer,privateMode=false
+let mode='chat',client,user,pending,registering=false,history=[],request,toastTimer,privateMode=false,plan='free',planUsed=0,planLimit=100000
 const preview=!!window.REEPD_PREVIEW
+const tierRank={free:0,plus:1,pro:2}
 const api=window.REEPD_API.replace(/\/$/,'')
 let model=models[0],effort='low',guestChoice=false,threadId=''
 const threads=$('#threads')
@@ -55,9 +56,11 @@ for(const bar of bars){
    option.setAttribute('role','menuitemradio')
    option.tabIndex=-1
    option.dataset.id=item.id
+   if(item.plan!=='free')option.append(el('small',item.plan.toUpperCase()+' subscription'))
    if(item.levels)option.append(el('small','Effort'))
    option.append(icon('check'))
    option.onclick=()=>{
+     if(tierRank[item.plan]>tierRank[plan])return toast('This model requires the '+item.plan.toUpperCase()+' subscription.')
      model=item
      menu.hidePopover()
      syncChoice(true)
@@ -98,7 +101,7 @@ for(const bar of bars){
  slider.min=0
  slider.setAttribute('aria-label','Reasoning effort')
  label.append(slider,el('output'))
- bar.append(picker,menu,label,el('small',preview?'Free · Preview':'Free · OpenRouter'))
+ bar.append(picker,menu,label,el('small',preview?'Preview · '+plan.toUpperCase():plan.toUpperCase()+' · '+fmt(Math.max(0,planLimit-planUsed))+' tokens left'))
  slider.oninput=()=>{effort=model.levels[slider.value];syncChoice(true)}
 }
 function syncChoice(changed=false){
@@ -107,8 +110,12 @@ function syncChoice(changed=false){
    const picker=bar.querySelector('.model-picker')
    picker.firstChild.textContent=model.name
    picker.setAttribute('aria-label','AI model, '+model.name)
-   for(const option of bar.querySelectorAll('[data-id]'))
+   for(const option of bar.querySelectorAll('[data-id]')) {
+     const item=models.find(m=>m.id===option.dataset.id)
+     option.disabled=tierRank[item.plan]>tierRank[plan]
+     option.setAttribute('aria-disabled',String(option.disabled))
      option.setAttribute('aria-checked',String(option.dataset.id===model.id))
+   }
    const slider=bar.querySelector('input')
    bar.querySelector('label').hidden=!model.levels
    if(model.levels){
