@@ -230,38 +230,38 @@ body{font-family:var(--font-family)}
 
 
 
-/* Photographic theme wallpapers. Use one compressed asset at a time;
+/* Atmospheric theme wallpapers. Use one compressed asset at a time;
    cover preserves the original aspect ratio on both phones and desktops. */
 body {
- --theme-wallpaper: url("backgrounds/midnight.webp");
+ --theme-wallpaper: url("night.webp");
  --theme-base: #07070d;
- --theme-tint: rgba(7,7,13,.26);
- --theme-position: center 48%;
+ --theme-tint:rgba(0,0,0,.06);
+ --theme-position:center bottom;
 }
 body[data-theme="ocean"] {
- --theme-wallpaper:url("backgrounds/ocean.webp");
+ --theme-wallpaper:url("backgrounds/ocean-atmosphere.webp");
  --theme-base:#031522;
- --theme-tint:rgba(3,21,34,.20);
- --theme-position:center 35%;
+ --theme-tint:rgba(0,0,0,.06);
+ --theme-position:center bottom;
 }
 body[data-theme="forest"] {
- --theme-wallpaper:url("backgrounds/forest.webp");
+ --theme-wallpaper:url("backgrounds/forest-atmosphere.webp");
  --theme-base:#07140d;
- --theme-tint:rgba(7,20,13,.25);
- --theme-position:center 48%;
+ --theme-tint:rgba(0,0,0,.06);
+ --theme-position:center bottom;
 }
 body[data-theme="sunset"] {
- --theme-wallpaper:url("backgrounds/sunset.webp");
+ --theme-wallpaper:url("backgrounds/sunset-atmosphere.webp");
  --theme-base:#21131a;
- --theme-tint:rgba(33,19,26,.32);
- --theme-position:center 50%;
+ --theme-tint:rgba(0,0,0,.06);
+ --theme-position:center bottom;
 }
 body[data-theme="dreamcore"] {
  --ink:#fff8ff;--muted:#e2cfe9;--line:#f8d9ff45;--lavender:#f6c5ff;
- --theme-wallpaper:url("backgrounds/dreamcore.webp");
+ --theme-wallpaper:url("backgrounds/dreamcore-atmosphere.webp");
  --theme-base:#28213a;
- --theme-tint:rgba(42,31,60,.38);
- --theme-position:center 50%;
+ --theme-tint:rgba(0,0,0,.06);
+ --theme-position:center bottom;
  color:var(--ink);
 }
 body,body[data-theme] {
@@ -272,8 +272,8 @@ body,body[data-theme] {
 body .hero,body[data-theme] .hero {
  isolation:isolate;
  background-color:var(--theme-base);
- background-image:linear-gradient(180deg,rgba(0,0,0,.32),transparent 27%,rgba(0,0,0,.18) 65%,var(--theme-base) 100%),
-  radial-gradient(ellipse at center,rgba(0,0,0,.36),transparent 72%),
+ background-image:linear-gradient(180deg,rgba(0,0,0,.12),transparent 30%,transparent 86%,var(--theme-base) 100%),
+  radial-gradient(ellipse at center,rgba(0,0,0,.12),transparent 74%),
   linear-gradient(var(--theme-tint),var(--theme-tint)),var(--theme-wallpaper);
  background-repeat:no-repeat;
  background-size:cover;
@@ -294,23 +294,43 @@ body[data-theme="dreamcore"] .composer,body[data-theme="dreamcore"] dialog{backg
 body[data-theme="dreamcore"] .turn.user{background:#514366}
 body[data-theme="dreamcore"] #bottom{background:linear-gradient(transparent,var(--theme-base) 65%)}
 body[data-theme="dreamcore"] .prompts button{background:#332b48d9}
-/* A single restrained meteor replaces the oversized diagonal streaks. */
-body[data-theme="midnight"] .hero::after,body:not([data-theme]) .hero::after{
- content:"";position:absolute;top:18%;left:74%;width:70px;height:1px;
+/* Midnight only: quick, fine meteors with a bright head and a tapering tail.
+   Their travel follows the tail's angle; the other themes stay completely still. */
+body[data-theme="midnight"] .hero::before,
+body[data-theme="midnight"] .hero::after,
+body:not([data-theme]) .hero::before,
+body:not([data-theme]) .hero::after {
+ content:"";
+ position:absolute;
+ top:17%;left:78%;
+ width:clamp(45px,8vw,116px);height:6px;
  pointer-events:none;z-index:0;opacity:0;
- background:linear-gradient(90deg,transparent,#dedfff90,#fff);
- transform:rotate(-35deg);transform-origin:right center;
- animation:reepd-meteor 13s linear infinite;
+ background:
+   radial-gradient(circle at 3px 50%,#fff 0 1px,#dae1ffb0 1.3px,transparent 3px),
+   linear-gradient(90deg,#fff 0%,#d3dcffdc 6%,#aebdff66 27%,#9ba9ff20 58%,transparent 100%) left center / 100% 1px no-repeat;
+ filter:drop-shadow(0 0 3px #b8c7ff88);
+ transform:translate3d(0,0,0) rotate(-32deg);
+ transform-origin:3px center;
+ animation:reepd-meteor 12s linear infinite;
+}
+body[data-theme="midnight"] .hero::after,
+body:not([data-theme]) .hero::after{
+ top:28%;left:56%;width:clamp(30px,5vw,72px);
+ animation-duration:19s;animation-delay:-5s;
 }
 @keyframes reepd-meteor{
- 0%,55%{transform:translate(0,0) rotate(-35deg);opacity:0}
- 58%{opacity:.85}
- 66%,100%{transform:translate(-160px,112px) rotate(-35deg);opacity:0}
+ 0%,58%{transform:translate3d(0,0,0) rotate(-32deg);opacity:0}
+ 59%{opacity:.88}
+ 64%{opacity:.78}
+ 68%,100%{transform:translate3d(clamp(-300px,-28vw,-85px),clamp(53px,17.5vw,188px),0) rotate(-32deg);opacity:0}
 }
 @media(max-width:650px){
- body .hero,body[data-theme] .hero{background-position:center; background-size:cover}
+ body .hero,body[data-theme] .hero{background-position:center bottom;background-size:cover}
  body.working,body[data-theme].working{background-size:100% 100svh,auto 100svh}
+ body[data-theme="midnight"] .hero::before,body:not([data-theme]) .hero::before{left:62%}
+ body[data-theme="midnight"] .hero::after,body:not([data-theme]) .hero::after{left:44%}
 }
 @media(prefers-reduced-motion:reduce){
- body[data-theme="midnight"] .hero::after,body:not([data-theme]) .hero::after{animation:none;opacity:0}
+ body[data-theme="midnight"] .hero::before,body[data-theme="midnight"] .hero::after,
+ body:not([data-theme]) .hero::before,body:not([data-theme]) .hero::after{animation:none;opacity:0}
 }
