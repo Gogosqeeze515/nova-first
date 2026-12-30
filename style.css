@@ -294,45 +294,40 @@ body[data-theme="dreamcore"] .composer,body[data-theme="dreamcore"] dialog{backg
 body[data-theme="dreamcore"] .turn.user{background:#514366}
 body[data-theme="dreamcore"] #bottom{background:linear-gradient(transparent,var(--theme-base) 65%)}
 body[data-theme="dreamcore"] .prompts button{background:#332b48d9}
-/* Midnight only: quick, fine meteors with a bright head and a tapering tail.
-   Their travel follows the tail's angle; the other themes stay completely still. */
-body[data-theme="midnight"] .hero::before,
-body[data-theme="midnight"] .hero::after,
-body:not([data-theme]) .hero::before,
-body:not([data-theme]) .hero::after {
- content:"";
- position:absolute;
- top:17%;left:78%;
- width:clamp(45px,8vw,116px);height:6px;
- pointer-events:none;z-index:0;opacity:0;
+/* Midnight-only meteor field: fast heads with long, fading tails.
+   Only opacity and transforms animate; the overlays never intercept input. */
+.meteor-field{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+body[data-theme="midnight"] .meteor-field,body:not([data-theme]) .meteor-field{display:block}
+.meteor{
+ position:absolute;display:block;width:clamp(95px,14vw,185px);height:10px;
+ top:var(--meteor-top);left:var(--meteor-left);opacity:0;
  background:
-   radial-gradient(circle at 3px 50%,#fff 0 1px,#dae1ffb0 1.3px,transparent 3px),
-   linear-gradient(90deg,#fff 0%,#d3dcffdc 6%,#aebdff66 27%,#9ba9ff20 58%,transparent 100%) left center / 100% 1px no-repeat;
- filter:drop-shadow(0 0 3px #b8c7ff88);
- transform:translate3d(0,0,0) rotate(-32deg);
- transform-origin:3px center;
- animation:reepd-meteor 12s linear infinite;
+  radial-gradient(circle at 5px 50%,#ffffff 0 1.6px,#d8e6ffdd 2px,#b1c6ff44 3.5px,transparent 5px),
+  linear-gradient(90deg,#fff 0%,#dce7ff 7%,#b3c7ff99 23%,#95abff38 52%,transparent 100%) 4px center / calc(100% - 4px) 2px no-repeat;
+ filter:drop-shadow(0 0 4px #b2c5ffbd);
+ transform-origin:5px 50%;
+ animation:reepd-meteor-flight var(--meteor-period) linear infinite;
+ animation-delay:var(--meteor-delay);
 }
-body[data-theme="midnight"] .hero::after,
-body:not([data-theme]) .hero::after{
- top:28%;left:56%;width:clamp(30px,5vw,72px);
- animation-duration:19s;animation-delay:-5s;
-}
-@keyframes reepd-meteor{
- 0%,58%{transform:translate3d(0,0,0) rotate(-32deg);opacity:0}
- 59%{opacity:.88}
- 64%{opacity:.78}
- 68%,100%{transform:translate3d(clamp(-300px,-28vw,-85px),clamp(53px,17.5vw,188px),0) rotate(-32deg);opacity:0}
+.meteor:nth-child(1){--meteor-top:14%;--meteor-left:76%;--meteor-period:5.4s;--meteor-delay:.15s}
+.meteor:nth-child(2){--meteor-top:25%;--meteor-left:49%;--meteor-period:8s;--meteor-delay:-2.8s;width:clamp(75px,11vw,145px)}
+.meteor:nth-child(3){--meteor-top:9%;--meteor-left:86%;--meteor-period:10.4s;--meteor-delay:-8s;width:clamp(65px,10vw,130px)}
+@keyframes reepd-meteor-flight{
+ 0%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}
+ 3%{opacity:1}
+ 15%{opacity:.9}
+ 24%,100%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
 }
 @media(max-width:650px){
  body .hero,body[data-theme] .hero{background-position:var(--theme-position);background-size:cover}
  body.working,body[data-theme].working{background-size:100% 100svh,auto 100svh}
- body[data-theme="midnight"] .hero::before,body:not([data-theme]) .hero::before{left:62%}
- body[data-theme="midnight"] .hero::after,body:not([data-theme]) .hero::after{left:44%}
+ .meteor:nth-child(1){--meteor-left:67%;--meteor-top:16%}
+ .meteor:nth-child(2){--meteor-left:47%;--meteor-top:24%}
+ .meteor:nth-child(3){--meteor-left:83%;--meteor-top:11%}
 }
 @media(prefers-reduced-motion:reduce){
- body[data-theme="midnight"] .hero::before,body[data-theme="midnight"] .hero::after,
- body:not([data-theme]) .hero::before,body:not([data-theme]) .hero::after{animation:none;opacity:0}
+ .meteor{animation:none;opacity:0}
+ .meteor:first-child{opacity:.75;transform:rotate(-32deg)}
 }
 
 /* Preserve the scene while keeping the navigation legible against bright sky or water. */
