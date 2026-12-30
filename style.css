@@ -278,3 +278,30 @@ body:not([data-theme]) .hero>*{position:relative;z-index:1}
  body[data-theme="midnight"] .hero::after,
  body:not([data-theme]) .hero::after{animation:none;opacity:.35}
 }
+
+
+/* Tiny dancing frog mascot */
+#dancing-frog{
+ position:fixed;
+ z-index:1000;
+ right:18px;
+ bottom:16px;
+ font-size:42px;
+ line-height:1;
+ pointer-events:none;
+ transform-origin:50% 85%;
+ filter:drop-shadow(0 4px 5px rgba(0,0,0,.28));
+ animation:reepd-frog-dance .72s ease-in-out infinite;
+}
+body:has(#workspace:not([hidden])) #dancing-frog{
+ bottom:112px;
+}
+@keyframes reepd-frog-dance{
+ 0%,100%{transform:translateY(0) rotate(-12deg) scaleX(1)}
+ 25%{transform:translateY(-12px) rotate(10deg) scaleX(.94)}
+ 50%{transform:translateY(0) rotate(12deg) scaleX(1.06)}
+ 75%{transform:translateY(-8px) rotate(-8deg) scaleX(.96)}
+}
+@media(prefers-reduced-motion:reduce){
+ #dancing-frog{animation:none}
+}
