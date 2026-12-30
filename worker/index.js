@@ -168,7 +168,8 @@ export default {
       const params={messages,max_tokens:choice.maxOutputTokens[feature]}
       let result
       if(ownModelReady && !env.preview) {
-        const endpoint=env.REEPD_INFERENCE_URL.replace(/\\/$/,'')+'/v1/chat/completions'
+        const inferenceBase=env.REEPD_INFERENCE_URL.endsWith('/')?env.REEPD_INFERENCE_URL.slice(0,-1):env.REEPD_INFERENCE_URL
+        const endpoint=inferenceBase+'/v1/chat/completions'
         const headers={'Content-Type':'application/json'}
         if(env.REEPD_INFERENCE_KEY)headers.Authorization='Bearer '+env.REEPD_INFERENCE_KEY
         const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({model:env[choice.env],...params}),signal:AbortSignal.timeout(75000)})
