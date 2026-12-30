@@ -12,10 +12,10 @@ function call(env,path='chat',token='test',data=body){
 function setup(t){
  const rows=[]
  const env={SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,SUPABASE_SECRET_KEY:'sb_secret_test',
-   REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-free-v1'}
+   REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-core-v1',OPENROUTER_API_KEY:'test-openrouter-key'}
  const run=t.mock.fn(async()=>Response.json({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  t.mock.method(globalThis,'fetch',async(address,options)=>{
-   if(address==='https://native.reepd.test/v1/chat/completions')return run(options)
+   if(address==='https://native.reepd.test/v1/chat/completions' || address==='https://openrouter.ai/api/v1/chat/completions')return run(options)
    if(address===url+'/auth/v1/user'){
      const token=options.headers.authorization.split(' ')[1]
      if(token==='invalid')return Response.json({},{status:401})
@@ -88,17 +88,37 @@ test('untrusted origins rejected, preflight allows bearer headers',async t=>{
    if(status===204)assert.match(res.headers.get('Access-Control-Allow-Headers'),/Authorization/)
  }
 })
-test('self-hosted free model is available and premium models are subscription-gated',async t=>{
+test('free provider models route to OpenRouter and premium models remain subscription-gated',async t=>{
  const {env,run,rows}=setup(t)
  const free='reepd/free'
- for(const model of ['google/gemma-4-31b-it','unknown:free'])
+ for(const model of ['unknown:free'])
    assert.equal((await call(env,'chat','one',{...body,model})).status,400)
  assert.equal((await call(env,'chat','one',{...body,model:'reepd/pro'})).status,403)
  assert.equal(run.mock.callCount(),0)
  assert.equal((await call(env,'chat','one',{...body,model:free})).status,200)
  const data=JSON.parse(run.mock.calls[0].arguments[0].body)
- assert.equal(data.model,'reepd-free-v1')
+ assert.equal(data.model,'openrouter/free')
  assert.equal(rows[0].model,free)
+})
+test('each named free model routes to its exact upstream model ID',async t=>{
+ const {env,run}=setup(t)
+ const expected=[
+  ['reepd/gemma-4-31b','google/gemma-4-31b-it:free'],
+  ['reepd/gemma-4-26b','google/gemma-4-26b-a4b-it:free'],
+  ['reepd/nemotron-lightning','nvidia/nemotron-3.5-lightning:free'],
+  ['reepd/nemotron-super','nvidia/nemotron-3.5-super-vl:free'],
+  ['reepd/nemotron-ultra','nvidia/nemotron-3-ultra-550b-a55b:free'],
+  ['reepd/intellect-4','prime-intellect/intellect-4:free'],
+  ['reepd/flint-1-1','recursive/flint-v1.1:free'],
+  ['reepd/particle-1','particle-ai/particle-1:free'],
+  ['reepd/glm-5-3','z-ai/glm-5.3:free']
+ ]
+ for(const [id,upstream] of expected){
+  const response=await call(env,'chat','one',{...body,model:id})
+  assert.equal(response.status,200,id)
+  const sent=JSON.parse(run.mock.calls.at(-1).arguments[0].body)
+  assert.equal(sent.model,upstream,id)
+ }
 })
 test('account endpoint returns free allowance and only entitled models',async t=>{
  const {env}=setup(t)
@@ -108,7 +128,13 @@ test('account endpoint returns free allowance and only entitled models',async t=
  assert.equal(data.plan,'free')
  assert.equal(data.monthlyLimit,100000)
  assert.equal(data.used,0)
- assert.deepEqual(data.models,['reepd/free'])
+ assert.ok(data.models.includes('reepd/free'))
+  assert.ok(data.models.includes('reepd/gemma-4-31b'))
+  assert.ok(data.models.includes('reepd/nemotron-lightning'))
+  assert.ok(data.models.includes('reepd/intellect-4'))
+  assert.ok(data.models.includes('reepd/core'))
+  assert.ok(!data.models.includes('reepd/plus'))
+  assert.ok(!data.models.includes('reepd/pro'))
 })
 
 test('temporary and permanent bans are enforced by the API before inference',async t=>{

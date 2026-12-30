@@ -4,13 +4,19 @@
 
 Open the website directly in your browser. No download or local setup is needed. The public preview includes the model selector and effort controls. Live replies require a hosted API.
 
+## AI model providers
+
+The selector includes Reepd Auto (OpenRouter free routing) and individually selectable free models from Google (Gemma 4), NVIDIA (Nemotron 3), Prime Intellect (INTELLECT-4), Recursive (Flint 1.1), Particle AI (Particle-1), and Z.ai (GLM 5.3). Provider IDs and availability are maintained in `worker/models.js`. Free routes can be rate-limited or temporarily unavailable; Reepd never silently falls back to paid inference.
+
+Reepd Core has a separate LoRA fine-tuning pipeline in `training/`. It is not yet a trained or deployed model: a GPU run, held-out evaluation, model hosting, and inference configuration are still required.
+
 ## Local preview
 
 Use Node 24. Run `npm ci`, `npm run build`, and `npm run dev`. Open [localhost:3000](http://localhost:3000). Opening the HTML file directly skips the local API and is unsuitable for email callbacks.
 
 The introduction, prompt suggestions and search workspace are public. Supabase email sign-up and password sign-in use the Reepd AI project in US East. Confirm your email if prompted, then sign in from the original tab to resume a pending prompt. Chat and Code require verified accounts. Use the account button to see usage and sign out.
 
-For live Chat and Code, put `OPENROUTER_API_KEY=your-key` in the ignored root `.env` file and restart the server. Keep the key server-side. The selector uses only explicit [free routes](https://openrouter.ai/docs/guides/routing/model-variants/free) with zero price ceilings. Free capacity can change. If a model is unavailable, select another and retry. The reviewed catalog is in worker/models.js. [INTELLECT-4](https://openrouter.ai/prime-intellect/intellect-4:free) supports Low, High and Max effort. Model and effort preferences are per account on this device.
+For live provider replies, configure `OPENROUTER_API_KEY` as a server-side Cloudflare Worker secret or in the ignored local `.env` for local development. Never put this key in `config.js`, browser JavaScript, or the public repository. Without the secret, live provider inference is unavailable. The GitHub Pages preview is not live model inference.
 
 Live local usage is held in memory unless you also configure SUPABASE_SECRET_KEY for durable usage records. Without OPENROUTER_API_KEY the local server verifies real Supabase access tokens and returns **simulated** model responses. Preview counts are per account, held in memory until server restart, and excluded from real usage. The Code preview leaves your file unchanged. URL navigation works locally. Web results require a Tavily key in the local server's TAVILY_API_KEY environment variable.
 
