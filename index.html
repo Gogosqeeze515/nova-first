@@ -9,9 +9,11 @@
 <link rel="icon" href="reepd-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="auth-otp.css">
 <script defer src="config.js"></script>
 <script defer src="app.js"></script>
 <script defer src="voice.js"></script>
+<script defer src="auth-otp.js"></script>
 </head>
 <body>
 <header>
@@ -103,6 +105,16 @@
   <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Your password"></label>
   <button class="primary">Sign in</button>
  </form>
+ <section id="authOtp" hidden aria-live="polite">
+  <p id="otpMessage">Enter the six-digit code sent to your email address.</p>
+  <form id="otpForm">
+   <label for="otpCode">Email verification code</label>
+   <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" aria-label="Six-digit verification code" required>
+   <button class="primary" id="verifyCode" type="submit">Verify email</button>
+  </form>
+  <button id="resendCode" type="button">Resend code</button>
+  <p class="notice" role="status" id="otpNote"></p>
+ </section>
  <p class="notice" role="status" id="authNote"></p>
  <button id="switch"></button>
 </dialog>
