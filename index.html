@@ -1186,10 +1186,15 @@ async function runNOVAChat(message){
  const pending=appendChatMessage('nova','Thinking…');pending.classList.add('is-pending');
  input.disabled=true;
  document.querySelector('.nova-results-state').textContent='AI ACTIVE';
+ const controller=new AbortController();
+ let timer;
  try{
-  const response=await fetch(NOVA_API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:novaConversation.slice(-12)})});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'NOVA AI request failed.');
+  const request=fetch(NOVA_API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:controller.signal,body:JSON.stringify({messages:novaConversation.slice(-12)})}).then(async response=>({response,raw:await response.text()}));
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error('NOVA Chat did not respond within 35 seconds. The AI backend may be stalled.'))},35000)});
+  const {response,raw}=await Promise.race([request,timeout]);
+  let data={};
+  try{data=JSON.parse(raw)}catch{throw new Error('NOVA Chat received a non-JSON response (HTTP '+response.status+').')}
+  if(!response.ok)throw new Error(data.error||'NOVA AI request failed (HTTP '+response.status+').');
   const answer=data.answer||'The model returned an empty response.';
   pending.querySelector('.nova-chat-content').textContent=answer;
   pending.classList.remove('is-pending');
@@ -1198,6 +1203,7 @@ async function runNOVAChat(message){
   pending.querySelector('.nova-chat-content').textContent=error.message||'NOVA AI is temporarily unavailable.';
   pending.classList.remove('is-pending');pending.classList.add('is-error');
  }finally{
+  clearTimeout(timer);
   input.disabled=false;log.scrollTop=log.scrollHeight;
  }
 }
