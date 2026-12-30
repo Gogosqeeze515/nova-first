@@ -116,6 +116,7 @@
   <label>Email<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
   <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Your password"></label>
   <button class="primary">Sign in</button>
+   <button id="forgotPassword" type="button" class="text-button">Forgot password?</button>
  </form>
  <section id="authOtp" hidden aria-live="polite">
   <p id="otpMessage">Enter the six-digit code sent to your email address.</p>
@@ -126,6 +127,14 @@
   </form>
   <button id="resendCode" type="button">Resend code</button>
   <p class="notice" role="status" id="otpNote"></p>
+ </section>
+ <section id="authRecovery" hidden aria-live="polite">
+  <p>Choose a new password for your Reepd account.</p>
+  <form id="recoveryForm">
+   <label>New password<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+   <label>Confirm new password<input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password"></label>
+   <button class="primary" id="savePassword" type="submit">Update password</button>
+  </form>
  </section>
  <p class="notice" role="status" id="authNote"></p>
  <button id="switch"></button>
