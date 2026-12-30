@@ -1,5 +1,6 @@
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
 (()=>{
-const ChessCtor=window.Chess;
+const ChessCtor=Chess;
 const board=document.querySelector('#board'),status=document.querySelector('#status'),movesBox=document.querySelector('#moves'),level=document.querySelector('#level');
 if(!ChessCtor){status.textContent='Chess engine could not load. Check your connection and refresh.';return;}
 let game=new ChessCtor(),selected=null,history=[],busy=false;
