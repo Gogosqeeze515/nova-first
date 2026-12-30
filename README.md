@@ -1,33 +1,25 @@
-# NOVA First — by Odd Co.
+# Reepd AI by Odd
 
-NOVA First is the first named NOVA experience. It is a responsive, mobile-first browser and AI-assistant project.
+## Local preview
 
-## Current status
+Use Node 24. Run `npm ci`, `npm run build`, and `npm run dev`. Open [localhost:3000](http://localhost:3000). Opening the HTML file directly skips the local API and is unsuitable for email callbacks.
 
-The first commit provides:
-- Responsive dark holographic home interface for portrait and landscape.
-- Search/address input that opens a web destination in a separate browser tab.
-- Quick-access links.
-- An account entry point that clearly identifies authentication as not yet connected.
-- An owner-account plan for **Odd Official**, to be enforced by a future server-side identity and entitlement system.
+The introduction, prompt suggestions and search workspace are public. Supabase email sign-up and password sign-in use the Reepd AI project in US East. Confirm your email if prompted, then sign in from the original tab to resume a pending prompt. Chat and Code require verified accounts. Use the account button to see usage and sign out.
 
-## Important implementation boundaries
+For live Chat and Code, put `OPENROUTER_API_KEY=your-key` in the ignored root `.env` file and restart the server. Keep the key server-side. The selector uses only explicit [free routes](https://openrouter.ai/docs/guides/routing/model-variants/free) with zero price ceilings. Free capacity can change. If a model is unavailable, select another and retry. The reviewed catalog is in worker/models.js. [INTELLECT-4](https://openrouter.ai/prime-intellect/intellect-4:free) supports Low, High and Max effort. Model and effort preferences are per account on this device.
 
-This repository currently contains a frontend foundation, not a production browser engine or complete hosted service. A webpage cannot replace Safari's native browser engine or guarantee that every website can be embedded. External sites are opened in the browser.
+Live local usage is held in memory unless you also configure SUPABASE_SECRET_KEY for durable usage records. Without OPENROUTER_API_KEY the local server verifies real Supabase access tokens and returns **simulated** model responses. Preview counts are per account, held in memory until server restart, and excluded from real usage. The Code preview leaves your file unchanged. URL navigation works locally. Web results require a Tavily key in the local server's TAVILY_API_KEY environment variable.
 
-Login, user registration, sessions, subscription billing, and owner privileges are not yet implemented. Do not treat a client-side label or local browser setting as proof of a subscription. Owner access must be granted and checked on a trusted backend.
+## Data and access
 
-## Planned architecture
+- Completed exchanges are saved in browser local storage by account. New chat starts a separate thread. The history picker reopens earlier threads. Sign-out clears the screen but leaves the device copy. Anyone with local browser storage access can read it. Clearing site data removes it. Old tab-only messages cannot be recovered after closing or refreshing the old page. Live chat sends the latest five complete exchanges and the new prompt to OpenRouter and the selected model provider, with up to 6,000 characters per message. Code sends the current file and task. Explicitly saved files, saved links and recent URLs use device storage scoped by account or guest. Private search stops adding to Recent. It does not hide requests from a search provider.
+- Earlier browser storage is left intact. The new app does not assign old shared data or previous account privileges to a Supabase user. The historical owner report describes the old backend.
+- The project URL and publishable key live in config.js. Never include privileged keys in client files. The migration in supabase/migrations has been applied to Reepd AI. It stores model usage without prompts or answers and restricts reads to the account owner.
+- The API contract and deployment considerations are in [worker/README.md](worker/README.md). No changes to the previous hosted app are required for preview.
 
-- Frontend: static web app, hosted on a static hosting service.
-- Backend: serverless API for authentication, entitlements, and AI request routing.
-- Database: managed database for user identities and subscription state.
-- AI: provider APIs called from the backend; provider secrets must never be placed in frontend code or committed to this repository.
+## Checks
 
-## Development
-
-Open `index.html` in a local web server or deploy the repository as a static site. No build step is currently required.
-
-## Security
-
-Never commit passwords, API keys, access tokens, or other secrets. The owner account should be provisioned through a secure backend process, not by hard-coding a password in this repository.
+- `npm test` runs the gateway and database tests, including the usage migration in an isolated PostgreSQL engine.
+- With the local server running, `node tests/browser.mjs` exercises Chromium at 320, 390 and 1440 pixels. Set PLAYWRIGHT_PATH to the Playwright package directory and CHROME_PATH to a Chromium executable when using a different machine. Browser fixtures simulate account and model responses. Set LIVE_AUTH_CHECK=1 to also check rejection of a random nonexistent login against the configured project.
+- tests/isolation.sql checks account isolation inside a transaction and rolls back its temporary fixtures.
+- Rebuild app.js from client.js after changes. The original background can be regenerated using Python, Pillow and NumPy with `python3 art/landscape.py`.

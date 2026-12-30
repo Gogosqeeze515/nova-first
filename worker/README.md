@@ -1,27 +1,20 @@
-# NOVA Search Worker setup
+# Reepd API
 
-This folder contains the server-side search proxy for NOVA. The Tavily API key must stay in Cloudflare Worker Secrets; never put it in `index.html`, GitHub, or a message.
+The local server uses a simulation from preview.js when OPENROUTER_API_KEY is absent. The standalone Worker entry in index.js does not import it. The existing hosted service has not been replaced.
 
-## What is already in the repository
+| Route | Access | Behavior |
+| --- | --- | --- |
+| POST /chat | Verified Supabase bearer | Five recent exchanges plus the prompt |
+| POST /code | Verified Supabase bearer | Edit or explain a single file |
+| POST /search | Public | Tavily results |
+| POST /preview | Verified bearer, local server only | Per-account in-memory totals |
 
-- `worker/index.js`: Cloudflare Worker endpoint. It accepts `POST /search`, calls Tavily, and returns a small set of safe-to-render result fields.
-- `index.html`: NOVA's result-card UI and frontend request code. Search currently falls back to Google until the Worker URL is configured.
+## Runtime configuration for a future release
 
-## Deployment checklist
+Use the cf CLI for this project. Configure a LIMITER rate-limit binding, APP_ORIGINS as comma-separated approved frontend origins, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY matching config.js, plus server-only secrets OPENROUTER_API_KEY, SUPABASE_SECRET_KEY and TAVILY_API_KEY. A new deployment must not include preview or localUsage bindings. Point REEPD_API at the updated Worker origin only after verification. Add the final frontend URL to the project's allowed Supabase email redirects.
 
-An adult account holder should complete any provider account setup and review the provider's terms and billing.
+Chat and Code accept a model ID and optional effort from worker/models.js. Deploy that module with the entry point. Omitted model IDs use the first free model. Paid IDs and unsupported effort settings are rejected.
 
-1. Create/choose a Tavily account and obtain an API key. Do not paste the key into GitHub or ChatGPT.
-2. In Cloudflare Dashboard, open **Workers & Pages** and create a Worker (a basic Hello World Worker is fine).
-3. Open the Worker editor, replace its sample code with the complete contents of this repository's `worker/index.js`, then deploy.
-4. In that Worker, open **Settings → Variables and Secrets**. Add a variable of type **Secret** named `TAVILY_API_KEY`, paste the Tavily key into the secret value field, and save/deploy. Do not use a plain text variable.
-5. Copy the Worker URL. The endpoint NOVA needs is that URL followed by `/search`, for example `https://your-worker.your-subdomain.workers.dev/search`.
-6. In `index.html`, find `const NOVA_SEARCH_ENDPOINT='';` and put the endpoint URL between the quotes. Commit the change to GitHub.
-7. Open the GitHub Pages site and test a normal search. Results should appear in NOVA's result panel.
+The gateway verifies identity via Supabase Auth, rejects anonymous or unconfirmed users, and takes token counts from the model response. Real charges and recorded counts can diverge if the provider omits usage or if both database write attempts fail. The gateway reports those errors instead of inventing counts. Verify the live model response shape and all routes before release. The local test suite does not invoke a hosted AI model.
 
-## Security notes
-
-- Never commit the Tavily API key.
-- The Worker only accepts requests from the NOVA GitHub Pages origin (and localhost for development).
-- The Worker limits query length and result count, enables Tavily safe search, and returns only title, URL, and short text snippets.
-- A free allowance, if available, is subject to the provider's current terms and usage limits. Search calls may incur charges if the allowance is exceeded.
+Retiring the previous public routes and migrating any previous owner controls are separate release tasks. Do not assume the new gateway controls requests made directly to an older service.
