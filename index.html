@@ -1118,6 +1118,10 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{di
 #novaCodePreview{display:none;flex:1;min-height:120px;width:100%;background:#fff;border:0;border-radius:8px}
 .nova-code-tab{color:#7deaff!important;border-color:rgba(0,217,255,.45)!important}
 #novaCodeWorkspace button:disabled{opacity:.45}
+#novaCodeActions{position:sticky;bottom:calc(4px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:7px;align-items:stretch;flex-wrap:wrap;margin-top:auto;padding:9px;background:rgba(2,9,14,.97);border:1px solid rgba(0,217,255,.3);border-radius:11px;box-shadow:0 -8px 24px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
+#novaCodeActions button{min-height:42px;touch-action:manipulation}
+#novaCodeActions .nova-start-code{flex:1 1 100%;min-height:48px;background:linear-gradient(100deg,#00d9ff,#67efff);color:#001016;border:0;border-radius:9px;font-size:13px;font-weight:900;letter-spacing:.09em;box-shadow:0 0 18px rgba(0,217,255,.2)}
+#novaCodeActions button:not(.nova-start-code){flex:1 1 auto}
 </style>
 <div class="nova-code-toolbar">
  <button type="button" id="novaCodeOpen" class="nova-code-tab">⌘ NOVA CODE</button>
@@ -1142,12 +1146,7 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{di
   <button type="button" id="novaCodeSave">SAVE</button>
  </div>
  <textarea id="novaCodeTask" placeholder="Describe what to build, fix, explain, or refactor…"></textarea>
- <div class="nova-code-actions">
-  <button type="button" id="novaCodeGenerate" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('edit')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">GENERATE / EDIT</button>
-  <button type="button" id="novaCodeExplain" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('explain')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">EXPLAIN</button>
-  <button type="button" id="novaCodeDownload">DOWNLOAD FILE</button>
-  <button type="button" id="novaCodePreviewBtn">PREVIEW HTML</button>
- </div>
+
  <div class="nova-code-view-switch" role="tablist" aria-label="NOVA Code output view">
   <button type="button" id="novaWorkingTab" role="tab" aria-selected="false">WORKING ON</button>
   <button type="button" id="novaCodeTab" class="active" role="tab" aria-selected="true">CODE SO FAR</button>
@@ -1166,6 +1165,12 @@ html.nova-ai-mode.nova-code-mode body.nova-ai-mode.nova-code-mode .dock-sheet{di
  </div>
  <iframe id="novaCodePreview" title="HTML preview" sandbox="allow-scripts"></iframe>
  <div id="novaCodeStatus" aria-live="polite">Project files are saved in this browser on this device.</div>
+ <div class="nova-code-actions" id="novaCodeActions">
+  <button type="button" id="novaCodeGenerate" class="nova-start-code" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('edit')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">START CODE</button>
+  <button type="button" id="novaCodeExplain" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('explain')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">EXPLAIN</button>
+  <button type="button" id="novaCodeDownload">DOWNLOAD FILE</button>
+  <button type="button" id="novaCodePreviewBtn">PREVIEW HTML</button>
+ </div>
 </section>
   <div class="ai-heading">NOVA INTELLIGENCE <span class="nova-ai-live">● LIVE MODEL</span></div>
   <div class="nova-chat-log" id="novaChatLog" aria-live="polite"><div class="nova-chat-empty">NOVA is online. Ask a question to begin.</div></div>
