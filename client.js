@@ -210,7 +210,9 @@ function changeUser(next){
    if(user){usage.close();reset();home();ask.value=''}
    else if(next){$('#links').replaceChildren()}
    user=next
+   plan='free';planUsed=0;planLimit=100000
    loadAccount()
+   if(user)refreshPlan()
    $('[data-signin]').hidden=$('[data-register]').hidden=!!user
    $('#profile').hidden=!user
    $('#profile span').textContent=(user?.user_metadata?.username||user?.email?.split('@')[0]||'Account')+(user?.app_metadata?.role==='owner'?' · Owner':'')
@@ -281,6 +283,21 @@ $('#authForm').onsubmit=async e=>{
  }catch(err){$('#authNote').textContent=err.message}
  finally{controls.forEach(b=>b.disabled=false)}
 }
+async function refreshPlan(){
+ const owner=user?.id
+ if(!owner || !client)return
+ try{
+   const {data:{session}}=await client.auth.getSession()
+   if(!session || session.user.id!==owner)return
+   const state=await post('account',{},session.access_token)
+   if(user?.id!==owner)return
+   plan=state.plan||'free'
+   planUsed=Number(state.used)||0
+   planLimit=Number(state.monthlyLimit)||100000
+   if(tierRank[model.plan]>tierRank[plan])model=models[0]
+   syncChoice()
+ }catch{toast('Could not load your subscription and token allowance.')}
+}
 async function totals(){
  const owner=user?.id
  const box=$('#totals')
@@ -296,7 +313,7 @@ async function totals(){
      simulation=await post('preview',{},session.access_token).catch(()=>null)
      if(user?.id!==owner)return
    }
-   box.replaceChildren(el('h2',fmt(Number(data.input)+Number(data.output))),el('p','Total tokens · all time'))
+   box.replaceChildren(el('h2',fmt(Number(data.input)+Number(data.output))),el('p','Total tokens · all time'),el('p',plan.toUpperCase()+' plan · '+fmt(Math.max(0,planLimit-planUsed))+' of '+fmt(planLimit)+' monthly tokens remaining'))
    for(const [label,n] of [['Input',data.input],['Output',data.output],['Chat tokens',data.chat],['Code tokens',data.code],['Requests',data.requests]]){
      const row=el('div',label)
      row.className='stat'
@@ -306,6 +323,7 @@ async function totals(){
    if(simulation){
      box.append(el('p',fmt(simulation.chat+simulation.code)+(preview?' simulated':' live')+' tokens this local server session. Excluded from totals.'))
    }
+   box.append(el('p','Plus and Pro models are subscription-locked. Paid access activates only after a verified subscription is recorded. Billing checkout is not connected yet.'))
  }catch{if(user?.id===owner)box.textContent='Usage is unavailable. Refresh to try again.'}
 }
 $('#refresh').onclick=totals
