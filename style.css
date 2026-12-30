@@ -230,7 +230,7 @@ body{font-family:var(--font-family)}
 
 
 
-/* Atmospheric theme wallpapers. Use one compressed asset at a time;
+/* Distinct scenic theme wallpapers. Use one compressed asset at a time;
    cover preserves the original aspect ratio on both phones and desktops. */
 body {
  --theme-wallpaper: url("night.webp");
@@ -239,28 +239,28 @@ body {
  --theme-position:center bottom;
 }
 body[data-theme="ocean"] {
- --theme-wallpaper:url("backgrounds/ocean-atmosphere.webp");
+ --theme-wallpaper:url("backgrounds/ocean-scene.webp");
  --theme-base:#031522;
- --theme-tint:rgba(0,0,0,.06);
+ --theme-tint:rgba(0,0,0,.16);
  --theme-position:center bottom;
 }
 body[data-theme="forest"] {
- --theme-wallpaper:url("backgrounds/forest-atmosphere.webp");
+ --theme-wallpaper:url("backgrounds/forest-scene.webp");
  --theme-base:#07140d;
- --theme-tint:rgba(0,0,0,.06);
+ --theme-tint:rgba(0,0,0,.16);
  --theme-position:center bottom;
 }
 body[data-theme="sunset"] {
- --theme-wallpaper:url("backgrounds/sunset-atmosphere.webp");
+ --theme-wallpaper:url("backgrounds/sunset-scene.webp");
  --theme-base:#21131a;
- --theme-tint:rgba(0,0,0,.06);
+ --theme-tint:rgba(31,12,8,.19);
  --theme-position:center bottom;
 }
 body[data-theme="dreamcore"] {
  --ink:#fff8ff;--muted:#e2cfe9;--line:#f8d9ff45;--lavender:#f6c5ff;
- --theme-wallpaper:url("backgrounds/dreamcore-atmosphere.webp");
+ --theme-wallpaper:url("backgrounds/dreamcore-scene.webp");
  --theme-base:#28213a;
- --theme-tint:rgba(0,0,0,.06);
+ --theme-tint:rgba(22,13,35,.23);
  --theme-position:center bottom;
  color:var(--ink);
 }
@@ -325,7 +325,7 @@ body:not([data-theme]) .hero::after{
  68%,100%{transform:translate3d(clamp(-300px,-28vw,-85px),clamp(53px,17.5vw,188px),0) rotate(-32deg);opacity:0}
 }
 @media(max-width:650px){
- body .hero,body[data-theme] .hero{background-position:center bottom;background-size:cover}
+ body .hero,body[data-theme] .hero{background-position:var(--theme-position);background-size:cover}
  body.working,body[data-theme].working{background-size:100% 100svh,auto 100svh}
  body[data-theme="midnight"] .hero::before,body:not([data-theme]) .hero::before{left:62%}
  body[data-theme="midnight"] .hero::after,body:not([data-theme]) .hero::after{left:44%}
@@ -333,4 +333,17 @@ body:not([data-theme]) .hero::after{
 @media(prefers-reduced-motion:reduce){
  body[data-theme="midnight"] .hero::before,body[data-theme="midnight"] .hero::after,
  body:not([data-theme]) .hero::before,body:not([data-theme]) .hero::after{animation:none;opacity:0}
+}
+
+/* Preserve the scene while keeping the navigation legible against bright sky or water. */
+body[data-theme]:not([data-theme="midnight"]):not(.working) header {text-shadow:0 1px 8px #000b}
+body[data-theme]:not([data-theme="midnight"]):not(.working) header .primary {text-shadow:none}
+
+/* Keep each signature detail within the portrait crop, rather than cutting it off. */
+@media(max-width:650px){
+ body[data-theme="ocean"]{--theme-position:84% bottom}
+ body[data-theme="forest"]{--theme-position:65% bottom}
+ body[data-theme="sunset"]{--theme-position:42% bottom}
+ body[data-theme="dreamcore"]{--theme-position:86% bottom}
+ body[data-theme].working{background-position:center top,var(--theme-position)}
 }
