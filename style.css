@@ -294,68 +294,43 @@ body[data-theme="dreamcore"] .composer,body[data-theme="dreamcore"] dialog{backg
 body[data-theme="dreamcore"] .turn.user{background:#514366}
 body[data-theme="dreamcore"] #bottom{background:linear-gradient(transparent,var(--theme-base) 65%)}
 body[data-theme="dreamcore"] .prompts button{background:#332b48d9}
-/* Midnight-only meteor field: fast heads with long, fading tails.
-   Only opacity and transforms animate; the overlays never intercept input. */
+/* Midnight: permanent starfield and rare, slow meteors triggered by themes.js. */
 .meteor-field{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 body[data-theme="midnight"] .meteor-field,body:not([data-theme]) .meteor-field{display:block}
+.starfield{position:absolute;inset:0 0 28%;pointer-events:none;overflow:hidden;z-index:0}
+.starfield .night-star{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#ebf2ff;opacity:var(--o);box-shadow:0 0 5px #b9caff9c}
+.starfield .night-star.bright{background:#fff;box-shadow:0 0 3px #fff,0 0 8px #a8bcff9c}
 .meteor{
- position:absolute;display:block;width:clamp(95px,14vw,185px);height:10px;
- top:var(--meteor-top);left:var(--meteor-left);opacity:0;
+ position:absolute;display:block;z-index:1;top:var(--meteor-top);left:var(--meteor-left);
+ width:clamp(105px,17vw,205px);height:12px;opacity:0;
  background:
-  radial-gradient(circle at 5px 50%,#ffffff 0 1.6px,#d8e6ffdd 2px,#b1c6ff44 3.5px,transparent 5px),
-  linear-gradient(90deg,#fff 0%,#dce7ff 7%,#b3c7ff99 23%,#95abff38 52%,transparent 100%) 4px center / calc(100% - 4px) 2px no-repeat;
- filter:drop-shadow(0 0 4px #b2c5ffbd);
- transform-origin:5px 50%;
- animation:reepd-meteor-flight var(--meteor-period) linear infinite;
- animation-delay:var(--meteor-delay);
+  radial-gradient(circle at 6px 50%,#fff 0 2px,#e1eafff5 2.5px,#9dc1ff77 3.7px,transparent 6px),
+  linear-gradient(90deg,#fff 0%,#e9efff 9%,#a6c6ffb5 27%,#9bb8ff50 58%,transparent 100%) 6px center / calc(100% - 6px) 2.5px no-repeat;
+ filter:drop-shadow(0 0 5px #baccffcc);
+ transform-origin:6px 50%;transform:rotate(-32deg);
+ animation:none;
 }
-.meteor:nth-child(1){--meteor-top:14%;--meteor-left:76%;--meteor-period:5.4s;--meteor-delay:.15s}
-.meteor:nth-child(2){--meteor-top:25%;--meteor-left:49%;--meteor-period:8s;--meteor-delay:-2.8s;width:clamp(75px,11vw,145px)}
-.meteor:nth-child(3){--meteor-top:9%;--meteor-left:86%;--meteor-period:10.4s;--meteor-delay:-8s;width:clamp(65px,10vw,130px)}
+.meteor:nth-child(1){--meteor-top:15%;--meteor-left:74%}
+.meteor:nth-child(2){--meteor-top:26%;--meteor-left:58%;width:clamp(75px,11vw,145px)}
+.meteor:nth-child(3){--meteor-top:10%;--meteor-left:88%;width:clamp(65px,10vw,130px)}
+.meteor:nth-child(4){--meteor-top:33%;--meteor-left:83%;width:clamp(70px,12vw,150px)}
+.meteor.is-shooting{animation:reepd-meteor-flight 4.5s linear both}
 @keyframes reepd-meteor-flight{
  0%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}
- 3%{opacity:1}
- 15%{opacity:.9}
- 24%,100%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
+ 8%{opacity:1}
+ 65%{opacity:.9}
+ 100%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
 }
 @media(max-width:650px){
  body .hero,body[data-theme] .hero{background-position:var(--theme-position);background-size:cover}
  body.working,body[data-theme].working{background-size:100% 100svh,auto 100svh}
- .meteor:nth-child(1){--meteor-left:67%;--meteor-top:16%}
- .meteor:nth-child(2){--meteor-left:47%;--meteor-top:24%}
- .meteor:nth-child(3){--meteor-left:83%;--meteor-top:11%}
-}
-@media(prefers-reduced-motion:reduce){
- .meteor{animation:none;opacity:0}
- .meteor:first-child{opacity:.75;transform:rotate(-32deg)}
-}
-
-/* Fixed stars stay visible on Midnight, even with reduced motion enabled. */
-.starfield{position:absolute;inset:0 0 28%;pointer-events:none;overflow:hidden;z-index:0}
-.starfield .night-star{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#ebf2ff;opacity:var(--o);box-shadow:0 0 5px #b9caff9c}
-.starfield .night-star.bright{background:#fff;box-shadow:0 0 3px #fff,0 0 8px #a8bcff9c}
-.meteor{z-index:1;width:clamp(105px,17vw,205px);height:12px;filter:drop-shadow(0 0 5px #baccffcc);background:
- radial-gradient(circle at 6px 50%,#fff 0 2px,#e1eafff5 2.5px,#9dc1ff77 3.7px,transparent 6px),
- linear-gradient(90deg,#fff 0%,#e9efff 9%,#a6c6ffb5 27%,#9bb8ff50 58%,transparent 100%) 6px center / calc(100% - 6px) 2.5px no-repeat}
-.meteor:nth-child(1){--meteor-top:15%;--meteor-left:74%;--meteor-period:4.8s;--meteor-delay:0s}
-.meteor:nth-child(2){--meteor-top:26%;--meteor-left:58%;--meteor-period:6.4s;--meteor-delay:-4.7s}
-.meteor:nth-child(3){--meteor-top:10%;--meteor-left:88%;--meteor-period:8s;--meteor-delay:-5.2s}
-.meteor:nth-child(4){--meteor-top:33%;--meteor-left:83%;--meteor-period:7.2s;--meteor-delay:-1.7s;width:clamp(70px,12vw,150px)}
-@keyframes reepd-meteor-flight{
- 0%{opacity:1;transform:translate3d(0,0,0) rotate(-32deg)}
- 12%{opacity:1}
- 26%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
- 100%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
-}
-@media(max-width:650px){
  .meteor:nth-child(1){--meteor-left:66%;--meteor-top:16%}
  .meteor:nth-child(2){--meteor-left:46%;--meteor-top:25%}
  .meteor:nth-child(3){--meteor-left:80%;--meteor-top:10%}
  .meteor:nth-child(4){--meteor-left:73%;--meteor-top:34%}
 }
 @media(prefers-reduced-motion:reduce){
- .meteor{animation:none;opacity:0}
- .meteor:first-child{opacity:.9;transform:rotate(-32deg)}
+ .meteor,.meteor.is-shooting{animation:none;opacity:0}
 }
 
 /* Preserve the scene while keeping the navigation legible against bright sky or water. */
