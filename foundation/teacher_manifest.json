@@ -1,0 +1,25 @@
+{
+  "project": "Reepd Knowledge Distillation Experiment",
+  "strategy": "multi_teacher_distillation",
+  "sources": [
+    {
+      "role": "general_reasoning_teacher",
+      "model": "Qwen/Qwen3-8B",
+      "license": "Apache-2.0",
+      "method": "local_teacher_generation"
+    },
+    {
+      "role": "coding_teacher",
+      "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "license": "Apache-2.0",
+      "method": "local_teacher_generation"
+    },
+    {
+      "role": "student_base",
+      "model": "Qwen/Qwen3-4B",
+      "license": "Apache-2.0",
+      "method": "supervised_fine_tuning"
+    }
+  ],
+  "note": "Candidate recipe only. Verify exact revisions and licence files before use. No weights or training outputs are included."
+}\n
