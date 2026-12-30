@@ -230,6 +230,7 @@ async function connect(){
  if(!url||!key) return
  client=createClient(url,key)
  client.auth.onAuthStateChange((event,session)=>{
+   if(event==='PASSWORD_RECOVERY') window.dispatchEvent(new Event('reepd-password-recovery'))
    if(event==='SIGNED_OUT' || session) changeUser(session?.user)
  })
  const {data}=await client.auth.getSession()
