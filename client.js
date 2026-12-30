@@ -30,7 +30,7 @@ const account=$('#account'), usage=$('#usage'), source=$('#source'), filename=$(
 const modes={chat:'Chat',search:'Web search',code:'Code'}
 const prompts={chat:'Ask Reepd anything…',search:'Search the web or enter an address…',code:'Describe what you want to build…'}
 const fmt=n=>Number(n).toLocaleString()
-let mode='chat',client,user,pending,registering=false,history=[],request,toastTimer,privateMode=false,plan='free',planUsed=0,planLimit=100000
+let mode='chat',client,user,pending,registering=false,history=[],request,toastTimer,privateMode=false,plan='free',planUsed=0,planLimit=100000,availableModels=['reepd/free']
 const preview=!!window.REEPD_PREVIEW
 const tierRank={free:0,plus:1,pro:2}
 const api=window.REEPD_API.replace(/\/$/,'')
@@ -113,7 +113,11 @@ function syncChoice(changed=false){
    bar.querySelector(':scope > small').textContent=(preview?'Preview · ':'')+plan.toUpperCase()+' · '+fmt(Math.max(0,planLimit-planUsed))+' tokens left'
    for(const option of bar.querySelectorAll('[data-id]')) {
      const item=models.find(m=>m.id===option.dataset.id)
-     option.disabled=tierRank[item.plan]>tierRank[plan]
+     const entitled=tierRank[item.plan]<=tierRank[plan]
+     const ready=availableModels.includes(item.id)
+     option.disabled=!entitled || !ready
+     const note=option.querySelector('small')
+     if(note && item.plan!=='free')note.textContent=ready?(item.plan.toUpperCase()+' subscription'):'Model server not configured'
      option.setAttribute('aria-disabled',String(option.disabled))
      option.setAttribute('aria-checked',String(option.dataset.id===model.id))
    }
@@ -211,7 +215,7 @@ function changeUser(next){
    if(user){usage.close();reset();home();ask.value=''}
    else if(next){$('#links').replaceChildren()}
    user=next
-   plan='free';planUsed=0;planLimit=100000
+   plan='free';planUsed=0;planLimit=100000;availableModels=['reepd/free']
    loadAccount()
    if(user)refreshPlan()
    $('[data-signin]').hidden=$('[data-register]').hidden=!!user
@@ -293,9 +297,10 @@ async function refreshPlan(){
    const state=await post('account',{},session.access_token)
    if(user?.id!==owner)return
    plan=state.plan||'free'
+   availableModels=Array.isArray(state.models)?state.models:['reepd/free']
    planUsed=Number(state.used)||0
    planLimit=Number(state.monthlyLimit)||100000
-   if(tierRank[model.plan]>tierRank[plan])model=models[0]
+   if(tierRank[model.plan]>tierRank[plan] || !availableModels.includes(model.id))model=models[0]
    syncChoice()
  }catch{toast('Could not load your subscription and token allowance.')}
 }
