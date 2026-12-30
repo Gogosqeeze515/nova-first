@@ -12,10 +12,10 @@ function call(env,path='chat',token='test',data=body){
 function setup(t){
  const rows=[]
  const env={SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,SUPABASE_SECRET_KEY:'sb_secret_test',
-   OPENROUTER_API_KEY:'test-key'}
+   REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-free-v1'}
  const run=t.mock.fn(async()=>Response.json({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  t.mock.method(globalThis,'fetch',async(address,options)=>{
-   if(address==='https://openrouter.ai/api/v1/chat/completions')return run(options)
+   if(address==='https://native.reepd.test/v1/chat/completions')return run(options)
    if(address===url+'/auth/v1/user'){
      const token=options.headers.authorization.split(' ')[1]
      if(token==='invalid')return Response.json({},{status:401})
@@ -71,7 +71,7 @@ test('failed usage writes retry with the same ID',async t=>{
  assert.equal(ids.length,2)
  assert.equal(ids[0],ids[1])
 })
-test('preview verifies accounts and keeps simulated counts out of Supabase',async t=>{
+test('preview verifies accounts and uses only an explicitly labelled local simulation',async t=>{
  const {rows}=setup(t)
  const env=previewEnv({url,key})
  assert.equal((await call(env,'preview','invalid')).status,401)
@@ -88,7 +88,7 @@ test('untrusted origins rejected, preflight allows bearer headers',async t=>{
    if(status===204)assert.match(res.headers.get('Access-Control-Allow-Headers'),/Authorization/)
  }
 })
-test('free model is available and premium models are subscription-gated',async t=>{
+test('native free model is available and premium models are subscription-gated',async t=>{
  const {env,run,rows}=setup(t)
  const free='reepd/free'
  for(const model of ['google/gemma-4-31b-it','unknown:free'])
