@@ -1321,14 +1321,14 @@ async function requestCode(kind){
  try{
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),45000);
-  let response;
+  let response,raw;
   try{
    response=await fetch(NOVA_API_BASE+'/code',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:controller.signal,body:JSON.stringify({task,kind,language:document.getElementById('novaCodeLanguage').value,filename:document.getElementById('novaCodeFilename').value,code:codeEditor.value.slice(0,24000)})});
+   raw=await response.text();
   }catch(networkError){
-   if(networkError.name==='AbortError')throw new Error('NOVA Code timed out after 45 seconds. The Worker or AI model did not respond.');
+   if(networkError.name==='AbortError')throw new Error('NOVA Code timed out after 45 seconds. The Worker or AI model did not finish responding.');
    throw new Error('Could not reach NOVA Code: '+(networkError.message||'network error'));
   }finally{clearTimeout(timeout)}
-  const raw=await response.text();
   let data={};
   try{data=JSON.parse(raw)}catch{throw new Error('NOVA Code received a non-JSON response (HTTP '+response.status+'). Check the Worker deployment and try again.')}
   if(!response.ok)throw new Error(data.error||data.message||'Coding request failed (HTTP '+response.status+').');
