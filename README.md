@@ -1,5 +1,9 @@
 # Reepd AI by Odd
 
+## [Open Reepd AI ↗](https://gogosqeeze515.github.io/nova-first/)
+
+Open the website directly in your browser. No download or local setup is needed. The public preview includes the model selector and effort controls. Live replies require a hosted API.
+
 ## Local preview
 
 Use Node 24. Run `npm ci`, `npm run build`, and `npm run dev`. Open [localhost:3000](http://localhost:3000). Opening the HTML file directly skips the local API and is unsuitable for email callbacks.
