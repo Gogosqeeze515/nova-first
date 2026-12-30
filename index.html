@@ -1040,6 +1040,11 @@ body:after{
 .nova-working-activity{font-size:12px;line-height:1.55;color:#a9c4d0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:34px}
 .nova-code-stream-note{font-size:10px;line-height:1.45;color:#708895;margin-top:15px;border-top:1px solid rgba(0,217,255,.12);padding-top:8px}
 #novaCodeEditorPanel #novaCodeEditor{width:100%;min-height:230px}
+/* Keep the code editor reachable on compact iPhone viewports. */
+#novaCodeWorkspace.open{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}
+#novaCodeEditorPanel{display:flex;flex:1 0 auto;flex-direction:column;min-height:250px}
+#novaCodeEditorPanel[hidden],#novaWorkingPanel[hidden]{display:none!important}
+#novaCodeEditorPanel #novaCodeEditor{display:block;flex:1 0 auto;min-height:220px;height:34dvh;max-height:480px}
 </style>
 <style id="nova-ios-input-fix">
 /* iOS Safari zooms focused form controls below 16px. Keep editable controls at 16px. */
@@ -1116,17 +1121,17 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button type="button" id="novaCodePreviewBtn">PREVIEW HTML</button>
  </div>
  <div class="nova-code-view-switch" role="tablist" aria-label="NOVA Code output view">
-  <button type="button" id="novaWorkingTab" class="active" role="tab" aria-selected="true">WORKING ON</button>
-  <button type="button" id="novaCodeTab" role="tab" aria-selected="false">CODE SO FAR</button>
+  <button type="button" id="novaWorkingTab" role="tab" aria-selected="false">WORKING ON</button>
+  <button type="button" id="novaCodeTab" class="active" role="tab" aria-selected="true">CODE SO FAR</button>
  </div>
- <div id="novaWorkingPanel" class="nova-code-output-panel" role="tabpanel">
+ <div id="novaWorkingPanel" class="nova-code-output-panel" role="tabpanel" hidden>
   <div class="nova-code-output-label">CURRENT TASK</div>
   <div id="novaWorkingTask" class="nova-working-task">NOVA is waiting for a coding task.</div>
   <div class="nova-code-output-label">ACTIVITY</div>
   <div id="novaWorkingActivity" class="nova-working-activity" aria-live="polite">When you start a task, NOVA's progress will appear here.</div>
   <div class="nova-code-stream-note">Generated code appears in CODE SO FAR as NOVA streams it. Switch to WORKING ON to see task progress.</div>
  </div>
- <div id="novaCodeEditorPanel" class="nova-code-output-panel" role="tabpanel" hidden>
+ <div id="novaCodeEditorPanel" class="nova-code-output-panel" role="tabpanel">
   <div class="nova-code-output-label">LATEST CODE RECEIVED</div>
   <textarea id="novaCodeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// Your code will appear here."></textarea>
  </div>
