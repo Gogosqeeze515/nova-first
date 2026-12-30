@@ -221,3 +221,9 @@ body[data-theme="sunset"] #bottom{background:linear-gradient(transparent,#21131a
 body{font-family:var(--font-family)}
 #font-select{appearance:none;width:auto;min-width:112px;margin:0;padding:8px 28px 8px 12px;border:1px solid var(--line);border-radius:22px;background:#ffffff0d;color:var(--ink);font-size:13px;cursor:pointer}
 @media(max-width:650px){#font-select{min-width:0;max-width:100px;padding:7px 8px;font-size:12px}}
+
+/* Font selector tabs inside each prompt box */
+.font-tab{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:#ffffff0a;color:var(--muted);font-size:12px;white-space:nowrap}
+.font-tab select{appearance:none;width:auto;min-width:90px;margin:0;padding:5px 22px 5px 8px;border:0;border-radius:14px;background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.font-tab select:focus-visible{outline:2px solid var(--lavender);outline-offset:2px}
+.font-tab option{background:#191923;color:#fff}
