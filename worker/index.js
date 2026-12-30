@@ -70,8 +70,8 @@ async function accountState(env,userId) {
     fetch(env.SUPABASE_URL+'/rest/v1/reepd_subscriptions?user_id=eq.'+encodeURIComponent(userId)+'&select=plan,status,current_period_end&limit=1',{headers,signal:AbortSignal.timeout(6000)}),
     fetch(env.SUPABASE_URL+'/rest/v1/reepd_usage?user_id=eq.'+encodeURIComponent(userId)+'&created_at=gte.'+encodeURIComponent(start.toISOString())+'&select=input_tokens,output_tokens',{headers,signal:AbortSignal.timeout(6000)})
   ])
-  if(!subResponse.ok || !usageResponse.ok)throw Error('Account usage lookup failed')
-  const [subs,rows]=await Promise.all([subResponse.json(),usageResponse.json()])
+  if(!usageResponse.ok || (!subResponse.ok && subResponse.status!==404))throw Error('Account usage lookup failed')
+  const [subs,rows]=await Promise.all([subResponse.ok?subResponse.json():[],usageResponse.json()])
   const sub=subs[0]
   const active=sub?.status==='active' && (!sub.current_period_end || Date.parse(sub.current_period_end)>Date.now())
   const plan=active && plans[sub.plan]?sub.plan:'free'
