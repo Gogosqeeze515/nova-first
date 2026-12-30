@@ -227,4 +227,4 @@ body[data-theme="sunset"] #bottom{background:linear-gradient(transparent,#21131a
 /* Slow, subtle logo spin */
 .brand img,.crest{transform-origin:50% 50%;animation:reepd-logo-spin 24s linear infinite}
 @keyframes reepd-logo-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.brand img,.crest{animation:none}}
+@media(prefers-reduced-motion:reduce){.brand img,.crest{animation:reepd-logo-spin 24s linear infinite}}
