@@ -27,9 +27,9 @@
   }
   function startCooldown() {
     stopCooldown();
-    resendSeconds = 30;
+    resendSeconds = 60;
     resendButton.disabled = true;
-    resendButton.textContent = 'Resend in 30s';
+    resendButton.textContent = 'Resend in 60s';
     resendTimer = setInterval(() => {
       resendSeconds -= 1;
       if (resendSeconds <= 0) stopCooldown();
