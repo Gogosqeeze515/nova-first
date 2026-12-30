@@ -151,7 +151,7 @@ export default {
         return reply({error:'Your monthly token allowance is used up. It resets at the start of next month.'},429)
       const ownModelReady=choice.provider==='self-hosted' && env.REEPD_INFERENCE_URL && env[choice.env]
       if(choice.plan!=='free' && !ownModelReady)return reply({error:'This Reepd model server is not configured yet.'},503)
-      const params={messages,max_tokens:feature==='chat'?3000:6000}
+      const params={messages,max_tokens:choice.maxOutputTokens[feature]}
       let result
       if(ownModelReady && !env.preview) {
         const endpoint=env.REEPD_INFERENCE_URL.replace(/\\/$/,'')+'/v1/chat/completions'
