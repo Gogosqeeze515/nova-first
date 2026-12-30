@@ -1031,7 +1031,7 @@ body:after{
 .orb:after{border-color:color-mix(in srgb,var(--nova-secondary) 78%,transparent)!important}
 
 </style>
-</head>
+<style id="nova-ios-input-fix">\n/* Prevent iOS automatic page zoom when focusing small text fields. */\n@media (max-width: 700px){\n input,textarea,select{font-size:16px!important;}\n #novaCodeTask,#novaCodeEditor{font-size:16px!important;line-height:1.5;}\n #novaCodeFilename{font-size:16px!important;}\n}\n</style>\n</head>
 <body>
 <div class="shell">
 <header class="top">
@@ -1093,7 +1093,7 @@ body:after{
 </section>
   <div class="ai-heading">NOVA INTELLIGENCE <span class="nova-ai-live">● LIVE MODEL</span></div>
   <div class="nova-chat-log" id="novaChatLog" aria-live="polite"><div class="nova-chat-empty">NOVA is online. Ask a question to begin.</div></div>
-  <div class="nova-chat-foot">Powered by Cloudflare Workers AI · GLM 4.7 Flash</div>
+  <div class="nova-chat-foot">Powered by Cloudflare Workers AI · Qwen 3.8 27B</div>
  </section>
  <section class="section"><div class="section-head"><strong>QUICK ACCESS</strong><span>FREQUENTLY USED</span></div>
  <div class="grid">
@@ -1315,8 +1315,15 @@ async function requestCode(kind){
  try{
   const response=await fetch(NOVA_API_BASE+'/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,kind,language:document.getElementById('novaCodeLanguage').value,filename:document.getElementById('novaCodeFilename').value,code:codeEditor.value.slice(0,24000)})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Coding request failed.');
-  if(kind!=='explain')codeEditor.value=data.answer||'';
-  setCodeStatus(kind==='explain'?(data.answer||'No explanation returned.'):'Code generated. Review it, then save or download the file.');
+  let answer=typeof data.answer==='string'?data.answer:'';
+  answer=answer.trim();
+  if(kind!=='explain'){
+   const fenced=answer.match(/^```(?:[a-z0-9_+-]+)?\\s*\\n([\\s\\S]*?)\\n```$/i);
+   if(fenced)answer=fenced[1];
+   if(!answer)throw new Error('NOVA returned an empty code file. Try describing the task more precisely.');
+   codeEditor.value=answer;
+  }
+  setCodeStatus(kind==='explain'?(answer||'No explanation returned.'):'Code generated. Review it, then save or download the file.');
   if(kind==='explain')codeStatus.style.whiteSpace='pre-wrap';else codeStatus.style.whiteSpace='';
  }catch(error){setCodeStatus(error.message||'NOVA Code is temporarily unavailable.')}
  finally{buttons.forEach(id=>document.getElementById(id).disabled=false)}
