@@ -10,7 +10,7 @@ These are initial product defaults, not prices:
 | Plus | 2,000,000 | Reepd Free + Reepd Plus |
 | Pro | 10,000,000 | All three Reepd tiers |
 
-Token usage counts both prompt and completion tokens. The monthly window resets at 00:00 UTC on the first day of each month. The gateway checks the allowance before each request and records provider-reported usage after completion.
+Token usage counts both prompt and completion tokens. The monthly window resets at 00:00 UTC on the first day of each month. The gateway checks the allowance before each request and records provider-reported usage after completion. Per-response output ceilings also increase by tier: Free 3,072 chat / 6,144 code tokens; Plus 8,192 chat / 12,288 code tokens; Pro 16,384 chat / 24,576 code tokens.
 
 ## Model routing
 
