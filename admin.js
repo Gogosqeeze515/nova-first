@@ -1,7 +1,7 @@
 (()=>{
  const $=s=>document.querySelector(s), panel=$('#admin-panel'), open=$('#admin-open');
  if(!panel||!open)return;
- const owners=new Map([['gogosqueeze@gmail.com','OWNER'],['graysonfragale@gmail.com','CO-OWNER']]);
+ const owners=new Map([['gogosqeeze515@gmail.com','OWNER'],['graysonfragale@gmail.com','CO-OWNER']]);
  const {url,key}=window.REEPD_SUPABASE||{};let client,session,users=[];
  const status=$('#admin-status');
  const note=t=>{status.textContent=t};
