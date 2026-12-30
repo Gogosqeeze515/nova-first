@@ -1124,7 +1124,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div id="novaWorkingTask" class="nova-working-task">NOVA is waiting for a coding task.</div>
   <div class="nova-code-output-label">ACTIVITY</div>
   <div id="novaWorkingActivity" class="nova-working-activity" aria-live="polite">When you start a task, NOVA's progress will appear here.</div>
-  <div class="nova-code-stream-note">NOVA currently returns the completed result in one response, so partial generated code is not available during generation yet.</div>
+  <div class="nova-code-stream-note">Generated code appears in CODE SO FAR as NOVA streams it. Switch to WORKING ON to see task progress.</div>
  </div>
  <div id="novaCodeEditorPanel" class="nova-code-output-panel" role="tabpanel" hidden>
   <div class="nova-code-output-label">LATEST CODE RECEIVED</div>
@@ -1407,7 +1407,7 @@ const codeTask=document.getElementById('novaCodeTask');
 const codeStatus=document.getElementById('novaCodeStatus');
 const codeStoreKey='nova-first-code-project-v1';
 function setCodeStatus(s){codeStatus.textContent=s}
-function showCode(){codeWorkspace.classList.add('open');document.getElementById('novaChatLog').style.display='none';document.querySelector('.nova-chat-foot').style.display='none';}
+function showCode(){setMode('ai');document.getElementById('aiPanel').hidden=false;codeWorkspace.classList.add('open');document.getElementById('novaChatLog').style.display='none';document.querySelector('.nova-chat-foot').style.display='none';setNovaCodeView('code');}
 function showChat(){codeWorkspace.classList.remove('open');document.getElementById('novaChatLog').style.display='';document.querySelector('.nova-chat-foot').style.display='';}
 document.getElementById('novaCodeOpen').addEventListener('click',showCode);
 document.getElementById('novaChatOpen').addEventListener('click',showChat);
