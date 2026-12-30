@@ -108,16 +108,25 @@ export default {
       const feature=path.slice(1)
       const messages=body && promptFor(feature,body)
       if(!messages) return reply({error:'Check your message and file size.'},400)
-      const model=body.model===undefined?models[0].id:body.model
+      const model=body.model===undefined?(env.REEPD_INFERENCE_URL && env.REEPD_MODEL_ID ? 'reepd/core' : models[0].id):body.model
       const choice=models.find(item=>item.id===model)
-      if(!choice || !model.endsWith(':free'))return reply({error:'Choose an available free model.'},400)
-      const effort=body.effort===undefined?choice.levels?.[0]:body.effort
+      const selfHosted=model==='reepd/core'
+      if(selfHosted && (!env.REEPD_INFERENCE_URL || !env.REEPD_MODEL_ID))return reply({error:'Reepd Core inference is not configured yet.'},503)
+      if(!selfHosted && (!choice || !model.endsWith(':free')))return reply({error:'Choose an available model.'},400)
+      const effort=body.effort===undefined?choice?.levels?.[0]:body.effort
       if(effort!==undefined && !choice.levels?.includes(effort))
         return reply({error:'Unsupported effort level.'},400)
       const params={messages,max_tokens:effort?8192:feature==='chat'?3000:6000}
       if(effort)params.reasoning={effort,exclude:true}
       let result
-      if(env.preview) result=await env.AI.run(model,params)
+      if(selfHosted && !env.preview) {
+        const endpoint=env.REEPD_INFERENCE_URL.replace(/\\/$/,'')+'/v1/chat/completions'
+        const headers={'Content-Type':'application/json'}
+        if(env.REEPD_INFERENCE_KEY)headers.Authorization='Bearer '+env.REEPD_INFERENCE_KEY
+        const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({model:env.REEPD_MODEL_ID,...params}),signal:AbortSignal.timeout(75000)})
+        result=await response.json().catch(()=>null)
+        if(!response.ok || !result || result.error)return reply({error:'Reepd Core inference is unavailable. Check the model server.'},503)
+      } else if(env.preview) result=await env.AI.run(model,params)
       else {
         const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{
           method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},
