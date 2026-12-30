@@ -8,7 +8,7 @@
 <title>Reepd AI by Odd</title>
 <link rel="icon" href="reepd-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=arcade-nav-20261230">
+<link rel="stylesheet" href="style.css?v=home-fit-20261230">
 <link rel="stylesheet" href="auth-otp.css">
 <script defer src="config.js"></script>
 <script defer src="app.js"></script>
@@ -22,7 +22,7 @@
 <header>
  <button class="brand" data-home><img data-theme-logo src="reepd-icon.svg" alt="">Reepd AI</button>
  <nav>
-  <a href="#tools" id="explore">Explore</a>
+  <button type="button" id="explore" popovertarget="tools">Explore</button>
   <a href="pricing.html" id="pricing-link">Pricing</a>
   <a href="billing.html" id="billing-link">Billing</a>
   <a href="./games.html" id="games-link" class="arcade-button"><span aria-hidden="true">♞</span> Mini games</a>
@@ -63,9 +63,9 @@
     <button data-example="search"><i data-icon="globe"></i>Search</button>
    </div>
   </div>
-  <a class="discover" href="#tools">Explore features<i data-icon="down"></i></a>
+  <button type="button" class="discover" popovertarget="tools">Explore features<i data-icon="down"></i></button>
  </section>
- <section id="tools">
+ <section id="tools" popover="auto">
   <h2>Inside Reepd</h2>
   <div class="features">
    <button data-open="chat"><i data-icon="chat"></i><strong>Chat</strong><span>Think through a question, shape a draft, or break down a tricky topic.</span><b>Start a chat <i data-icon="right"></i></b></button>
@@ -73,7 +73,7 @@
    <button data-open="code"><i data-icon="code"></i><strong>Code</strong><span>Bring a file, ask for changes, and preview the result as you work.</span><b>Open editor <i data-icon="right"></i></b></button>
    <button data-usage><i data-icon="chart"></i><strong>Token usage</strong><span>See how many tokens your prompts and responses use across chat and code.</span><b>View usage <i data-icon="right"></i></b></button>
   </div>
-  <footer>Reepd AI by Odd<button data-home>Back to top ↑</button></footer>
+  <footer>Reepd AI by Odd<button type="button" popovertarget="tools" popovertargetaction="hide">Close features</button></footer>
  </section>
 </main>
 <main id="workspace" hidden>
