@@ -1,4 +1,4 @@
-import {models} from './models.js'
+import {models,plans,planRank} from './models.js'
 const defaults = ['http://localhost:8787','http://127.0.0.1:8787','https://gogosqeeze515.github.io']
 
 async function readBody(request) {
@@ -55,6 +55,29 @@ async function search(env, query, reply) {
     .map(({title,url,content})=>({title,url,content:String(content).slice(0,420)}))})
 }
 
+async function accountState(env,userId) {
+  if(env.preview || env.localUsage) {
+    const state=(env.preview || env.localUsage).read(userId)
+    return {plan:'free',used:Number(state.chat||0)+Number(state.code||0)}
+  }
+  const key=env.SUPABASE_SECRET_KEY
+  if(!key)return {plan:'free',used:0}
+  const headers={apikey:key,Authorization:'Bearer '+key}
+  const start=new Date()
+  start.setUTCDate(1);start.setUTCHours(0,0,0,0)
+  const [subResponse,usageResponse]=await Promise.all([
+    fetch(env.SUPABASE_URL+'/rest/v1/reepd_subscriptions?user_id=eq.'+encodeURIComponent(userId)+'&select=plan,status,current_period_end&limit=1',{headers,signal:AbortSignal.timeout(6000)}),
+    fetch(env.SUPABASE_URL+'/rest/v1/reepd_usage?user_id=eq.'+encodeURIComponent(userId)+'&created_at=gte.'+encodeURIComponent(start.toISOString())+'&select=input_tokens,output_tokens',{headers,signal:AbortSignal.timeout(6000)})
+  ])
+  if(!subResponse.ok || !usageResponse.ok)throw Error('Account usage lookup failed')
+  const [subs,rows]=await Promise.all([subResponse.json(),usageResponse.json()])
+  const sub=subs[0]
+  const active=sub?.status==='active' && (!sub.current_period_end || Date.parse(sub.current_period_end)>Date.now())
+  const plan=active && plans[sub.plan]?sub.plan:'free'
+  const used=rows.reduce((sum,row)=>sum+Number(row.input_tokens||0)+Number(row.output_tokens||0),0)
+  return {plan,used}
+}
+
 async function record(env, row) {
   if(env.preview || env.localUsage)return (env.preview || env.localUsage).record(row)
   const key=env.SUPABASE_SECRET_KEY
@@ -86,7 +109,7 @@ export default {
     if(request.method==='OPTIONS') return new Response(null,{status:204,headers})
     if(request.method!=='POST') return reply({error:'Use POST.'},405)
     const path=new URL(request.url).pathname
-    if(!['/chat','/code','/search'].includes(path) && !((env.preview || env.localUsage) && path==='/preview')) return reply({error:'Unknown endpoint.'},404)
+    if(!['/chat','/code','/search','/account'].includes(path) && !((env.preview || env.localUsage) && path==='/preview')) return reply({error:'Unknown endpoint.'},404)
     const url=env.SUPABASE_URL, key=env.SUPABASE_PUBLISHABLE_KEY
     const configured=url && key && !key.startsWith('sb_secret_') && key!==env.SUPABASE_SECRET_KEY
     try {
@@ -104,28 +127,38 @@ export default {
       const user=await auth.json()
       if(!user.id || user.is_anonymous || !user.email_confirmed_at) return unauthorized()
       if(path==='/preview')return reply((env.preview || env.localUsage).read(user.id))
+      if(path==='/account') {
+        const state=await accountState(env,user.id)
+        const tier=plans[state.plan]
+        const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] &&
+          (item.provider!=='self-hosted' || (env.REEPD_INFERENCE_URL && env[item.env])))
+        return reply({plan:state.plan,planName:tier.name,monthlyLimit:tier.monthlyTokens,
+          used:state.used,remaining:Math.max(0,tier.monthlyTokens-state.used),
+          models:available.map(item=>item.id)})
+      }
       const body=await readBody(request).catch(()=>null)
       const feature=path.slice(1)
       const messages=body && promptFor(feature,body)
       if(!messages) return reply({error:'Check your message and file size.'},400)
-      const model=body.model===undefined?(env.REEPD_INFERENCE_URL && env.REEPD_MODEL_ID ? 'reepd/core' : models[0].id):body.model
+      const model=body.model===undefined?models[0].id:body.model
       const choice=models.find(item=>item.id===model)
-      const selfHosted=model==='reepd/core'
-      if(selfHosted && (!env.REEPD_INFERENCE_URL || !env.REEPD_MODEL_ID))return reply({error:'Reepd Core inference is not configured yet.'},503)
-      if(!selfHosted && (!choice || !model.endsWith(':free')))return reply({error:'Choose an available model.'},400)
-      const effort=body.effort===undefined?choice?.levels?.[0]:body.effort
-      if(effort!==undefined && !choice.levels?.includes(effort))
-        return reply({error:'Unsupported effort level.'},400)
-      const params={messages,max_tokens:effort?8192:feature==='chat'?3000:6000}
-      if(effort)params.reasoning={effort,exclude:true}
+      if(!choice)return reply({error:'Choose an available model.'},400)
+      const state=await accountState(env,user.id)
+      if(planRank[state.plan]<planRank[choice.plan])
+        return reply({error:'This model requires the '+plans[choice.plan].name+' subscription.'},403)
+      if(state.used>=plans[state.plan].monthlyTokens)
+        return reply({error:'Your monthly token allowance is used up. It resets at the start of next month.'},429)
+      if(choice.provider==='self-hosted' && (!env.REEPD_INFERENCE_URL || !env[choice.env]))
+        return reply({error:'This Reepd model server is not configured yet.'},503)
+      const params={messages,max_tokens:feature==='chat'?3000:6000}
       let result
-      if(selfHosted && !env.preview) {
+      if(choice.provider==='self-hosted' && !env.preview) {
         const endpoint=env.REEPD_INFERENCE_URL.replace(/\\/$/,'')+'/v1/chat/completions'
         const headers={'Content-Type':'application/json'}
         if(env.REEPD_INFERENCE_KEY)headers.Authorization='Bearer '+env.REEPD_INFERENCE_KEY
-        const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({model:env.REEPD_MODEL_ID,...params}),signal:AbortSignal.timeout(75000)})
+        const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({model:env[choice.env],...params}),signal:AbortSignal.timeout(75000)})
         result=await response.json().catch(()=>null)
-        if(!response.ok || !result || result.error)return reply({error:'Reepd Core inference is unavailable. Check the model server.'},503)
+        if(!response.ok || !result || result.error)return reply({error:'Reepd inference is unavailable. Check the model server.'},503)
       } else if(env.preview) result=await env.AI.run(model,params)
       else {
         const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{
@@ -136,8 +169,8 @@ export default {
         result=await response.json().catch(()=>null)
         if(!response.ok || !result || result.error){
           if(response.status===429 || result?.error?.code===429)
-            return reply({error:'Free request limit reached. Try again later.'},429)
-          return reply({error:'This free model is unavailable. Try another model or check the server configuration.'},503)
+            return reply({error:'Free model request limit reached. Try again later.'},429)
+          return reply({error:'The free model is unavailable. Try again later.'},503)
         }
       }
       const usage=result?.usage ?? result?.result?.usage
