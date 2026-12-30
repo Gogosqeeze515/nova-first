@@ -1031,7 +1031,17 @@ body:after{
 .orb:after{border-color:color-mix(in srgb,var(--nova-secondary) 78%,transparent)!important}
 
 </style>
-<style id="nova-ios-input-fix">\n/* Prevent iOS focus zoom in every NOVA text-entry control. */\n@media (max-width: 700px){\n #address,#novaCodeTask,#novaCodeEditor,#novaCodeFilename,input:not([type=checkbox]):not([type=color]),textarea,select{font-size:16px!important; -webkit-text-size-adjust:100%;}\n}\n</style>\n\n</head>
+<style id="nova-ios-input-fix">
+/* Prevent iOS focus zoom in every NOVA text-entry control. */
+@media (max-width: 700px){
+  html,body{ -webkit-text-size-adjust:100%; }
+  #address,#novaCodeTask,#novaCodeEditor,#novaCodeFilename,
+  input:not([type=checkbox]):not([type=color]),textarea,select{
+    font-size:16px!important;
+  }
+}
+</style>
+\n</head>
 <body>
 <div class="shell">
 <header class="top">
