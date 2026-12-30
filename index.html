@@ -14,6 +14,7 @@
 <script defer src="app.js"></script>
 <script defer src="voice.js"></script>
 <script defer src="auth-otp.js"></script>
+<script defer src="ban-screen.js"></script>
 <script defer src="themes.js"></script>
 </head>
 <body>
@@ -130,4 +131,11 @@
  <div class="actions"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
+<section id="ban-screen" class="ban-screen" hidden role="alertdialog" aria-modal="true" aria-labelledby="ban-title" aria-describedby="ban-message">
+ <div class="ban-locks" aria-hidden="true"><span class="ban-lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="ban-lock extra"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="ban-lock extra"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span></div>
+ <p class="ban-eyebrow">ACCOUNT RESTRICTION</p>
+ <h1 id="ban-title">You are banned</h1>
+ <p id="ban-message">Your account is temporarily suspended.</p>
+ <p id="ban-expiry" class="ban-expiry"></p>
+</section>
 </body></html>
