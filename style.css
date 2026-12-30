@@ -229,7 +229,7 @@ body{font-family:var(--font-family)}
 .font-tab option{background:#191923;color:#fff}
 
 
-/* Midnight: subtle animated shooting stars */
+/* Midnight: twinkling stars and animated shooting stars */
 body[data-theme="midnight"] .hero::before,
 body:not([data-theme]) .hero::before{
  content:"";
@@ -243,42 +243,43 @@ body:not([data-theme]) .hero::before{
   radial-gradient(1.5px 1.5px at 72% 20%,#fff 98%,transparent),
   radial-gradient(1px 1px at 88% 42%,#d9d5ff 98%,transparent),
   radial-gradient(1px 1px at 54% 12%,#fff 98%,transparent),
-  radial-gradient(1px 1px at 42% 62%,#fff 98%,transparent);
- background-size:100% 100%;
- opacity:.7;
+  radial-gradient(1px 1px at 42% 62%,#fff 98%,transparent),
+  radial-gradient(1px 1px at 8% 72%,#fff 98%,transparent),
+  radial-gradient(1px 1px at 94% 78%,#d9d5ff 98%,transparent);
+ opacity:.8;
 }
 body[data-theme="midnight"] .hero::after,
 body:not([data-theme]) .hero::after{
  content:"";
  position:absolute;
- inset:-25% -20%;
+ inset:0;
  pointer-events:none;
  z-index:0;
  opacity:0;
  background-image:
-  linear-gradient(115deg,transparent 0%,transparent 47%,rgba(255,255,255,.95) 48%,rgba(190,184,255,.65) 48.35%,transparent 49.2%),
-  linear-gradient(115deg,transparent 0%,transparent 47.5%,rgba(255,255,255,.85) 48%,rgba(190,184,255,.5) 48.3%,transparent 49%);
- background-size:420px 300px,560px 390px;
- background-position:10% 5%,75% 15%;
- background-repeat:repeat;
- animation:midnight-shooting-stars 9s linear infinite;
+  linear-gradient(135deg,transparent 0 46%,rgba(190,184,255,.12) 47%,rgba(255,255,255,.95) 49.5%,#fff 50%,rgba(190,184,255,.55) 51%,transparent 54%),
+  linear-gradient(135deg,transparent 0 46%,rgba(190,184,255,.1) 47%,rgba(255,255,255,.9) 49.5%,#fff 50%,rgba(190,184,255,.5) 51%,transparent 54%),
+  linear-gradient(135deg,transparent 0 46%,rgba(255,255,255,.9) 49.5%,#fff 50%,rgba(190,184,255,.5) 51%,transparent 54%);
+ background-size:230px 230px,180px 180px,150px 150px;
+ background-repeat:no-repeat;
+ background-position:12% 18%,78% 12%,58% 58%;
+ animation:midnight-shooting-stars 8s ease-in-out infinite;
 }
 body[data-theme="midnight"] .hero>*,
 body:not([data-theme]) .hero>*{position:relative;z-index:1}
 @keyframes midnight-shooting-stars{
- 0%,12%{transform:translate3d(12%, -8%, 0);opacity:0}
- 17%{opacity:.85}
- 32%{transform:translate3d(-12%, 13%, 0);opacity:0}
- 48%,60%{transform:translate3d(8%, -6%, 0);opacity:0}
- 65%{opacity:.75}
- 82%{transform:translate3d(-15%, 16%, 0);opacity:0}
- 100%{transform:translate3d(-15%, 16%, 0);opacity:0}
+ 0%,8%{transform:translate(8%,-8%);opacity:0}
+ 13%{opacity:.95}
+ 30%{transform:translate(-13%,14%);opacity:0}
+ 48%,55%{transform:translate(5%,-5%);opacity:0}
+ 61%{opacity:.9}
+ 78%{transform:translate(-12%,13%);opacity:0}
+ 100%{transform:translate(-12%,13%);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
  body[data-theme="midnight"] .hero::after,
- body:not([data-theme]) .hero::after{animation:none;opacity:.35}
+ body:not([data-theme]) .hero::after{animation:none;opacity:.25}
 }
-
 
 /* Tiny dancing frog mascot */
 #dancing-frog{
