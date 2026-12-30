@@ -1100,8 +1100,8 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  </div>
  <textarea id="novaCodeTask" placeholder="Describe what to build, fix, explain, or refactor…"></textarea>
  <div class="nova-code-actions">
-  <button type="button" id="novaCodeGenerate">GENERATE / EDIT</button>
-  <button type="button" id="novaCodeExplain">EXPLAIN</button>
+  <button type="button" id="novaCodeGenerate" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('edit')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">GENERATE / EDIT</button>
+  <button type="button" id="novaCodeExplain" onclick="if(window.NOVA_CODE_RUN){window.NOVA_CODE_RUN('explain')}else{document.getElementById('novaCodeStatus').textContent='NOVA CODE ERROR — the page script did not initialise. Reload NOVA and try again.'}">EXPLAIN</button>
   <button type="button" id="novaCodeDownload">DOWNLOAD FILE</button>
   <button type="button" id="novaCodePreviewBtn">PREVIEW HTML</button>
  </div>
@@ -1441,6 +1441,7 @@ async function requestCode(kind){
   activeButton.textContent=previousLabel;
  }
 }
+window.NOVA_CODE_RUN=requestCode;
 document.getElementById('novaCodeGenerate').addEventListener('click',()=>requestCode('edit'));
 document.getElementById('novaCodeExplain').addEventListener('click',()=>requestCode('explain'));
 document.getElementById('novaCodeDownload').addEventListener('click',()=>{const blob=new Blob([codeEditor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=document.getElementById('novaCodeFilename').value.trim()||'nova-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
