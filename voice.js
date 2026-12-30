@@ -13,6 +13,8 @@
  const makeMic=(id,label)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='voice-control';b.setAttribute('aria-label',label);b.title=label;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1m-7 8v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';return b};
  let active=null;
  const micLanding=document.querySelector('#voice')||makeMic('voice','Start voice input');
+ micLanding.hidden=false;
+ micLanding.setAttribute('aria-pressed','false');
  if(!micLanding.isConnected){const row=landingForm?.querySelector('.row');row?.insertBefore(micLanding,row.querySelector('.submit'))}
  const micWorkspace=makeMic('voice-send','Start voice input');
  const workRow=workspaceForm?.querySelector('.row');
