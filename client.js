@@ -324,6 +324,10 @@ async function totals(){
    if(simulation){
      box.append(el('p',fmt(simulation.chat+simulation.code)+(preview?' simulated':' live')+' tokens this local server session. Excluded from totals.'))
    }
+   box.append(el('h3','Plan allowances'))
+   for(const [label,amount] of [['Free','100,000 tokens / month'],['Plus','2,000,000 tokens / month'],['Pro','10,000,000 tokens / month']]){
+     const row=el('div',label);row.className='stat';row.append(el('b',amount));box.append(row)
+   }
    box.append(el('p','Plus and Pro models are subscription-locked. Paid access activates only after a verified subscription is recorded. Billing checkout is not connected yet.'))
  }catch{if(user?.id===owner)box.textContent='Usage is unavailable. Refresh to try again.'}
 }
