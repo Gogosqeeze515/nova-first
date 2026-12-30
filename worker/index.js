@@ -55,7 +55,9 @@ async function search(env, query, reply) {
     .map(({title,url,content})=>({title,url,content:String(content).slice(0,420)}))})
 }
 
-async function accountState(env,userId) {
+async function accountState(env,userId,email='') {
+  if(['gogosqueeze@gmail.com','graysonfragale@gmail.com'].includes(String(email).toLowerCase()))
+    return {plan:'pro',used:0};
   if(env.preview || env.localUsage) {
     const state=(env.preview || env.localUsage).read(userId)
     return {plan:'free',used:Number(state.chat||0)+Number(state.code||0)}
@@ -120,7 +122,7 @@ export default {
     if(request.method==='OPTIONS') return new Response(null,{status:204,headers})
     if(request.method!=='POST') return reply({error:'Use POST.'},405)
     const path=new URL(request.url).pathname
-    if(!['/chat','/code','/search','/account'].includes(path) && !((env.preview || env.localUsage) && path==='/preview')) return reply({error:'Unknown endpoint.'},404)
+    if(!['/chat','/code','/search','/account','/admin'].includes(path) && !((env.preview || env.localUsage) && path==='/preview')) return reply({error:'Unknown endpoint.'},404)
     const url=env.SUPABASE_URL, key=env.SUPABASE_PUBLISHABLE_KEY
     const configured=url && key && !key.startsWith('sb_secret_') && key!==env.SUPABASE_SECRET_KEY
     try {
@@ -137,12 +139,36 @@ export default {
       if(!auth.ok) return auth.status<500?unauthorized():reply({error:'Account service unavailable.'},503)
       const user=await auth.json()
       if(!user.id || user.is_anonymous || !user.email_confirmed_at) return unauthorized()
+      const adminRole=String(user.email||'').toLowerCase()==='gogosqueeze@gmail.com'?'owner':String(user.email||'').toLowerCase()==='graysonfragale@gmail.com'?'co-owner':null
+      if(path==='/admin') {
+        if(!adminRole)return reply({error:'Admin access required.'},403)
+        if(!env.SUPABASE_SECRET_KEY)return reply({error:'Admin service is not configured. Add the Supabase service-role secret to the Worker environment.'},503)
+        const body=await readBody(request).catch(()=>null)
+        const adminHeaders={apikey:env.SUPABASE_SECRET_KEY,Authorization:'Bearer '+env.SUPABASE_SECRET_KEY,'Content-Type':'application/json'}
+        if(body?.action==='list') {
+          const response=await fetch(url+'/auth/v1/admin/users?page=1&per_page=1000',{headers:adminHeaders,signal:AbortSignal.timeout(12000)})
+          if(!response.ok)return reply({error:'Could not load registered accounts.'},502)
+          const data=await response.json()
+          return reply({role:adminRole,users:(data.users||[]).map(item=>({id:item.id,email:item.email||'',created_at:item.created_at,ban_permanent:item.app_metadata?.ban_permanent===true||item.app_metadata?.ban_type==='permanent',ban_until:item.app_metadata?.ban_until||null}))})
+        }
+        if(body?.action==='ban' && typeof body.userId==='string' && body.userId!==user.id && (body.permanent===true || Number.isFinite(body.durationMinutes)&&body.durationMinutes>=1&&body.durationMinutes<=525600)) {
+          const lookup=await fetch(url+'/auth/v1/admin/users/'+encodeURIComponent(body.userId),{headers:adminHeaders,signal:AbortSignal.timeout(8000)})
+          if(!lookup.ok)return reply({error:'Account not found.'},404)
+          const target=await lookup.json()
+          if(['gogosqueeze@gmail.com','graysonfragale@gmail.com'].includes(String(target.email||'').toLowerCase()))return reply({error:'Owner and co-owner accounts cannot be banned.'},403)
+          const meta={...(target.app_metadata||{}),ban_permanent:body.permanent===true,ban_type:body.permanent===true?'permanent':'temporary',ban_until:body.permanent===true?null:new Date(Date.now()+body.durationMinutes*60000).toISOString()}
+          const response=await fetch(url+'/auth/v1/admin/users/'+encodeURIComponent(body.userId),{method:'PUT',headers:adminHeaders,body:JSON.stringify({app_metadata:meta}),signal:AbortSignal.timeout(8000)})
+          if(!response.ok)return reply({error:'Could not update the account ban.'},502)
+          return reply({success:true})
+        }
+        return reply({error:'Invalid admin action.'},400)
+      }
       const ban=activeBan(user)
       if(ban) return reply({error:ban.permanent?'This account is permanently banned.':'This account is temporarily banned.',
         code:'ACCOUNT_BANNED',permanent:ban.permanent,until:ban.until||null},403)
       if(path==='/preview')return reply((env.preview || env.localUsage).read(user.id))
       if(path==='/account') {
-        const state=await accountState(env,user.id)
+        const state=await accountState(env,user.id,user.email)
         const tier=plans[state.plan]
         const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] &&
           (env.preview || (item.provider === 'openrouter' && !!env.OPENROUTER_API_KEY) || (item.provider === 'self-hosted' && env.REEPD_INFERENCE_URL && env[item.env])))
@@ -157,7 +183,7 @@ export default {
       const model=body.model===undefined?models[0].id:body.model
       const choice=models.find(item=>item.id===model)
       if(!choice)return reply({error:'Choose an available model.'},400)
-      const state=await accountState(env,user.id)
+      const state=await accountState(env,user.id,user.email)
       if(planRank[state.plan]<planRank[choice.plan])
         return reply({error:'This model requires the '+plans[choice.plan].name+' subscription.'},403)
       if(state.used>=plans[state.plan].monthlyTokens)
