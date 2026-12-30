@@ -145,6 +145,8 @@
     }
   });
 
+  window.addEventListener('reepd-password-recovery', showRecovery);
+
   // Intercept registration only; the existing app handler continues to handle sign-in.
   form.addEventListener('submit', async event => {
     if ($('#authTitle').textContent !== 'Create your account') return;
