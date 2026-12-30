@@ -1,91 +1,116 @@
 # Reepd model workshop
 
 This directory contains local-only workflows for creating a Reepd derivative
-from open-weight checkpoints. It does not download models, call hosted model
-APIs, or include model weights in Git.
+from open-weight checkpoints. It does not call hosted model APIs or place
+model weights in the website repository.
 
-## 1. Choose legally usable models
+## Recommended first experiment: teacher distillation
 
-Choose a base checkpoint and a specialist checkpoint whose licences permit
-your intended training, modification and redistribution. Record the exact
-model revisions, licences, provenance, and any use restrictions. Never assume
-that an openly downloadable model is commercially redistributable.
+Use one general-purpose teacher and one coding specialist to teach a smaller
+student. This combines capabilities through reviewed training examples rather
+than averaging unrelated model weights.
 
-For weight merging, both checkpoints must have compatible architectures and
-matching tensor layouts. Similar names or parameter counts are not enough.
-The merge script checks core architecture fields before running MergeKit.
+Suggested starting candidates (both model cards currently identify Apache
+2.0 licensing; re-check the exact revisions and licence files before use):
 
-## 2. Merge compatible weights
+- General/reasoning teacher: [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B)
+- Coding teacher: [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)
+- Reepd student/base: [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B)
 
-Install dependencies in a dedicated Python environment:
+These are research candidates, not a claim that they have been merged or
+benchmarked. The teacher models are separate architectures/generations, so
+this recipe uses their outputs for distillation; it does not merge their
+weight tensors. Keep the source model cards, exact revisions, licence texts,
+and attribution notices with the resulting artefact.
+
+## Prepare the local checkpoints
+
+Install the libraries in a dedicated Python environment:
 
 ```bash
-pip install torch transformers mergekit
+pip install torch transformers accelerate mergekit
 ```
 
-Place both checkpoints on disk, then run:
+Download the models to local directories (this requires substantial disk
+space and network access):
 
 ```bash
-python foundation/merge_models.py \
-  --base /models/base-instruct \
-  --specialist /models/coding-instruct \
-  --weight 0.5 \
-  --out artifacts/reepd-merged
+hf download Qwen/Qwen3-8B --local-dir models/qwen3-8b
+hf download Qwen/Qwen2.5-Coder-7B-Instruct --local-dir models/qwen2.5-coder-7b
+hf download Qwen/Qwen3-4B --local-dir models/qwen3-4b
 ```
 
-The result is a merged checkpoint, not proof that capabilities improved.
-SLERP is not valid for arbitrary unrelated architectures. Evaluate the merged
-checkpoint against each source model and the base before keeping it.
-
-## 3. Distil useful behaviour from multiple local teachers
-
-Prepare a JSONL prompt file, one JSON object per line:
+Create `data/prompts.jsonl` with curated prompts, one per line:
 
 ```json
-{"prompt":"Explain recursion with a short example."}
-{"prompt":"Write a Python function that checks whether a string is a palindrome."}
+{"prompt":"Explain a difficult concept clearly, with a short example."}
+{"prompt":"Find and fix the bug in this short Python function: ..."}
+{"prompt":"Compare two possible approaches to a small software design problem."}
 ```
 
-Install the training dependencies:
+Use prompts and datasets that you have permission to use. Do not include
+private user conversations or sensitive personal information.
 
-```bash
-pip install torch transformers
-```
-
-Run local teachers to create responses, then fine-tune a local student:
+## Generate teacher answers and train Reepd
 
 ```bash
 python foundation/distill.py \
-  --teachers /models/reasoning-teacher,/models/coding-teacher \
-  --student /models/student-base \
+  --teachers models/qwen3-8b,models/qwen2.5-coder-7b \
+  --student models/qwen3-4b \
   --prompts data/prompts.jsonl \
   --out artifacts/reepd-distilled
 ```
 
-Teacher outputs are synthetic training data, not automatically correct. Review
-and filter them for factuality, code quality, privacy, safety, duplication and
-licence compliance. The starter script performs full-parameter supervised
-fine-tuning; it can require substantial GPU memory. It is a baseline, not a
-production training recipe.
+The script applies each model's chat template where available, generates
+teacher responses locally, masks prompt tokens from the training loss, and
+fine-tunes the student. It is a baseline full-parameter training run and may
+require a capable GPU with substantial memory. Review and filter teacher
+responses for correctness, code quality, duplication, privacy, safety and
+licence compliance before training. Synthetic teacher output is not
+automatically accurate.
 
-## 4. Evaluate and serve
+## Optional weight merging
 
-Do not point the production Worker at a checkpoint just because merging or
-training completed. First:
-- preserve a held-out evaluation set not used in training;
-- compare base, specialist, merged and distilled checkpoints on the same tests;
-- measure reasoning, coding, instruction following, factuality, latency and
-  safety;
-- inspect generated data for memorisation and private information;
-- confirm licence obligations for the combined model and its outputs;
-- serve the selected checkpoint behind a secured OpenAI-compatible inference
-  endpoint, then configure `REEPD_INFERENCE_URL` and the appropriate
-  `REEPD_*_MODEL_ID` Worker variables.
+Weight merging is a different technique. It is only appropriate when source
+checkpoints have compatible architectures, tensor layouts and related
+training lineage. SLERP is a two-model method; for several compatible
+specialists, MergeKit also documents methods such as TIES. Do not attempt to
+merge the Qwen3 and Qwen2.5-Coder candidates above directly.
 
-## What has and has not happened
+For two compatible local checkpoints:
 
-The scripts are committed source code only. No source model checkpoints have
-been supplied, no merge or training run has occurred, and no trained Reepd
-weights exist yet. A real model run requires licensed checkpoint files,
-curated prompts/data, and suitable compute. Never describe the current
-checkpoint as a frontier model or as already trained.
+```bash
+python foundation/merge_models.py \
+  --base /models/compatible-base \
+  --specialist /models/compatible-finetune \
+  --weight 0.5 \
+  --out artifacts/reepd-merged
+```
+
+The script checks selected architecture fields before calling MergeKit. That
+check is a guardrail, not proof that a merge will be useful or valid.
+
+## Evaluate before connecting the website
+
+1. Keep a held-out test set that is never used for training.
+2. Compare the student before and after distillation, and compare both
+   teachers on the same prompts.
+3. Measure reasoning, coding, instruction following, factuality, safety,
+   latency and memory use.
+4. Review licence obligations and preserve model provenance.
+5. Serve the approved checkpoint behind a secured OpenAI-compatible
+   `/v1/chat/completions` endpoint.
+6. Configure `REEPD_INFERENCE_URL` and the appropriate
+   `REEPD_FREE_MODEL_ID`, `REEPD_PLUS_MODEL_ID` and
+   `REEPD_PRO_MODEL_ID` Worker variables.
+
+The static website and GitHub Pages cannot train or host a multi-billion
+parameter model. The website can use the resulting Reepd checkpoint only
+after a separate inference server is provisioned and configured.
+
+## Current status
+
+These files are the training pipeline, not trained weights. No source model
+checkpoints were downloaded, no merge or training job was run, and no
+production model was deployed by this repository update. A real training run
+requires the checkpoint files, curated data and suitable GPU compute.
