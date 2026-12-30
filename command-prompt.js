@@ -29,10 +29,10 @@
     if (!raw) return;
     print('> ' + raw, 'command-echo');
     input.value = '';
-    const match = raw.match(/^execute404:\\s*(.+)$/i);
+    const match = raw.match(/^execute404:\s*(.+)$/i);
     if (match) {
       const account = match[1].trim();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(account)) {
+      if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(account)) {
         print('Usage: execute404: user@example.com', 'command-error');
         return;
       }
@@ -40,7 +40,7 @@
       print('Not applied: secure server-side admin authorization is not configured. No account was changed.', 'command-error');
       return;
     }
-    const command = raw.toLowerCase().split(/\\s+/)[0];
+    const command = raw.toLowerCase().split(/\s+/)[0];
     if (!(command in commands)) { print('Unknown command. Type help to see available commands.', 'command-error'); return; }
     if (command === 'clear') { output.replaceChildren(); return; }
     if (command === 'help') { print(commands.help); return; }
