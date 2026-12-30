@@ -20,14 +20,8 @@
   dialog.querySelector('[data-command-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   const commands = {
-    help: 'Commands: help, clear, home, chat, search, code, games, close',
-    clear: 'clear',
-    home: 'home',
-    chat: 'chat',
-    search: 'search',
-    code: 'code',
-    games: 'games',
-    close: 'close'
+    help: 'Commands: help, clear, home, chat, search, code, games, execute404: <account email>, close',
+    clear: 'clear', home: 'home', chat: 'chat', search: 'search', code: 'code', games: 'games', close: 'close'
   };
   document.getElementById('command-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -35,6 +29,17 @@
     if (!raw) return;
     print('> ' + raw, 'command-echo');
     input.value = '';
+    const match = raw.match(/^execute404:\\s*(.+)$/i);
+    if (match) {
+      const account = match[1].trim();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(account)) {
+        print('Usage: execute404: user@example.com', 'command-error');
+        return;
+      }
+      print('404 OWNER screen requested for ' + account + '.', 'command-echo');
+      print('Not applied: secure server-side admin authorization is not configured. No account was changed.', 'command-error');
+      return;
+    }
     const command = raw.toLowerCase().split(/\\s+/)[0];
     if (!(command in commands)) { print('Unknown command. Type help to see available commands.', 'command-error'); return; }
     if (command === 'clear') { output.replaceChildren(); return; }
