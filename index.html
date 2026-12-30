@@ -15,6 +15,7 @@
 <script defer src="voice.js"></script>
 <script defer src="auth-otp.js"></script>
 <script defer src="ban-screen.js"></script>
+<script defer src="admin.js"></script>
 <script defer src="command-prompt.js"></script>
 <script defer src="themes.js?v=theme-fonts-v3-20261230"></script>
 </head>
@@ -33,6 +34,7 @@
   <button data-signin>Sign in</button>
   <button class="primary" data-register>Get started <i data-icon="diagonal"></i></button>
   <button id="profile" hidden><i data-icon="user"></i><span></span></button>
+  <button id="admin-open" type="button" hidden>Permissions</button>
  </nav>
 </header>
 <main id="landing">
@@ -134,6 +136,13 @@
  <p id="identity"></p>
  <div id="totals" aria-live="polite"></div>
  <div class="actions"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div>
+</dialog>
+<dialog id="admin-panel" aria-labelledby="admin-title">
+ <button class="close" type="button" data-admin-close aria-label="Close">×</button>
+ <p class="admin-kicker">REEPD CONTROL</p><h2 id="admin-title">Permissions</h2><p id="admin-role"></p>
+ <div class="admin-tabs"><button type="button" data-admin-tab="accounts" aria-pressed="true">Accounts</button><button type="button" data-admin-tab="moderation" aria-pressed="false">Moderation</button></div>
+ <section id="admin-accounts"><button type="button" id="admin-refresh">Refresh account list</button><p id="admin-status" role="status">Loading accounts…</p><div id="admin-users"></div></section>
+ <section id="admin-moderation" hidden><h3>Ban an account</h3><label for="admin-target">Registered account</label><select id="admin-target"><option value="">Choose an account</option></select><label for="admin-duration">Temporary ban duration</label><select id="admin-duration"><option value="5">5 minutes</option><option value="60">1 hour</option><option value="1440">24 hours</option><option value="10080">7 days</option><option value="43200">30 days</option></select><div class="admin-actions"><button type="button" id="admin-temp-ban">Apply temporary ban</button><button type="button" id="admin-perma-ban">Permanently ban</button></div></section>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="command-prompt" aria-labelledby="command-title">
