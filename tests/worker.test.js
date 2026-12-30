@@ -100,6 +100,26 @@ test('free provider models route to OpenRouter and premium models remain subscri
  assert.equal(data.model,'openrouter/free')
  assert.equal(rows[0].model,free)
 })
+test('each named free model routes to its exact upstream model ID',async t=>{
+ const {env,run}=setup(t)
+ const expected=[
+  ['reepd/gemma-4-31b','google/gemma-4-31b-it:free'],
+  ['reepd/gemma-4-26b','google/gemma-4-26b-a4b-it:free'],
+  ['reepd/nemotron-lightning','nvidia/nemotron-3.5-lightning:free'],
+  ['reepd/nemotron-super','nvidia/nemotron-3.5-super-vl:free'],
+  ['reepd/nemotron-ultra','nvidia/nemotron-3-ultra-550b-a55b:free'],
+  ['reepd/intellect-4','prime-intellect/intellect-4:free'],
+  ['reepd/flint-1-1','recursive/flint-v1.1:free'],
+  ['reepd/particle-1','particle-ai/particle-1:free'],
+  ['reepd/glm-5-3','z-ai/glm-5.3:free']
+ ]
+ for(const [id,upstream] of expected){
+  const response=await call(env,'chat','one',{...body,model:id})
+  assert.equal(response.status,200,id)
+  const sent=JSON.parse(run.mock.calls.at(-1).arguments[0].body)
+  assert.equal(sent.model,upstream,id)
+ }
+})
 test('account endpoint returns free allowance and only entitled models',async t=>{
  const {env}=setup(t)
  const response=await call(env,'account','one',{})
