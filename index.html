@@ -15,6 +15,7 @@
 <script defer src="voice.js"></script>
 <script defer src="auth-otp.js"></script>
 <script defer src="ban-screen.js"></script>
+<script defer src="command-prompt.js"></script>
 <script defer src="themes.js?v=theme-fonts-v2-20261230"></script>
 </head>
 <body>
@@ -24,6 +25,7 @@
   <a href="#tools" id="explore">Explore</a>
   <a href="games.html" id="games-link">Mini games</a>
   <button data-usage>Plans &amp; usage</button>
+  <button id="command-open" type="button" title="Open command prompt">⌘ Prompt</button>
   <label class="theme-control"><span class="sr-only">Color theme</span><select id="theme-select" aria-label="Choose Reepd theme"><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="dreamcore">Dreamcore</option></select></label>
   
   <button data-signin>Sign in</button>
@@ -132,6 +134,13 @@
  <div class="actions"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
+<dialog id="command-prompt" aria-labelledby="command-title">
+ <div class="command-window">
+  <div class="command-heading"><span id="command-title">Reepd Command Prompt</span><button type="button" data-command-close aria-label="Close command prompt">×</button></div>
+  <div id="command-output" class="command-output" aria-live="polite"></div>
+  <form id="command-form" class="command-form"><label for="command-input">reepd&gt;</label><input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type help and press Enter"></form>
+ </div>
+</dialog>
 <section id="ban-screen" class="ban-screen" hidden role="alertdialog" aria-modal="true" aria-labelledby="ban-title" aria-describedby="ban-message">
  <div class="ban-locks" aria-hidden="true"><span class="ban-lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="ban-lock extra"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="ban-lock extra"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span></div>
  <p class="ban-eyebrow">ACCOUNT RESTRICTION</p>
