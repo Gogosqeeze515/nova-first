@@ -1065,6 +1065,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #novaCodeEditorPanel #novaCodeEditor{height:280px!important;min-height:280px!important;flex-basis:280px!important}
 }
 </style>
+<style id="nova-code-eta-style">.nova-working-eta{margin-top:12px;padding:9px 10px;border:1px solid rgba(0,217,255,.25);border-radius:7px;background:rgba(0,217,255,.055);color:var(--nova-accent,#00d9ff);font-size:10px;font-weight:800;letter-spacing:.07em;line-height:1.5}</style>
 </head>
 <body>
 <div class="shell">
@@ -1142,6 +1143,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div id="novaWorkingTask" class="nova-working-task">NOVA is waiting for a coding task.</div>
   <div class="nova-code-output-label">ACTIVITY</div>
   <div id="novaWorkingActivity" class="nova-working-activity" aria-live="polite">When you start a task, NOVA's progress will appear here.</div>
+  <div id="novaWorkingEta" class="nova-working-eta">ESTIMATED TIME: 15–60 SECONDS · ELAPSED: 0 SECONDS</div>
   <div class="nova-code-stream-note">Generated code appears in CODE SO FAR as NOVA streams it. Switch to WORKING ON to see task progress.</div>
  </div>
  <div id="novaCodeEditorPanel" class="nova-code-output-panel" role="tabpanel">
@@ -1258,6 +1260,7 @@ async function runNOVAChat(message){
   pending.classList.remove('is-pending');pending.classList.add('is-error');
  }finally{
   clearTimeout(timer);
+  if(etaTimer)clearInterval(etaTimer);updateEta();if(!document.getElementById('novaWorkingActivity').textContent.startsWith('Task stopped:'))etaEl.textContent='STATUS: '+(document.getElementById('novaCodeStatus').textContent.startsWith('SUCCESS')?'COMPLETE':'FINISHED')+' · TOTAL TIME: '+Math.floor((Date.now()-etaStarted)/1000)+' SECONDS';
   input.disabled=false;log.scrollTop=log.scrollHeight;
  }
 }
@@ -1444,10 +1447,12 @@ document.getElementById('novaWorkingTab').addEventListener('click',()=>setNovaCo
 document.getElementById('novaCodeTab').addEventListener('click',()=>setNovaCodeView('code'));
 async function requestCode(kind){
  const task=codeTask.value.trim();
+ const etaEl=document.getElementById('novaWorkingEta');let etaTimer=null;const etaStarted=Date.now();const updateEta=()=>{const elapsed=Math.floor((Date.now()-etaStarted)/1000);const estimate=elapsed<15?'15–60 SECONDS':elapsed<60?'UP TO 60 SECONDS':elapsed<90?'RUNNING LONGER THAN EXPECTED · UP TO 90 SECONDS':'TIME LIMIT REACHED';etaEl.textContent='ESTIMATED TIME: '+estimate+' · ELAPSED: '+elapsed+' SECONDS';};
  if(!task){setCodeStatus('Enter a coding task above, then tap GENERATE / EDIT.');codeTask.focus();return}
  document.getElementById('novaWorkingTask').textContent=task;
  document.getElementById('novaWorkingActivity').textContent=kind==='explain'?'Reviewing the current file and preparing an explanation…':'Analysing your request and current file…';
  setNovaCodeView('working');
+ updateEta();etaTimer=setInterval(updateEta,1000);
  const buttons=['novaCodeGenerate','novaCodeExplain'];
  buttons.forEach(id=>{const el=document.getElementById(id);el.disabled=true;el.setAttribute('aria-busy','true')});
  const activeButton=document.getElementById(kind==='explain'?'novaCodeExplain':'novaCodeGenerate');
