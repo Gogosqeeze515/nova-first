@@ -1278,9 +1278,9 @@ async function runNOVAChat(message){
   pending.querySelector('.nova-chat-content').textContent=error.message||'NOVA AI is temporarily unavailable.';
   pending.classList.remove('is-pending');pending.classList.add('is-error');
  }finally{
-  
-  if(etaTimer)clearInterval(etaTimer);updateEta();if(!document.getElementById('novaWorkingActivity').textContent.startsWith('Task stopped:'))etaEl.textContent='STATUS: '+(document.getElementById('novaCodeStatus').textContent.startsWith('SUCCESS')?'COMPLETE':'FINISHED')+' · TOTAL TIME: '+Math.floor((Date.now()-etaStarted)/1000)+' SECONDS';
-  input.disabled=false;log.scrollTop=log.scrollHeight;
+  clearTimeout(timer);
+  input.disabled=false;
+  log.scrollTop=log.scrollHeight;
  }
 }
 async function runWebSearch(query){
@@ -1319,6 +1319,7 @@ form.addEventListener('submit',e=>{
  if(!query)return;
  if(isWebAddress(query)){navigate(query);return}
  if(currentMode==='ai'){
+  input.value='';
   runNOVAChat(query);
  }else if(NOVA_SEARCH_ENDPOINT){
   runWebSearch(query);
