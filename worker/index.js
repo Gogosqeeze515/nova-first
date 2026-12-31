@@ -186,6 +186,8 @@ export default {
       const state=await accountState(env,user.id,user.email)
       if(planRank[state.plan]<planRank[choice.plan])
         return reply({error:'This model requires the '+plans[choice.plan].name+' subscription.'},403)
+      if(choice.paid && env.ENABLE_PAID_MODELS!=='true')
+        return reply({error:'This paid model is disabled by the project owner.'},403)
       if(state.used>=plans[state.plan].monthlyTokens)
         return reply({error:'Your monthly token allowance is used up. It resets at the start of next month.'},429)
       const ownModelReady=choice.provider==='self-hosted' && env.REEPD_INFERENCE_URL && env[choice.env]
@@ -204,7 +206,7 @@ export default {
         })
         result=await response.json().catch(()=>null)
         if(!response.ok || !result || result.error)
-          return reply({error:'That free model is busy or unavailable. Select another model and retry.'},503)
+          return reply({error:'The selected model is unavailable through the configured provider account. Check model access and account limits.'},503)
       } else if(ownModelReady && !env.preview) {
         const inferenceBase=env.REEPD_INFERENCE_URL.endsWith('/')?env.REEPD_INFERENCE_URL.slice(0,-1):env.REEPD_INFERENCE_URL
         const endpoint=inferenceBase+'/v1/chat/completions'
