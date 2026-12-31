@@ -171,7 +171,7 @@ export default {
         const state=await accountState(env,user.id,user.email)
         const tier=plans[state.plan]
         const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] &&
-          (env.preview || (item.provider === 'openrouter' && !!env.OPENROUTER_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS === 'true')) || (item.provider === 'self-hosted' && env.REEPD_INFERENCE_URL && env[item.env])))
+          (env.preview || (item.provider === 'cloudflare' && !!env.AI) || (item.provider === 'openrouter' && !!env.OPENROUTER_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS === 'true')) || (item.provider === 'self-hosted' && env.REEPD_INFERENCE_URL && env[item.env])))
         return reply({plan:state.plan,planName:tier.name,monthlyLimit:tier.monthlyTokens,
           used:state.used,remaining:Math.max(0,tier.monthlyTokens-state.used),
           models:available.map(item=>item.id)})
@@ -192,11 +192,14 @@ export default {
         return reply({error:'Your monthly token allowance is used up. It resets at the start of next month.'},429)
       const ownModelReady=choice.provider==='self-hosted' && env.REEPD_INFERENCE_URL && env[choice.env]
       const openRouterReady=choice.provider==='openrouter' && !!env.OPENROUTER_API_KEY
+      const cloudflareReady=choice.provider==='cloudflare' && !!env.AI
       if(choice.plan!=='free' && !ownModelReady)return reply({error:'This Reepd model server is not configured yet.'},503)
-      if(!ownModelReady && !openRouterReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
+      if(!ownModelReady && !openRouterReady && !cloudflareReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
       const params={messages,max_tokens:choice.maxOutputTokens[feature]}
       let result
-      if(openRouterReady && !env.preview) {
+      if(cloudflareReady && !env.preview) {
+        result=await env.AI.run(choice.modelId,params)
+      } else if(openRouterReady && !env.preview) {
         const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{
           method:'POST',
           headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.OPENROUTER_API_KEY,
