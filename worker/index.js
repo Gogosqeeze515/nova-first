@@ -171,7 +171,7 @@ export default {
         const state=await accountState(env,user.id,user.email)
         const tier=plans[state.plan]
         const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] &&
-          (env.preview || (item.provider === 'openrouter' && !!env.OPENROUTER_API_KEY) || (item.provider === 'self-hosted' && env.REEPD_INFERENCE_URL && env[item.env])))
+          (env.preview || (item.provider === 'openrouter' && !!env.OPENROUTER_API_KEY) || (item.provider === 'anthropic' && !!env.ANTHROPIC_API_KEY) || (item.provider === 'self-hosted' && env.REEPD_INFERENCE_URL && env[item.env])))
         return reply({plan:state.plan,planName:tier.name,monthlyLimit:tier.monthlyTokens,
           used:state.used,remaining:Math.max(0,tier.monthlyTokens-state.used),
           models:available.map(item=>item.id)})
@@ -190,6 +190,7 @@ export default {
         return reply({error:'Your monthly token allowance is used up. It resets at the start of next month.'},429)
       const ownModelReady=choice.provider==='self-hosted' && env.REEPD_INFERENCE_URL && env[choice.env]
       const openRouterReady=choice.provider==='openrouter' && !!env.OPENROUTER_API_KEY
+      const anthropicReady=choice.provider==='anthropic' && !!env.ANTHROPIC_API_KEY
       if(choice.plan!=='free' && !ownModelReady)return reply({error:'This Reepd model server is not configured yet.'},503)
       if(!ownModelReady && !openRouterReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
       const params={messages,max_tokens:choice.maxOutputTokens[feature]}
@@ -205,6 +206,19 @@ export default {
         result=await response.json().catch(()=>null)
         if(!response.ok || !result || result.error)
           return reply({error:'That free model is busy or unavailable. Select another model and retry.'},503)
+      } else if(anthropicReady && !env.preview) {
+        const systemMessage=messages.find(message=>message.role==='system')
+        const anthropicMessages=messages.filter(message=>message.role!=='system')
+        const response=await fetch('https://api.anthropic.com/v1/messages',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},
+          body:JSON.stringify({model:choice.modelId,max_tokens:params.max_tokens,...(systemMessage?{system:systemMessage.content}:{}),messages:anthropicMessages}),
+          signal:AbortSignal.timeout(75000)
+        })
+        const upstream=await response.json().catch(()=>null)
+        if(!response.ok || !upstream || upstream.error)
+          return reply({error:'Anthropic is unavailable for this account or model. Check the Anthropic API key and model access.'},503)
+        result={response:(upstream.content||[]).filter(part=>part.type==='text').map(part=>part.text).join(''),usage:upstream.usage}
       } else if(ownModelReady && !env.preview) {
         const inferenceBase=env.REEPD_INFERENCE_URL.endsWith('/')?env.REEPD_INFERENCE_URL.slice(0,-1):env.REEPD_INFERENCE_URL
         const endpoint=inferenceBase+'/v1/chat/completions'
