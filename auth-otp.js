@@ -57,7 +57,7 @@
     try {
       const auth = await init();
       const { error } = await auth.auth.resetPasswordForEmail(email, {
-        redirectTo: location.origin + location.pathname
+        redirectTo: 'https://gogosqeeze515.github.io/nova-first/'
       });
       if (error) throw error;
       $('#authNote').textContent = 'If an account exists for that email, a password reset link will arrive shortly. Check your inbox and spam folder.';
