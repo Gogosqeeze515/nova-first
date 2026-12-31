@@ -170,8 +170,15 @@ export default {
       if(path==='/account') {
         const state=await accountState(env,user.id,user.email)
         const tier=plans[state.plan]
-        const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] &&
-          (env.preview || (item.provider === 'cloudflare' && !!env.AI) || (item.provider === 'openrouter' && !!env.OPENROUTER_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS === 'true')) || (item.provider === 'self-hosted' && env.REEPD_INFERENCE_URL && env[item.env])))
+        const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] && (
+          env.preview ||
+          (item.provider==='cloudflare' && !!env.AI) ||
+          (item.provider==='openai' && !!env.OPENAI_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS==='true')) ||
+          (item.provider==='anthropic' && !!env.ANTHROPIC_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS==='true')) ||
+          (item.provider==='nvidia' && !!env.NVIDIA_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS==='true')) ||
+          (item.provider==='openrouter' && !!env.OPENROUTER_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS==='true')) ||
+          (item.provider==='self-hosted' && env.REEPD_INFERENCE_URL && env[item.env])
+        ))
         return reply({plan:state.plan,planName:tier.name,monthlyLimit:tier.monthlyTokens,
           used:state.used,remaining:Math.max(0,tier.monthlyTokens-state.used),
           models:available.map(item=>item.id)})
@@ -191,25 +198,43 @@ export default {
       if(state.used>=plans[state.plan].monthlyTokens)
         return reply({error:'Your monthly token allowance is used up. It resets at the start of next month.'},429)
       const ownModelReady=choice.provider==='self-hosted' && env.REEPD_INFERENCE_URL && env[choice.env]
-      const openRouterReady=choice.provider==='openrouter' && !!env.OPENROUTER_API_KEY
       const cloudflareReady=choice.provider==='cloudflare' && !!env.AI
-      if(choice.plan!=='free' && !ownModelReady)return reply({error:'This Reepd model server is not configured yet.'},503)
-      if(!ownModelReady && !openRouterReady && !cloudflareReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
+      const providerKeys={openai:env.OPENAI_API_KEY,anthropic:env.ANTHROPIC_API_KEY,nvidia:env.NVIDIA_API_KEY,openrouter:env.OPENROUTER_API_KEY}
+      const directReady=['openai','anthropic','nvidia','openrouter'].includes(choice.provider) && !!providerKeys[choice.provider]
+      if(choice.paid && env.ENABLE_PAID_MODELS!=='true')return reply({error:'Paid-provider models are disabled by the project owner.'},403)
+      if(!ownModelReady && !directReady && !cloudflareReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
       const params={messages,max_tokens:choice.maxOutputTokens[feature]}
       let result
       if(cloudflareReady && !env.preview) {
         result=await env.AI.run(choice.modelId,params)
-      } else if(openRouterReady && !env.preview) {
-        const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{
-          method:'POST',
-          headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.OPENROUTER_API_KEY,
-            'HTTP-Referer':'https://gogosqeeze515.github.io/nova-first/','X-Title':'Reepd AI'},
-          body:JSON.stringify({model:choice.modelId,...params}),
-          signal:AbortSignal.timeout(75000)
-        })
+      } else if(directReady && !env.preview) {
+        let endpoint,headers={'Content-Type':'application/json'},payload
+        if(choice.provider==='openai') {
+          endpoint='https://api.openai.com/v1/chat/completions'
+          headers.Authorization='Bearer '+env.OPENAI_API_KEY
+          payload={model:choice.modelId,...params}
+        } else if(choice.provider==='anthropic') {
+          endpoint='https://api.anthropic.com/v1/messages'
+          headers['x-api-key']=env.ANTHROPIC_API_KEY
+          headers['anthropic-version']='2023-06-01'
+          const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\\n')
+          payload={model:choice.modelId,max_tokens:params.max_tokens,messages:messages.filter(m=>m.role!=='system')}
+          if(system)payload.system=system
+        } else if(choice.provider==='nvidia') {
+          endpoint='https://integrate.api.nvidia.com/v1/chat/completions'
+          headers.Authorization='Bearer '+env.NVIDIA_API_KEY
+          payload={model:choice.modelId,...params}
+        } else {
+          endpoint='https://openrouter.ai/api/v1/chat/completions'
+          headers.Authorization='Bearer '+env.OPENROUTER_API_KEY
+          headers['HTTP-Referer']='https://gogosqeeze515.github.io/nova-first/'
+          headers['X-Title']='Reepd AI'
+          payload={model:choice.modelId,...params}
+        }
+        const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(75000)})
         result=await response.json().catch(()=>null)
         if(!response.ok || !result || result.error)
-          return reply({error:'The selected model is unavailable through the configured provider account. Check model access and account limits.'},503)
+          return reply({error:'The selected model is unavailable through its provider account. Check the provider key, model access and account limits.'},503)
       } else if(ownModelReady && !env.preview) {
         const inferenceBase=env.REEPD_INFERENCE_URL.endsWith('/')?env.REEPD_INFERENCE_URL.slice(0,-1):env.REEPD_INFERENCE_URL
         const endpoint=inferenceBase+'/v1/chat/completions'
@@ -227,7 +252,9 @@ export default {
       const saved=await record(env,{id:crypto.randomUUID(),user_id:user.id,model,feature,
         input_tokens:input,output_tokens:output})
       if(!saved) return reply({error:'Could not save token usage. Check the usage service before retrying.'},503)
-      const answer=result.response || result.choices?.[0]?.message?.content || result.result?.response
+      const answer=result.response || result.choices?.[0]?.message?.content ||
+        (Array.isArray(result.content)?result.content.filter(block=>block.type==='text').map(block=>block.text).join('\\n'):null) ||
+        result.result?.response
       if(typeof answer!=='string' || !answer.trim())
         return reply({error:'The model returned an empty response. Its token use was recorded.'},502)
       if(result.choices?.[0]?.finish_reason==='length' && feature==='code')return reply({error:'Response too long. Your file is unchanged.'},502)
