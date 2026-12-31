@@ -17,6 +17,6 @@ export const models = [
   anthropic('reepd/claude-sonnet', 'Anthropic · Claude Sonnet 5.6', 'claude-sonnet-5-6'),
   anthropic('reepd/claude-opus', 'Anthropic · Claude Opus 5.6', 'claude-opus-5-6'),
   openrouter('reepd/nemotron', 'NVIDIA · Nemotron 3.5 Super VL', 'nvidia/nemotron-3.5-super-vl:free'),
-  openrouter('reepd/glm', 'Z.ai · GLM 5.3', 'z-ai/glm-5.3-20260816:free')
+  openrouter('reepd/glm', 'Z.ai · GLM 5.3', 'z-ai/glm-5.3:free')
 ]
 export const planRank = { free: 0, plus: 1, pro: 2 }
