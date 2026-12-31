@@ -192,7 +192,7 @@ export default {
       const openRouterReady=choice.provider==='openrouter' && !!env.OPENROUTER_API_KEY
       const anthropicReady=choice.provider==='anthropic' && !!env.ANTHROPIC_API_KEY
       if(choice.plan!=='free' && !ownModelReady)return reply({error:'This Reepd model server is not configured yet.'},503)
-      if(!ownModelReady && !openRouterReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
+      if(!ownModelReady && !openRouterReady && !anthropicReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
       const params={messages,max_tokens:choice.maxOutputTokens[feature]}
       let result
       if(openRouterReady && !env.preview) {
