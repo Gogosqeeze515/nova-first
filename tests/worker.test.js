@@ -54,8 +54,8 @@ test('verified identity and model token counts override client input',async t=>{
  assert.notEqual(rows[0].id,rows[1].id)
 })
 test('missing usage and malformed messages fail without fabricated counts',async t=>{
- const {env,rows,run}=setup(t)
- run.mock.mockImplementation(async()=>Response.json({response:'Hello'}))
+ const {env,rows}=setup(t)
+ env.AI.run=async()=>({response:'Hello'})
  assert.equal((await call(env)).status,502)
  assert.equal((await call(env,'chat','test',{})).status,400)
  assert.equal(rows.length,0)
