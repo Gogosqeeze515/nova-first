@@ -100,6 +100,17 @@ test('free provider models route to OpenRouter and premium models remain subscri
  assert.equal(data.model,'openrouter/free')
  assert.equal(rows[0].model,free)
 })
+test('paid models stay unavailable unless the project owner explicitly enables them',async t=>{
+ const {env,run}=setup(t)
+ delete env.ENABLE_PAID_MODELS
+ const account=await call(env,'account','one',{})
+ const data=await account.json()
+ assert.deepEqual(data.models,['reepd/free','reepd/nemotron','reepd/glm'])
+ const response=await call(env,'chat','one',{...body,model:'reepd/claude-sonnet'})
+ assert.equal(response.status,403)
+ assert.equal(run.mock.callCount(),0)
+})
+
 test('all six supported models route to their exact OpenRouter model IDs',async t=>{
  const {env,run}=setup(t)
  const expected=[
