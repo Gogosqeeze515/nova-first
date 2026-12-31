@@ -12,9 +12,11 @@ The Worker gateway authenticates verified Supabase users, enforces plan allowanc
 
 ## Multi-provider models
 
-The catalogue is in `models.js`. OpenRouter-backed free entries include the automatic `openrouter/free` router and explicit free IDs from Google, NVIDIA, Prime Intellect, Recursive, Particle AI, and Z.ai. Set `OPENROUTER_API_KEY` as a Worker secret. The account route only advertises OpenRouter models when that secret exists.
+The catalogue is in `models.js`. OpenRouter-backed entries include the automatic `openrouter/free` router and explicit model IDs. Set `OPENROUTER_API_KEY` as a Worker secret. The account route only advertises OpenRouter models when that secret exists.
 
-The automatic router can choose an eligible free model. Explicit model selections are sent to their configured model ID. Provider availability and rate limits can change. Failed free requests return an error; the gateway never silently changes to a paid model.
+Claude Sonnet 5.6 (`claude-sonnet-5-6`) and Claude Opus 5.6 (`claude-opus-5-6`) use Anthropic's Messages API directly. Set `ANTHROPIC_API_KEY` as a Worker secret. These model IDs are taken from Anthropic's official model catalogue. The account route advertises them only when the Anthropic key is configured.
+
+The automatic router can choose an eligible free model. Explicit model selections are sent to their configured model ID. Provider availability and rate limits can change. Failed requests return an error; the gateway never silently changes to a paid model.
 
 The native Reepd Core route is separate. It requires `REEPD_INFERENCE_URL` and `REEPD_FREE_MODEL_ID` after the LoRA adapter has actually been trained, stored, and served.
 
