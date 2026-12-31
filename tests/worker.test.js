@@ -29,7 +29,7 @@ function setup(t){
    rows.push(JSON.parse(options.body))
    return new Response(null,{status:201})
  })
- return {env,rows,run}
+ return {env,rows,run,providerCalls}
 }
 test('guest, invalid and anonymous identities cannot reach chat or code',async t=>{
  const {env,run}=setup(t)
@@ -97,16 +97,48 @@ test('Cloudflare Workers AI models route through the AI binding',async t=>{
    return {choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}
  }
  for(const [id,upstream] of [
-  ['reepd/free','@cf/zai-org/glm-4.7-flash'],
-  ['reepd/gemma','@cf/google/gemma-4-26b-a4b-it']
+  ['reepd/auto','@cf/zai-org/glm-4.7-flash']
  ]){
   const response=await call(env,'chat','one',{...body,model:id})
   assert.equal(response.status,200,id)
   assert.equal(called.at(-1).model,upstream)
   assert.equal(rows.at(-1).model,id)
  }
- assert.equal(called.length,2)
+ assert.equal(called.length,1)
 })
+
+test('OpenAI, Anthropic and NVIDIA models use their own authenticated APIs',async t=>{
+ const {env,rows,providerCalls}=setup(t)
+ env.OPENAI_API_KEY='openai-test'
+ env.ANTHROPIC_API_KEY='anthropic-test'
+ env.NVIDIA_API_KEY='nvidia-test'
+ env.ENABLE_PAID_MODELS='true'
+ const cases=[
+  ['openai/gpt-6.3-astra','https://api.openai.com/v1/chat/completions','gpt-6.3-astra'],
+  ['anthropic/claude-opus-5.6','https://api.anthropic.com/v1/messages','claude-opus-5-6'],
+  ['anthropic/claude-sonnet-5.6','https://api.anthropic.com/v1/messages','claude-sonnet-5-6'],
+  ['nvidia/nemotron-lightning','https://integrate.api.nvidia.com/v1/chat/completions','nvidia/nemotron-3.5-lightning-30b-a3b'],
+  ['nvidia/nemotron-super-vl','https://integrate.api.nvidia.com/v1/chat/completions','nvidia/nemotron-3.5-super-vl-120b-a12b']
+ ]
+ for(const [id,endpoint,upstream] of cases){
+  const response=await call(env,'chat','one',{...body,model:id})
+  assert.equal(response.status,200,id)
+  const data=await response.json()
+  assert.equal(data.usage.input,7)
+  assert.equal(data.usage.output,4)
+  const request=providerCalls.at(-1)
+  assert.equal(request.address,endpoint)
+  assert.equal(request.body.model,upstream)
+  assert.equal(rows.at(-1).model,id)
+ }
+ assert.equal(providerCalls.length,cases.length)
+ const anthropic=providerCalls.find(x=>x.address.endsWith('/messages'))
+ assert.equal(anthropic.options.headers['x-api-key'],'anthropic-test')
+ assert.equal(anthropic.options.headers['anthropic-version'],'2023-06-01')
+ assert.equal(providerCalls.find(x=>x.address.includes('openai.com')).options.headers.Authorization,'Bearer openai-test')
+ assert.equal(providerCalls.find(x=>x.address.includes('nvidia.com')).options.headers.Authorization,'Bearer nvidia-test')
+})
+
 test('unavailable model IDs are rejected before inference',async t=>{
  const {env}=setup(t)
  let calls=0
@@ -123,7 +155,7 @@ test('account endpoint returns free allowance and only entitled models',async t=
  assert.equal(data.plan,'free')
  assert.equal(data.monthlyLimit,100000)
  assert.equal(data.used,0)
- assert.deepEqual(data.models,['reepd/free','reepd/gemma'])
+ assert.deepEqual(data.models,['reepd/auto'])
  assert.ok(!data.models.includes('reepd/plus'))
   assert.ok(!data.models.includes('reepd/pro'))
 })
