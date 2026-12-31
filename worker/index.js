@@ -171,7 +171,7 @@ export default {
         const state=await accountState(env,user.id,user.email)
         const tier=plans[state.plan]
         const available=models.filter(item=>planRank[item.plan]<=planRank[state.plan] && (
-          env.preview ||
+          (env.preview && !item.paid) ||
           (item.provider==='cloudflare' && !!env.AI) ||
           (item.provider==='openai' && !!env.OPENAI_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS==='true')) ||
           (item.provider==='anthropic' && !!env.ANTHROPIC_API_KEY && (!item.paid || env.ENABLE_PAID_MODELS==='true')) ||
@@ -201,7 +201,7 @@ export default {
       const cloudflareReady=choice.provider==='cloudflare' && !!env.AI
       const providerKeys={openai:env.OPENAI_API_KEY,anthropic:env.ANTHROPIC_API_KEY,nvidia:env.NVIDIA_API_KEY,openrouter:env.OPENROUTER_API_KEY}
       const directReady=['openai','anthropic','nvidia','openrouter'].includes(choice.provider) && !!providerKeys[choice.provider]
-      if(choice.paid && env.ENABLE_PAID_MODELS!=='true')return reply({error:'Paid-provider models are disabled by the project owner.'},403)
+      if(choice.paid && (env.preview || env.ENABLE_PAID_MODELS!=='true'))return reply({error:'Paid-provider models are disabled by the project owner.'},403)
       if(!ownModelReady && !directReady && !cloudflareReady && !env.preview)return reply({error:'The selected AI model service is not configured.'},503)
       const params={messages,max_tokens:choice.maxOutputTokens[feature]}
       let result
