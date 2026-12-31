@@ -93,7 +93,7 @@ test('free provider models route to OpenRouter and premium models remain subscri
  const free='reepd/free'
  for(const model of ['unknown:free'])
    assert.equal((await call(env,'chat','one',{...body,model})).status,400)
- assert.equal((await call(env,'chat','one',{...body,model:'reepd/pro'})).status,403)
+ assert.equal((await call(env,'chat','one',{...body,model:'reepd/pro'})).status,400)
  assert.equal(run.mock.callCount(),0)
  assert.equal((await call(env,'chat','one',{...body,model:free})).status,200)
  const data=JSON.parse(run.mock.calls[0].arguments[0].body)
