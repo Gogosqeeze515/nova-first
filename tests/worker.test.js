@@ -101,7 +101,7 @@ test('free provider models route to OpenRouter and premium models remain subscri
  assert.equal(data.model,'openrouter/free')
  assert.equal(rows[0].model,free)
 })
-test('all five supported models route to their exact upstream model IDs',async t=>{
+test('all six supported models route to their exact upstream model IDs',async t=>{
  const {env,run,anthropicCalls}=setup(t)
  const expected=[
   ['reepd/free','openrouter/free'],
@@ -109,7 +109,7 @@ test('all five supported models route to their exact upstream model IDs',async t
   ['reepd/claude-sonnet','claude-sonnet-5-6'],
   ['reepd/claude-opus','claude-opus-5-6'],
   ['reepd/nemotron','nvidia/nemotron-3.5-super-vl:free'],
-  ['reepd/glm','z-ai/glm-5.3-20260816:free']
+  ['reepd/glm','z-ai/glm-5.3:free']
  ]
  for(const [id,upstream] of expected){
   const response=await call(env,'chat','one',{...body,model:id})
