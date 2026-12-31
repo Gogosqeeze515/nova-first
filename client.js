@@ -56,7 +56,8 @@ for(const bar of bars){
    option.setAttribute('role','menuitemradio')
    option.tabIndex=-1
    option.dataset.id=item.id
-   if(item.plan!=='free')option.append(el('small',item.plan.toUpperCase()+' subscription'))
+   if(item.paid)option.append(el('small','Paid API · owner approval required'))
+   else if(item.plan!=='free')option.append(el('small',item.plan.toUpperCase()+' subscription'))
    if(item.levels)option.append(el('small','Effort'))
    option.append(icon('check'))
    option.onclick=()=>{
@@ -116,8 +117,10 @@ function syncChoice(changed=false){
      const entitled=tierRank[item.plan]<=tierRank[plan]
      const ready=availableModels.includes(item.id)
      option.disabled=!entitled || !ready
-     const note=option.querySelector('small')
-     if(note && item.plan!=='free')note.textContent=ready?(item.plan.toUpperCase()+' subscription'):'Model server not configured'
+     let note=option.querySelector('small')
+     if(item.paid){if(!note){note=el('small');option.prepend(note)}note.textContent=ready?'Paid API model':'Disabled until owner enables paid models'}
+     else if(!ready){if(!note){note=el('small');option.prepend(note)}note.textContent='Not enabled on server'}
+     else if(note && item.plan!=='free')note.textContent=item.plan.toUpperCase()+' subscription'
      option.setAttribute('aria-disabled',String(option.disabled))
      option.setAttribute('aria-checked',String(option.dataset.id===model.id))
    }
