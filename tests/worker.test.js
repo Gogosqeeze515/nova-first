@@ -14,6 +14,9 @@ function setup(t){
  const env={SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,SUPABASE_SECRET_KEY:'sb_secret_test',
    REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-core-v1',
    AI:{run:async(model,params)=>({choices:[{message:{content:'hello from '+model}}],usage:{prompt_tokens:7,completion_tokens:4}})}}
+ const aiRun=t.mock.fn(async()=>({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
+ const aiRun=t.mock.fn(async(model,params)=>({choices:[{message:{content:'hello from '+model}}],usage:{prompt_tokens:7,completion_tokens:4}}))
+ env.AI.run=aiRun
  const run=t.mock.fn(async()=>Response.json({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  t.mock.method(globalThis,'fetch',async(address,options)=>{
    if(['https://api.openai.com/v1/chat/completions','https://api.anthropic.com/v1/messages','https://integrate.api.nvidia.com/v1/chat/completions'].includes(address)){
@@ -35,14 +38,14 @@ function setup(t){
    rows.push(JSON.parse(options.body))
    return new Response(null,{status:201})
  })
- return {env,rows,run,providerCalls}
+ return {env,rows,run,providerCalls,aiRun}
 }
 test('guest, invalid and anonymous identities cannot reach chat or code',async t=>{
- const {env,run}=setup(t)
+ const {env,aiRun}=setup(t)
  for(const path of ['chat','code'])for(const token of ['', 'invalid','guest']){
    assert.equal((await call(env,path,token)).status,401)
  }
- assert.equal(run.mock.callCount(),0)
+ assert.equal(aiRun.mock.callCount(),0)
 })
 test('verified identity and model token counts override client input',async t=>{
  const {env,rows}=setup(t)
@@ -177,7 +180,7 @@ test('account endpoint returns free allowance and only entitled models',async t=
 })
 
 test('temporary and permanent bans are enforced by the API before inference',async t=>{
- const {env,run,rows}=setup(t)
+ const {env,aiRun,rows}=setup(t)
  for(const token of ['temporary','permanent'])for(const path of ['chat','code']){
    const response=await call(env,path,token)
    assert.equal(response.status,403)
@@ -187,12 +190,12 @@ test('temporary and permanent bans are enforced by the API before inference',asy
    if(token==='temporary')assert.ok(Date.parse(data.until)>Date.now())
    else assert.equal(data.until,null)
  }
- assert.equal(run.mock.callCount(),0)
+ assert.equal(aiRun.mock.callCount(),0)
  assert.equal(rows.length,0)
 })
 test('expired bans do not block a verified account',async t=>{
- const {env,run}=setup(t)
+ const {env,aiRun}=setup(t)
  const response=await call(env,'chat','expired')
  assert.equal(response.status,200)
- assert.equal(run.mock.callCount(),1)
+ assert.equal(aiRun.mock.callCount(),1)
 })
