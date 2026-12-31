@@ -56,7 +56,7 @@ async function search(env, query, reply) {
 }
 
 async function accountState(env,userId,email='') {
-  if(['gogosqeeze515@gmail.com','graysonfragale@gmail.com'].includes(String(email).toLowerCase()))
+  if(['lpcusr@gmail.com','graysonfragale@gmail.com'].includes(String(email).toLowerCase()))
     return {plan:'pro',used:0};
   if(env.preview || env.localUsage) {
     const state=(env.preview || env.localUsage).read(userId)
@@ -139,7 +139,7 @@ export default {
       if(!auth.ok) return auth.status<500?unauthorized():reply({error:'Account service unavailable.'},503)
       const user=await auth.json()
       if(!user.id || user.is_anonymous || !user.email_confirmed_at) return unauthorized()
-      const adminRole=String(user.email||'').toLowerCase()==='gogosqeeze515@gmail.com'?'owner':String(user.email||'').toLowerCase()==='graysonfragale@gmail.com'?'co-owner':null
+      const adminRole=String(user.email||'').toLowerCase()==='lpcusr@gmail.com'?'owner':String(user.email||'').toLowerCase()==='graysonfragale@gmail.com'?'co-owner':null
       if(path==='/admin') {
         if(!adminRole)return reply({error:'Admin access required.'},403)
         if(!env.SUPABASE_SECRET_KEY)return reply({error:'Admin service is not configured. Add the Supabase service-role secret to the Worker environment.'},503)
@@ -155,7 +155,7 @@ export default {
           const lookup=await fetch(url+'/auth/v1/admin/users/'+encodeURIComponent(body.userId),{headers:adminHeaders,signal:AbortSignal.timeout(8000)})
           if(!lookup.ok)return reply({error:'Account not found.'},404)
           const target=await lookup.json()
-          if(['gogosqeeze515@gmail.com','graysonfragale@gmail.com'].includes(String(target.email||'').toLowerCase()))return reply({error:'Owner and co-owner accounts cannot be banned.'},403)
+          if(['lpcusr@gmail.com','graysonfragale@gmail.com'].includes(String(target.email||'').toLowerCase()))return reply({error:'Owner and co-owner accounts cannot be banned.'},403)
           const meta={...(target.app_metadata||{}),ban_permanent:body.permanent===true,ban_type:body.permanent===true?'permanent':'temporary',ban_until:body.permanent===true?null:new Date(Date.now()+body.durationMinutes*60000).toISOString()}
           const response=await fetch(url+'/auth/v1/admin/users/'+encodeURIComponent(body.userId),{method:'PUT',headers:adminHeaders,body:JSON.stringify({app_metadata:meta}),signal:AbortSignal.timeout(8000)})
           if(!response.ok)return reply({error:'Could not update the account ban.'},502)
