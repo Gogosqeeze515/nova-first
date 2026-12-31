@@ -10,11 +10,12 @@ function call(env,path='chat',token='test',data=body){
  return worker.fetch(new Request('https://local.test/'+path,{method:'POST',headers,body:JSON.stringify(data)}),env)
 }
 function setup(t){
- const rows=[]
+ const rows=[],anthropicCalls=[]
  const env={SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,SUPABASE_SECRET_KEY:'sb_secret_test',
-   REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-core-v1',OPENROUTER_API_KEY:'test-openrouter-key'}
+   REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-core-v1',OPENROUTER_API_KEY:'test-openrouter-key',ANTHROPIC_API_KEY:'test-anthropic-key'}
  const run=t.mock.fn(async()=>Response.json({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  t.mock.method(globalThis,'fetch',async(address,options)=>{
+   if(address==='https://api.anthropic.com/v1/messages'){anthropicCalls.push(options);return Response.json({content:[{type:'text',text:'hello'}],usage:{input_tokens:7,output_tokens:4}})}
    if(address==='https://native.reepd.test/v1/chat/completions' || address==='https://openrouter.ai/api/v1/chat/completions')return run(options)
    if(address===url+'/auth/v1/user'){
      const token=options.headers.authorization.split(' ')[1]
@@ -28,7 +29,7 @@ function setup(t){
    rows.push(JSON.parse(options.body))
    return new Response(null,{status:201})
  })
- return {env,rows,run}
+ return {env,rows,run,anthropicCalls}
 }
 test('guest, invalid and anonymous identities cannot reach chat or code',async t=>{
  const {env,run}=setup(t)
@@ -101,19 +102,25 @@ test('free provider models route to OpenRouter and premium models remain subscri
  assert.equal(rows[0].model,free)
 })
 test('all five supported models route to their exact upstream model IDs',async t=>{
- const {env,run}=setup(t)
+ const {env,run,anthropicCalls}=setup(t)
  const expected=[
   ['reepd/free','openrouter/free'],
   ['reepd/gpt','openai/gpt-6.1-terra'],
-  ['reepd/claude','anthropic/claude-sonnet-5.6'],
+  ['reepd/claude','claude-sonnet-5-6'],
   ['reepd/nemotron','nvidia/nemotron-3.5-super-vl:free'],
   ['reepd/glm','z-ai/glm-5.3-20260816:free']
  ]
  for(const [id,upstream] of expected){
   const response=await call(env,'chat','one',{...body,model:id})
   assert.equal(response.status,200,id)
-  const sent=JSON.parse(run.mock.calls.at(-1).arguments[0].body)
-  assert.equal(sent.model,upstream,id)
+  if(id==='reepd/claude'){
+   const sent=JSON.parse(anthropicCalls.at(-1).body)
+   assert.equal(sent.model,upstream,id)
+   assert.equal(anthropicCalls.at(-1).headers['x-api-key'],'test-anthropic-key')
+  }else{
+   const sent=JSON.parse(run.mock.calls.at(-1).arguments[0].body)
+   assert.equal(sent.model,upstream,id)
+  }
  }
 })
 
