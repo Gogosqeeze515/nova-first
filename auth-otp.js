@@ -53,6 +53,10 @@
   }
   async function init() {
     if (authClient) return authClient;
+    if (window.REEPD_AUTH) {
+      authClient = { auth: window.REEPD_AUTH };
+      return authClient;
+    }
     if (initPromise) return initPromise;
     initPromise = (async () => {
       const { url, key } = window.REEPD_SUPABASE || {};
