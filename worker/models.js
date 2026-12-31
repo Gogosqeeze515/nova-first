@@ -11,7 +11,7 @@ const model = (id, name, provider, modelId, options = {}) => ({
   paid: options.paid === true, maxOutputTokens: limits
 })
 export const models = [
-  model('reepd/auto', 'Reepd Auto · GLM 4.7 Flash', 'cloudflare', '@cf/zai-org/glm-4.7-flash'),
+  model('reepd/free', 'Reepd Auto · GLM 4.7 Flash', 'cloudflare', '@cf/zai-org/glm-4.7-flash'),
   model('nvidia/nemotron-lightning', 'NVIDIA · Nemotron 3.5 Lightning', 'nvidia', 'nvidia/nemotron-3.5-lightning-30b-a3b', {paid:true}),
   model('nvidia/nemotron-super-vl', 'NVIDIA · Nemotron 3.5 Super VL', 'nvidia', 'nvidia/nemotron-3.5-super-vl-120b-a12b', {paid:true}),
   model('openai/gpt-6.3-astra', 'OpenAI · GPT-6.3 Astra', 'openai', 'gpt-6.3-astra', {paid:true}),
