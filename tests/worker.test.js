@@ -105,7 +105,7 @@ test('Cloudflare Workers AI models route through the AI binding',async t=>{
    return {choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}
  }
  for(const [id,upstream] of [
-  ['reepd/auto','@cf/zai-org/glm-4.7-flash']
+  ['reepd/free','@cf/zai-org/glm-4.7-flash']
  ]){
   const response=await call(env,'chat','one',{...body,model:id})
   assert.equal(response.status,200,id)
@@ -152,7 +152,7 @@ test('paid provider models stay disabled until the owner enables them',async t=>
  env.OPENAI_API_KEY='openai-test'
  const account=await call(env,'account','one',{})
  assert.equal(account.status,200)
- assert.deepEqual((await account.json()).models,['reepd/auto'])
+ assert.deepEqual((await account.json()).models,['reepd/free'])
  const response=await call(env,'chat','one',{...body,model:'openai/gpt-6.3-astra'})
  assert.equal(response.status,403)
  assert.equal(providerCalls.length,0)
@@ -173,7 +173,7 @@ test('account endpoint returns free allowance and only entitled models',async t=
  assert.equal(data.plan,'free')
  assert.equal(data.monthlyLimit,100000)
  assert.equal(data.used,0)
- assert.deepEqual(data.models,['reepd/auto'])
+ assert.deepEqual(data.models,['reepd/free'])
  assert.ok(!data.models.includes('reepd/plus'))
   assert.ok(!data.models.includes('reepd/pro'))
 })
