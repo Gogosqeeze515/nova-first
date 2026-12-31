@@ -58,27 +58,47 @@ test('audio failure permits microphone to start and offers explicit replay',()=>
 test('banned account cannot start voice',()=>{
  const f=voiceFixture({query:''});f.$('#ban-screen').hidden=false;f.$('#reepd-live-start').click();assert.equal(f.recognitions.length,0);
 });
-function themeFixture(query,saved='midnight'){
- const picker=new E,body=new E,documentListeners={},loading=[],timers=new Map;let next=0;
+function themeFixture(query,saved='midnight',hour=22){
+ const picker=new E,body=new E,atmosphere=new E,documentListeners={},loading=[],timers=new Map,intervals=[],mediaListeners=[];let next=0,clock=hour;
  const storage=new Map([['reepd-theme',saved]]);
- const document={body,documentElement:{style:{removeProperty(){},setProperty(){}}},getElementById:id=>id==='theme-select'?picker:null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(k,fn){(documentListeners[k]??=[]).push(fn)},dispatchEvent(e){for(const f of documentListeners[e.type]??[])f(e)}};
+ const style=()=>({values:{},removeProperty(k){delete this.values[k]},setProperty(k,v){this.values[k]=v}});
+ body.dataset.theme='midnight';body.dataset.daypart='night';body.style=style();
+ atmosphere.children=[];atmosphere.replaceChildren=()=>{atmosphere.children=[]};atmosphere.append=el=>atmosphere.children.push(el);
+ const document={body,hidden:false,documentElement:{style:style()},getElementById:id=>id==='theme-select'?picker:id==='scene-atmosphere'?atmosphere:null,querySelectorAll:()=>[],querySelector:()=>null,createElement(){const e=new E;e.style=style();return e},addEventListener(k,fn){(documentListeners[k]??=[]).push(fn)},dispatchEvent(e){for(const f of documentListeners[e.type]??[])f(e)}};
+ const media={matches:false,addEventListener(k,fn){mediaListeners.push(fn)}};
  class Image{constructor(){loading.push(this)}}
  class CustomEvent{constructor(type,opts){this.type=type;this.detail=opts.detail}}
- vm.runInNewContext(themes,{document,window:{},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},location:{search:query},URLSearchParams,Image,CustomEvent,setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next},clearTimeout:id=>timers.delete(id)});
- return {picker,body,loading,storage,choose(next){picker.value=next;picker.fire('change')}};
+ const LocalDate=class{getHours(){return clock}getMinutes(){return 0}};
+ vm.runInNewContext(themes,{document,window:{matchMedia:()=>media,setInterval:fn=>intervals.push(fn)},Date:LocalDate,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},location:{search:query},URLSearchParams,Image,CustomEvent,setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next},clearTimeout:id=>timers.delete(id)});
+ return {picker,body,atmosphere,loading,storage,choose(theme){picker.value=theme;picker.fire('change')},finish(){loading.at(-1)?.onload()},time(hour){clock=hour;intervals[0]()},reduce(value){media.matches=value;for(const listener of mediaListeners)listener()}};
 }
-test('each direct theme link selects the corresponding versioned scenic image',()=>{
- for(const theme of ['midnight','ocean','forest','sunset','dreamcore']){
-  const f=themeFixture('?theme='+theme,'forest');assert.equal(f.body.dataset.theme,theme);assert.ok(index.includes('body[data-theme="'+theme+'"]{--theme-wallpaper:url("'));
+test('all five theme links select the correct local-time artwork and each image exists',()=>{
+ for(const [hour,phase] of [[6,'dawn'],[12,'day'],[18,'dusk'],[22,'night']]){
+  for(const theme of ['midnight','ocean','forest','sunset','dreamcore']){
+   const f=themeFixture('?theme='+theme,'forest',hour);f.finish();
+   assert.equal(f.body.dataset.theme,theme);assert.equal(f.body.dataset.daypart,phase);
+   const path=f.body.style.values['--theme-wallpaper'].match(/url\("([^"?]+)\?v=([^"]+)"\)/);
+   assert.ok(path);assert.match(path[2],/^daycycle-/);
+   const expected=theme==='midnight'&&['night','dusk'].includes(phase)?'night.webp':
+    'backgrounds/'+theme+'-'+(theme==='sunset'&&['dawn','dusk'].includes(phase)?'twilight':['dawn','day'].includes(phase)?'day':'night')+'.webp';
+   assert.equal(path[1],expected);
+   assert.equal(readFileSync(new URL('../'+expected,import.meta.url)).subarray(8,12).toString(),'WEBP');
+  }
  }
- assert.equal(themeFixture('?theme=invalid','ocean').body.dataset.theme,'ocean');
- assert.doesNotMatch(index,/id="unified-night-themes"/);
+ const f=themeFixture('?theme=invalid','ocean');f.finish();assert.equal(f.body.dataset.theme,'ocean');
+ assert.match(index,/id="scene-atmosphere"/);assert.doesNotMatch(index,/id="unified-night-themes"|id="reepd-scenic-wallpapers"/);
 });
 test('theme switch retains previous image until new image loads, then saves',()=>{
- const f=themeFixture('','midnight');f.choose('forest');assert.equal(f.body.dataset.theme,'midnight');assert.match(f.loading[0].src,/forest-scene\.webp\?v=/);f.loading[0].onload();assert.equal(f.body.dataset.theme,'forest');assert.equal(f.storage.get('reepd-theme'),'forest');
+ const f=themeFixture('','midnight');f.choose('forest');assert.equal(f.body.dataset.theme,'midnight');assert.match(f.loading[0].src,/forest-night\.webp\?v=/);assert.equal(f.storage.get('reepd-theme'),'midnight');f.loading[0].onload();assert.equal(f.body.dataset.theme,'forest');assert.equal(f.storage.get('reepd-theme'),'forest');
 });
 test('rapid switching ignores stale image events and failed loads restore previous theme',()=>{
  const f=themeFixture('','midnight');f.choose('forest');f.choose('ocean');f.loading[0].onload();assert.equal(f.body.dataset.theme,'midnight');f.loading[1].onerror();assert.equal(f.picker.value,'midnight');f.choose('sunset');f.loading[2].onload();assert.equal(f.body.dataset.theme,'sunset');
+});
+test('local clock automatically changes forest from daylight to fireflies at night',()=>{
+ const f=themeFixture('?theme=forest','midnight',12);f.finish();assert.equal(f.atmosphere.dataset.effect,'forest-mist');assert.equal(f.atmosphere.children.length,0);
+ f.time(22);assert.equal(f.body.dataset.daypart,'day');f.finish();assert.equal(f.body.dataset.daypart,'night');assert.equal(f.atmosphere.dataset.effect,'forest-fireflies');assert.equal(f.atmosphere.children.length,12);
+ f.reduce(true);assert.equal(f.atmosphere.children.length,0);f.reduce(false);assert.equal(f.atmosphere.children.length,12);
+ f.time(6);f.finish();assert.equal(f.body.dataset.daypart,'dawn');assert.equal(f.atmosphere.children.length,0);
 });
 
 test('search sends only the current matching account session token',async()=>{
