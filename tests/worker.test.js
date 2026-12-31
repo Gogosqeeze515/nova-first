@@ -10,12 +10,18 @@ function call(env,path='chat',token='test',data=body){
  return worker.fetch(new Request('https://local.test/'+path,{method:'POST',headers,body:JSON.stringify(data)}),env)
 }
 function setup(t){
- const rows=[]
+ const rows=[],providerCalls=[]
  const env={SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,SUPABASE_SECRET_KEY:'sb_secret_test',
    REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-core-v1',
    AI:{run:async(model,params)=>({choices:[{message:{content:'hello from '+model}}],usage:{prompt_tokens:7,completion_tokens:4}})}}
  const run=t.mock.fn(async()=>Response.json({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  t.mock.method(globalThis,'fetch',async(address,options)=>{
+   if(['https://api.openai.com/v1/chat/completions','https://api.anthropic.com/v1/messages','https://integrate.api.nvidia.com/v1/chat/completions'].includes(address)){
+     providerCalls.push({address,options,body:JSON.parse(options.body)})
+     if(address==='https://api.anthropic.com/v1/messages')
+       return Response.json({content:[{type:'text',text:'hello from Anthropic'}],usage:{input_tokens:7,output_tokens:4}})
+     return Response.json({choices:[{message:{content:'hello from provider'}}],usage:{prompt_tokens:7,completion_tokens:4}})
+   }
    if(address==='https://native.reepd.test/v1/chat/completions')return run(options)
    if(address===url+'/auth/v1/user'){
      const token=options.headers.authorization.split(' ')[1]
