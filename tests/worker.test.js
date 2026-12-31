@@ -106,14 +106,15 @@ test('all five supported models route to their exact upstream model IDs',async t
  const expected=[
   ['reepd/free','openrouter/free'],
   ['reepd/gpt','openai/gpt-6.1-terra'],
-  ['reepd/claude','claude-sonnet-5-6'],
+  ['reepd/claude-sonnet','claude-sonnet-5-6'],
+  ['reepd/claude-opus','claude-opus-5-6'],
   ['reepd/nemotron','nvidia/nemotron-3.5-super-vl:free'],
   ['reepd/glm','z-ai/glm-5.3-20260816:free']
  ]
  for(const [id,upstream] of expected){
   const response=await call(env,'chat','one',{...body,model:id})
   assert.equal(response.status,200,id)
-  if(id==='reepd/claude'){
+  if(id==='reepd/claude-sonnet'||id==='reepd/claude-opus'){
    const sent=JSON.parse(anthropicCalls.at(-1).body)
    assert.equal(sent.model,upstream,id)
    assert.equal(anthropicCalls.at(-1).headers['x-api-key'],'test-anthropic-key')
@@ -133,7 +134,7 @@ test('account endpoint returns free allowance and only entitled models',async t=
  assert.equal(data.monthlyLimit,100000)
  assert.equal(data.used,0)
  assert.ok(data.models.includes('reepd/free'))
-  assert.deepEqual(data.models,['reepd/free','reepd/gpt','reepd/claude','reepd/nemotron','reepd/glm'])
+  assert.deepEqual(data.models,['reepd/free','reepd/gpt','reepd/claude-sonnet','reepd/claude-opus','reepd/nemotron','reepd/glm'])
   assert.ok(!data.models.includes('reepd/plus'))
   assert.ok(!data.models.includes('reepd/pro'))
 })
