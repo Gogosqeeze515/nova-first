@@ -18,7 +18,7 @@ class E {
  cloneNode(){const e=new E;e.textContent=this.textContent;return e}
 }
 function voiceFixture({query='?voice=1',supported=true,ios=true}={}){
- const elements={};const ids=['landing','workspace','ask','send','feed','account','voice','ban-screen','reepd-live-status','reepd-live-transcript','reepd-live-start','reepd-live-interrupt','reepd-live-device','reepd-live-close','reepd-live-form','reepd-live-dictation'];
+ const elements={};const ids=['landing','workspace','ask','send','feed','account','voice','ban-screen','reepd-live-status','reepd-live-transcript','reepd-live-start','reepd-live-interrupt','reepd-live-replay','reepd-live-device','reepd-live-close','reepd-live-form','reepd-live-dictation'];
  for(const id of ids)elements['#'+id]=new E;
  const $=s=>elements[s]??null;
  $('#workspace').hidden=true;$('#ban-screen').hidden=true;$('#reepd-live-form').nodes.button=new E;
@@ -50,7 +50,10 @@ test('unsupported speech API leaves an accessible dictation fallback',()=>{
  const f=voiceFixture({supported:false});assert.match(f.$('#reepd-live-status').textContent,/keyboard dictation/i);assert.equal(f.recognitions.length,0);f.$('#reepd-live-dictation').value='Hello';f.$('#reepd-live-form').fire('submit');assert.deepEqual(f.requests,['Hello']);
 });
 test('stop and pagehide clear active recognition',()=>{
- const f=voiceFixture();f.recognitions[0].say('stop voice');assert.equal(f.$('#reepd-live-start').textContent,'Start microphone');f.$('#reepd-live-start').click();f.utterances[0].onend();f.advance();assert.equal(f.recognitions.length,2);f.window.listeners.pagehide();assert.ok(f.recognitions[1].aborted);
+ const f=voiceFixture();f.recognitions[0].say('stop voice');assert.equal(f.$('#reepd-live-start').textContent,'Start microphone');f.$('#reepd-live-start').click();assert.equal(f.recognitions.length,2);f.window.listeners.pagehide();assert.ok(f.recognitions[1].aborted);
+});
+test('audio failure permits microphone to start and offers explicit replay',()=>{
+ const f=voiceFixture();f.recognitions[0].say('what time is it');f.utterances[0].onerror();assert.equal(f.$('#reepd-live-replay').disabled,false);f.$('#reepd-live-replay').click();assert.equal(f.utterances.length,2);f.utterances[1].onerror();f.$('#reepd-live-start').click();assert.equal(f.recognitions.length,2);
 });
 test('banned account cannot start voice',()=>{
  const f=voiceFixture({query:''});f.$('#ban-screen').hidden=false;f.$('#reepd-live-start').click();assert.equal(f.recognitions.length,0);
@@ -76,4 +79,19 @@ test('theme switch retains previous image until new image loads, then saves',()=
 });
 test('rapid switching ignores stale image events and failed loads restore previous theme',()=>{
  const f=themeFixture('','midnight');f.choose('forest');f.choose('ocean');f.loading[0].onload();assert.equal(f.body.dataset.theme,'midnight');f.loading[1].onerror();assert.equal(f.picker.value,'midnight');f.choose('sunset');f.loading[2].onload();assert.equal(f.body.dataset.theme,'sunset');
+});
+
+test('search sends only the current matching account session token',async()=>{
+ const source=readFileSync(new URL('../client.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function search(text,signal){');
+ const end=source.indexOf("\n$('#recent').onclick",start);
+ const searchCode=source.slice(start,end);
+ let user={id:'one'},session={user:{id:'one'},access_token:'fixture-token'},captured=[];
+ const context={validURL:()=>null,$:()=>({textContent:''}),post:async(...args)=>{captured.push(args);return {results:[]}},showLinks(){},get user(){return user},client:{auth:{getSession:async()=>({data:{session}})}}};
+ vm.runInNewContext(searchCode+'\nthis.call=search;',context);
+ await context.call('photosynthesis',{aborted:false});assert.equal(captured[0][2],'fixture-token');
+ session={user:{id:'other'},access_token:'must-not-send'};await context.call('photosynthesis',{aborted:false});assert.equal(captured[1][2],null);
+ user=null;await context.call('photosynthesis',{aborted:false});assert.equal(captured[2][2],null);
+ const bundle=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ assert.match(bundle,/is\("search",\{query:t\},token,e\)/);
 });
