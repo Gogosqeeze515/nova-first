@@ -28,17 +28,17 @@
  document.head.append(css);
  const panel=document.createElement('section');
  panel.id='reepd-live';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','REEPD voice conversation');
- panel.innerHTML='<header><strong>REEPD Voice</strong><button type="button" id="reepd-live-close" aria-label="Close voice mode">Close</button></header><div class="live-orb" aria-hidden="true">◉</div><p id="reepd-live-status" role="status">Ready</p><p id="reepd-live-transcript"></p><div class="live-actions"><button type="button" id="reepd-live-start">Start conversation</button><button type="button" id="reepd-live-interrupt" disabled>Interrupt</button></div><a id="reepd-live-device" hidden>Run iPhone shortcut</a><form id="reepd-live-form"><input id="reepd-live-dictation" type="text" aria-label="Voice mode message" placeholder="Type or use keyboard dictation" maxlength="6000" autocomplete="off"><button type="submit">Send</button></form><small>REEPD is pronounced “reaped”. The keyboard microphone is a fallback if browser voice access is unavailable.</small>';
+ panel.innerHTML='<header><strong>REEPD Voice</strong><button type="button" id="reepd-live-close" aria-label="Close voice mode">Close</button></header><div class="live-orb" aria-hidden="true">◉</div><p id="reepd-live-status" role="status">Ready</p><p id="reepd-live-transcript"></p><div class="live-actions"><button type="button" id="reepd-live-start">Start conversation</button><button type="button" id="reepd-live-interrupt" disabled>Interrupt</button><button type="button" id="reepd-live-replay" disabled>Play reply</button></div><a id="reepd-live-device" hidden>Run iPhone shortcut</a><form id="reepd-live-form"><input id="reepd-live-dictation" type="text" aria-label="Voice mode message" placeholder="Type or use keyboard dictation" maxlength="6000" autocomplete="off"><button type="submit">Send</button></form><small>REEPD is pronounced “reaped”. The keyboard microphone is a fallback if browser voice access is unavailable.</small>';
  document.body.append(panel);
  const status=$('#reepd-live-status'),transcript=$('#reepd-live-transcript'),start=$('#reepd-live-start'),interrupt=$('#reepd-live-interrupt'),device=$('#reepd-live-device');
  const mic=$('#voice');if(mic){mic.onclick=null;mic.hidden=false;mic.title='Voice conversation';mic.setAttribute('aria-label','Voice conversation')}
  const workMic=document.createElement('button');workMic.type='button';workMic.id='voice-send';workMic.className='voice-control';workMic.title='Voice conversation';workMic.setAttribute('aria-label','Voice conversation');workMic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1m-7 8v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
  const row=workForm.querySelector('.row');row?.insertBefore(workMic,row.querySelector('.submit'));
- const fallback=$('#reepd-live-form'),dictation=$('#reepd-live-dictation');
- let running=false,epoch=0,recognition=null,utterance=null,timer=0,watchdog=0,state='ready',misses=0,manual=false;
+ const fallback=$('#reepd-live-form'),dictation=$('#reepd-live-dictation'),replay=$('#reepd-live-replay');
+ let running=false,epoch=0,recognition=null,utterance=null,timer=0,watchdog=0,state='ready',misses=0,manual=false,lastReply='';
  const banned=()=>document.body.classList.contains('account-banned')||Boolean($('#ban-screen')&&!$('#ban-screen').hidden);
  const busy=()=>Boolean(workForm.querySelector('.submit')?.disabled);
- function render(next,label){state=next;panel.dataset.state=next;status.textContent=label;start.textContent=running?'Stop conversation':'Start microphone';fallback.querySelector('button').disabled=next==='thinking';interrupt.disabled=!(running&&next==='speaking');for(const b of [mic,workMic])if(b){b.classList.toggle('listening',next==='listening');b.setAttribute('aria-pressed',String(running))}}
+ function render(next,label){state=next;panel.dataset.state=next;status.textContent=label;start.textContent=running?'Stop conversation':'Start microphone';fallback.querySelector('button').disabled=next==='thinking';replay.disabled=!lastReply||!synth||!window.SpeechSynthesisUtterance||next==='thinking'||next==='speaking';interrupt.disabled=!(running&&next==='speaking');for(const b of [mic,workMic])if(b){b.classList.toggle('listening',next==='listening');b.setAttribute('aria-pressed',String(running))}}
  function cancelAudio(){clearTimeout(watchdog);const old=recognition;recognition=null;if(old)try{old.abort()}catch{};if(utterance){utterance=null;try{synth.cancel()}catch{}}}
  function stop(label='Voice stopped'){running=false;manual=false;epoch++;clearTimeout(timer);cancelAudio();device.hidden=true;device.removeAttribute('href');render('ready',label)}
  function later(fn,ms=250){clearTimeout(timer);timer=setTimeout(fn,ms)}
@@ -51,14 +51,14 @@
  }
  function speak(text,id){
    if(!running||id!==epoch)return;
-   transcript.textContent=text;
+   transcript.textContent=text;lastReply=text;
    if(!synth||!window.SpeechSynthesisUtterance){stop('Spoken audio unavailable; read the reply above.');return}
    let speechText=text.replace(/```[\s\S]*?```/g,' Code is displayed in the chat. ').replace(/[*#_]/g,'').replace(/\breepd\b/gi,'reaped').slice(0,4000);
    if(!speechText.trim()){resume(id);return}
    const u=new SpeechSynthesisUtterance(speechText);utterance=u;u.lang=navigator.language||'en-US';u.rate=1.02;
    render('speaking','Speaking · tap Interrupt to speak');
    u.onend=()=>{if(utterance!==u||id!==epoch)return;clearTimeout(watchdog);utterance=null;resume(id)};
-   u.onerror=()=>{if(utterance!==u||id!==epoch)return;clearTimeout(watchdog);utterance=null;stop('Audio playback unavailable; reply shown above. Tap Start microphone to retry.')};
+   u.onerror=()=>{if(utterance!==u||id!==epoch)return;clearTimeout(watchdog);utterance=null;stop('Audio playback unavailable; you can read the reply or tap Play reply to retry.')};
    watchdog=setTimeout(()=>{if(utterance===u&&running&&id===epoch)stop('Audio playback did not complete. Read the reply above.')},Math.max(15000,speechText.length*140));
    try{synth.speak(u)}catch{stop('Could not play the reply. Tap Start microphone to resume.')}
  }
@@ -140,8 +140,9 @@
    watchdog=setTimeout(()=>{if(recognition===r&&id===epoch)stop('Microphone timed out. Tap Start or use keyboard dictation.')},25000);
    try{r.start()}catch{recognition=null;stop('Tap Start microphone or use keyboard dictation.')}
  }
- function begin(greet=false){if(banned()){close();return}show();if(running)return;if(busy()){render('ready','Wait for the current chat reply.');return}device.hidden=true;device.removeAttribute('href');misses=0;manual=false;running=true;const id=++epoch;if(greet&&Speech&&synth&&window.SpeechSynthesisUtterance){speak('Reaped voice ready.',id)}else listen(id)}
- start.addEventListener('click',()=>running?stop():begin(true));
+ function begin(){if(banned()){close();return}show();if(running)return;if(busy()){render('ready','Wait for the current chat reply.');return}device.hidden=true;device.removeAttribute('href');misses=0;manual=false;running=true;const id=++epoch;listen(id)}
+ start.addEventListener('click',()=>running?stop():begin());
+ replay.addEventListener('click',()=>{if(!lastReply||busy()||banned())return;const text=lastReply;stop();manual=true;running=true;speak(text,++epoch)});
  fallback.addEventListener('submit',event=>{event.preventDefault();const text=dictation.value.trim();if(!text||busy()||banned())return;stop();manual=true;running=true;const id=++epoch;dictation.value='';dictation.blur();send(text,id)});
  dictation.addEventListener('focus',()=>{if(running&&state!=='thinking')stop('Type or use keyboard dictation, then Send.')});
  interrupt.addEventListener('click',()=>{if(!running||state!=='speaking')return;cancelAudio();listen(epoch)});
@@ -152,5 +153,5 @@
  window.addEventListener('pagehide',()=>stop());
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
  const banScreen=$('#ban-screen');if(banScreen)new MutationObserver(()=>{if(banned())close()}).observe(banScreen,{attributes:true,attributeFilter:['hidden']});
- if(new URLSearchParams(location.search).get('voice')==='1'){show();begin(false)}
+ if(new URLSearchParams(location.search).get('voice')==='1'){show();begin()}
 })();
