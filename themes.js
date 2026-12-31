@@ -1,4 +1,35 @@
-(()=>{const picker=document.getElementById('theme-select');if(!picker)return;const themes=['midnight','ocean','forest','sunset','dreamcore'];function apply(value){const theme=themes.includes(value)?value:'midnight';document.body.dataset.theme=theme;picker.value=theme;document.querySelectorAll('img[data-theme-logo]').forEach(img=>img.setAttribute('src',theme==='midnight'?'reepd-icon.svg':'reepd-icon-'+theme+'.svg'));document.querySelector('meta[name="theme-color"]')?.setAttribute('content',({midnight:'#07070d',ocean:'#061522',forest:'#101b13',sunset:'#21131a',dreamcore:'#b99bd6'})[theme]);}let saved='midnight';try{saved=localStorage.getItem('reepd-theme')||'midnight'}catch{}apply(saved);picker.addEventListener('change',()=>{apply(picker.value);try{localStorage.setItem('reepd-theme',picker.value)}catch{}});})();
+(()=>{
+ const picker=document.getElementById('theme-select');if(!picker)return;
+ const version='scenes-20261230-r2';
+ const images={midnight:'night.webp',ocean:'backgrounds/ocean-scene.webp',forest:'backgrounds/forest-scene.webp',sunset:'backgrounds/sunset-scene.webp',dreamcore:'backgrounds/dreamcore-tropical-gate.webp'};
+ const valid=value=>Object.prototype.hasOwnProperty.call(images,value);
+ const names={midnight:'Midnight',ocean:'Ocean',forest:'Forest',sunset:'Sunset',dreamcore:'Dreamcore'};
+ let current='midnight',revision=0,loadTimer=0;
+ function apply(value){
+   const theme=valid(value)?value:'midnight';current=theme;document.body.dataset.theme=theme;picker.value=theme;
+   document.querySelectorAll('img[data-theme-logo]').forEach(img=>img.setAttribute('src',theme==='midnight'?'reepd-icon.svg':'reepd-icon-'+theme+'.svg'));
+   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',({midnight:'#07070d',ocean:'#061522',forest:'#101b13',sunset:'#21131a',dreamcore:'#b99bd6'})[theme]);
+   document.dispatchEvent(new CustomEvent('reepd-theme-applied',{detail:{theme}}));
+ }
+ function feedback(message){const toast=document.getElementById('toast');if(!toast)return;toast.textContent=message;toast.hidden=false;setTimeout(()=>{if(toast.textContent===message)toast.hidden=true},3000)}
+ let saved='midnight';try{saved=localStorage.getItem('reepd-theme')||'midnight'}catch{}
+ const requested=new URLSearchParams(location.search).get('theme');
+ apply(valid(requested)?requested:saved);
+ picker.addEventListener('change',()=>{
+  const next=picker.value;if(!valid(next))return;const id=++revision;clearTimeout(loadTimer);
+  if(next===current){picker.removeAttribute('aria-busy');return}
+  picker.setAttribute('aria-busy','true');
+  const img=new Image();let settled=false;
+  const finish=ok=>{
+   if(settled||id!==revision)return;settled=true;clearTimeout(loadTimer);picker.removeAttribute('aria-busy');
+   if(!ok){picker.value=current;feedback('Could not load '+names[next]+'. Keeping '+names[current]+'.');return}
+   apply(next);try{localStorage.setItem('reepd-theme',next)}catch{}
+  };
+  img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=images[next]+'?v='+version;
+  loadTimer=setTimeout(()=>finish(false),8000);
+ });
+})();
+
 
 /* Theme-specific AI typography, with an optional saved manual override. */
 (()=>{
@@ -24,7 +55,7 @@
  for(const bar of document.querySelectorAll('.model-bar')){
   const label=document.createElement('label');label.className='font-tab';const caption=document.createElement('span');caption.textContent='Font';const select=document.createElement('select');populate(select);label.append(caption,select);bar.append(label)
  }
- document.getElementById('theme-select')?.addEventListener('change',()=>{let mode='theme';try{mode=localStorage.getItem('reepd-font-mode-v2')||'theme'}catch{}apply(mode)});
+ document.addEventListener('reepd-theme-applied',()=>{let mode='theme';try{mode=localStorage.getItem('reepd-font-mode-v2')||'theme'}catch{}apply(mode)});
  apply(saved)
 })();
 
@@ -40,7 +71,7 @@
   meteor.addEventListener('animationend',()=>meteor.classList.remove('is-shooting'));
   meteor.addEventListener('animationcancel',()=>meteor.classList.remove('is-shooting'));
  }
- document.getElementById('theme-select')?.addEventListener('change',clear);
+ document.addEventListener('reepd-theme-applied',clear);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
  reduced.addEventListener?.('change',clear);
  window.setInterval(()=>{
