@@ -193,18 +193,15 @@ iframe{background:white;padding:0}
 
 
 /* Reepd theme palettes */
-body[data-theme="ocean"]{--ink:#e8f7ff;--muted:#9bbacb;--line:#8bd7f52b;--lavender:#63d5e8;color:var(--ink);background-color:#031522;background-image:radial-gradient(ellipse at 50% 0%,#1d7890 0%,transparent 48%),radial-gradient(ellipse at 15% 85%,#07536a 0%,transparent 38%),linear-gradient(180deg,#062b45 0%,#031522 65%,#010b16 100%);background-attachment:fixed}
+body[data-theme="ocean"]{--ink:#e8f7ff;--muted:#9bbacb;--line:#8bd7f52b;--lavender:#63d5e8;color:var(--ink)}
 body[data-theme="ocean"] .composer,body[data-theme="ocean"] dialog{background:#0b2638;color:var(--ink);border-color:#3e91ad66}
 body[data-theme="ocean"] .turn.user{background:#12445a}
-body[data-theme="ocean"] #bottom{background:linear-gradient(transparent,#061522 65%)}
-body[data-theme="forest"]{--ink:#eff9ed;--muted:#a9c0a5;--line:#a3d29a2b;--lavender:#9bd68b;color:var(--ink);background-color:#07140d;background-image:radial-gradient(ellipse at 50% 0%,#547d35 0%,transparent 42%),radial-gradient(ellipse at 5% 65%,#1d5a2b 0%,transparent 40%),radial-gradient(ellipse at 95% 80%,#164b2a 0%,transparent 42%),linear-gradient(180deg,#193a24 0%,#0a2115 55%,#06110b 100%);background-attachment:fixed}
+body[data-theme="forest"]{--ink:#eff9ed;--muted:#a9c0a5;--line:#a3d29a2b;--lavender:#9bd68b;color:var(--ink)}
 body[data-theme="forest"] .composer,body[data-theme="forest"] dialog{background:#1a2a1d;color:var(--ink);border-color:#75a86d66}
 body[data-theme="forest"] .turn.user{background:#304b32}
-body[data-theme="forest"] #bottom{background:linear-gradient(transparent,#101b13 65%)}
-body[data-theme="sunset"]{--ink:#fff2ed;--muted:#d0aaa0;--line:#f3a18a30;--lavender:#ffad91;color:var(--ink);background-color:#21131a;background-image:radial-gradient(circle at 50% 36%,#ffe9a8 0%,#ffb45f 9%,#f06b54 17%,transparent 17.5%),linear-gradient(180deg,#39234b 0%,#a34b58 42%,#e77b57 66%,#40243a 100%);background-attachment:fixed}
+body[data-theme="sunset"]{--ink:#fff2ed;--muted:#d0aaa0;--line:#f3a18a30;--lavender:#ffad91;color:var(--ink)}
 body[data-theme="sunset"] .composer,body[data-theme="sunset"] dialog{background:#35202a;color:var(--ink);border-color:#c4778066}
 body[data-theme="sunset"] .turn.user{background:#58313d}
-body[data-theme="sunset"] #bottom{background:linear-gradient(transparent,#21131a 65%)}
 .theme-control select{appearance:none;width:auto;min-width:112px;margin:0;padding:8px 28px 8px 12px;border:1px solid var(--line);border-radius:22px;background:#ffffff0d;color:var(--ink);font-size:13px;cursor:pointer}
 .theme-control{margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -214,7 +211,7 @@ body[data-theme="sunset"] #bottom{background:linear-gradient(transparent,#21131a
 /* Slow, subtle logo spin */
 .brand img,.crest{transform-origin:50% 50%;animation:reepd-logo-spin 24s linear infinite}
 @keyframes reepd-logo-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.brand img,.crest{animation:reepd-logo-spin 24s linear infinite}}
+@media(prefers-reduced-motion:reduce){.brand img,.crest{animation:none}}
 
 
 /* User-selectable typography */
@@ -230,73 +227,17 @@ body{font-family:var(--font-family)}
 
 
 
-/* Distinct scenic theme wallpapers. Use one compressed asset at a time;
-   cover preserves the original aspect ratio on both phones and desktops. */
-body {
- --theme-wallpaper: url("night.webp");
- --theme-base: #07070d;
- --theme-tint:rgba(0,0,0,.06);
- --theme-position:center bottom;
-}
-body[data-theme="ocean"] {
- --theme-wallpaper:url("backgrounds/ocean-scene.webp");
- --theme-base:#031522;
- --theme-tint:rgba(0,0,0,.16);
- --theme-position:center bottom;
-}
-body[data-theme="forest"] {
- --theme-wallpaper:url("backgrounds/forest-scene.webp");
- --theme-base:#07140d;
- --theme-tint:rgba(0,0,0,.16);
- --theme-position:center bottom;
-}
-body[data-theme="sunset"] {
- --theme-wallpaper:url("backgrounds/sunset-scene.webp");
- --theme-base:#21131a;
- --theme-tint:rgba(31,12,8,.19);
- --theme-position:center bottom;
-}
-body[data-theme="dreamcore"] {
- --ink:#fff8ff;--muted:#e2cfe9;--line:#f8d9ff45;--lavender:#f6c5ff;
- --theme-wallpaper:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%201000%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2325284e%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23987fae%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e5b6c8%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22water%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%239387b5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23252b50%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22moon%22%3E%3Cstop%20stop-color%3D%22%23fff9df%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23f6d9ef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e5b9e2%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22blur%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2224%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h1600v1000H0z%22%2F%3E%3Ccircle%20cx%3D%22800%22%20cy%3D%22245%22%20r%3D%22155%22%20fill%3D%22%23e9c9ed%22%20opacity%3D%22.4%22%20filter%3D%22url(%23blur)%22%2F%3E%3Ccircle%20cx%3D%22800%22%20cy%3D%22245%22%20r%3D%22118%22%20fill%3D%22url(%23moon)%22%2F%3E%3Cg%20fill%3D%22%23fff4eb%22%20opacity%3D%22.65%22%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2219%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%22102%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22433%22%20cy%3D%22185%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22626%22%20cy%3D%22268%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22819%22%20cy%3D%22351%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%221012%22%20cy%3D%2224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%221205%22%20cy%3D%22107%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%221398%22%20cy%3D%22190%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%221591%22%20cy%3D%22273%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22184%22%20cy%3D%22356%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22377%22%20cy%3D%2229%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22570%22%20cy%3D%22112%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22763%22%20cy%3D%22195%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22956%22%20cy%3D%22278%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%221149%22%20cy%3D%22361%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%221342%22%20cy%3D%2234%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%221535%22%20cy%3D%22117%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%22200%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22321%22%20cy%3D%22283%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22514%22%20cy%3D%22366%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22707%22%20cy%3D%2239%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22900%22%20cy%3D%22122%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%221093%22%20cy%3D%22205%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%221286%22%20cy%3D%22288%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%221479%22%20cy%3D%22371%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2244%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22265%22%20cy%3D%22127%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22458%22%20cy%3D%22210%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22651%22%20cy%3D%22293%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22844%22%20cy%3D%22376%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%221037%22%20cy%3D%2249%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%221230%22%20cy%3D%22132%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%221423%22%20cy%3D%22215%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%22298%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22209%22%20cy%3D%22381%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22402%22%20cy%3D%2254%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22595%22%20cy%3D%22137%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22788%22%20cy%3D%22220%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22981%22%20cy%3D%22303%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%221174%22%20cy%3D%22386%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%221367%22%20cy%3D%2259%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%221560%22%20cy%3D%22142%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22153%22%20cy%3D%22225%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22346%22%20cy%3D%22308%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22539%22%20cy%3D%22391%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22732%22%20cy%3D%2264%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22925%22%20cy%3D%22147%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%221118%22%20cy%3D%22230%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%221311%22%20cy%3D%22313%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%221504%22%20cy%3D%22396%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2297%22%20cy%3D%2269%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22290%22%20cy%3D%22152%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22483%22%20cy%3D%22235%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22676%22%20cy%3D%22318%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22869%22%20cy%3D%22401%22%20r%3D%221%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d7b8d7%22%20opacity%3D%22.55%22%20filter%3D%22url(%23blur)%22%3E%3Cellipse%20cx%3D%22180%22%20cy%3D%22350%22%20rx%3D%22300%22%20ry%3D%2255%22%2F%3E%3Cellipse%20cx%3D%221350%22%20cy%3D%22420%22%20rx%3D%22340%22%20ry%3D%2270%22%2F%3E%3Cellipse%20cx%3D%22800%22%20cy%3D%22510%22%20rx%3D%22500%22%20ry%3D%2235%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20565Q180%20490%20390%20570T800%20565T1200%20555T1600%20550V1000H0Z%22%20fill%3D%22url(%23water)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23eed2e9%22%20opacity%3D%22.25%22%3E%3Cpath%20d%3D%22M400%20580q400%20-8%20800%200%22%20stroke-width%3D%221%22%2F%3E%3Cpath%20d%3D%22M381%20603q400%20-9%20838%200%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M362%20626q400%20-10%20876%200%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M343%20649q400%20-11%20914%200%22%20stroke-width%3D%221.9%22%2F%3E%3Cpath%20d%3D%22M324%20672q400%20-12%20952%200%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M305%20695q400%20-13%20990%200%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M286%20718q400%20-14%201028%200%22%20stroke-width%3D%222.8%22%2F%3E%3Cpath%20d%3D%22M267%20741q400%20-15%201066%200%22%20stroke-width%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M248%20764q400%20-16%201104%200%22%20stroke-width%3D%223.4%22%2F%3E%3Cpath%20d%3D%22M229%20787q400%20-17%201142%200%22%20stroke-width%3D%223.6999999999999997%22%2F%3E%3Cpath%20d%3D%22M210%20810q400%20-18%201180%200%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M191%20833q400%20-19%201218%200%22%20stroke-width%3D%224.3%22%2F%3E%3Cpath%20d%3D%22M172%20856q400%20-20%201256%200%22%20stroke-width%3D%224.6%22%2F%3E%3Cpath%20d%3D%22M153%20879q400%20-21%201294%200%22%20stroke-width%3D%224.9%22%2F%3E%3Cpath%20d%3D%22M134%20902q400%20-22%201332%200%22%20stroke-width%3D%225.2%22%2F%3E%3Cpath%20d%3D%22M115%20925q400%20-23%201370%200%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M96%20948q400%20-24%201408%200%22%20stroke-width%3D%225.8%22%2F%3E%3Cpath%20d%3D%22M77%20971q400%20-25%201446%200%22%20stroke-width%3D%226.1%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%2334304d%22%3E%3Cpath%20d%3D%22M0%20660Q160%20580%20340%20630L450%20700%20260%20775%200%20790Z%22%2F%3E%3Cpath%20d%3D%22M1600%20620Q1440%20560%201280%20630L1180%20710%201410%20760%201600%20740Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23ead8df%22%20stroke%3D%22%23b5a1c5%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M160%20640V375Q160%20285%20245%20285T330%20375V640H300V375Q300%20320%20245%20320T190%20375V640Z%22%2F%3E%3Cpath%20d%3D%22M1290%20645V390Q1290%20300%201370%20300T1450%20390V645H1420V390Q1420%20335%201370%20335T1320%20390V645Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20920Q260%20830%20490%20930T970%20940T1600%20880V1000H0Z%22%20fill%3D%22%2324253f%22%2F%3E%3C%2Fsvg%3E");
- --theme-base:#28213a;
- --theme-tint:rgba(22,13,35,.18);
- --theme-position:center bottom;
- color:var(--ink);
-}
-body,body[data-theme] {
- background-color:var(--theme-base);
- background-image:none;
- background-attachment:scroll;
-}
-body .hero,body[data-theme] .hero {
- isolation:isolate;
- background-color:var(--theme-base);
- background-image:linear-gradient(180deg,rgba(0,0,0,.12),transparent 30%,transparent 86%,var(--theme-base) 100%),
-  radial-gradient(ellipse at center,rgba(0,0,0,.12),transparent 74%),
-  linear-gradient(var(--theme-tint),var(--theme-tint)),var(--theme-wallpaper);
- background-repeat:no-repeat;
- background-size:cover;
- background-position:var(--theme-position);
-}
-.hero .intro,.hero .discover{z-index:1}
-.hero .discover{position:absolute}
-.hero h1,.hero .intro>p,.hero .discover{filter:drop-shadow(0 2px 10px #0009)}
-body.working,body[data-theme].working {
- background-color:var(--theme-base);
- background-image:linear-gradient(180deg,rgba(0,0,0,.68),var(--theme-base) 100%),var(--theme-wallpaper);
- background-position:center top;
- background-repeat:no-repeat;
- background-size:100% max(100vw,100svh),max(100vw,100svh) auto;
- background-attachment:scroll;
-}
+/* Dreamcore palette and panel colours. */
+body[data-theme="dreamcore"]{--ink:#fff8ff;--muted:#e2cfe9;--line:#f8d9ff45;--lavender:#f6c5ff;color:var(--ink)}
 body[data-theme="dreamcore"] .composer,body[data-theme="dreamcore"] dialog{background:#332b48;border-color:#cab3df66}
 body[data-theme="dreamcore"] .turn.user{background:#514366}
-body[data-theme="dreamcore"] #bottom{background:linear-gradient(transparent,var(--theme-base) 65%)}
 body[data-theme="dreamcore"] .prompts button{background:#332b48d9}
+.hero .intro,.hero .discover{position:relative;z-index:1}
+.hero .discover{position:absolute}
+.hero h1,.hero .intro>p,.hero .discover{filter:drop-shadow(0 2px 10px #0009)}
 /* Midnight: permanent starfield and rare, slow meteors triggered by themes.js. */
 .meteor-field{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-body[data-theme="midnight"] .meteor-field,body:not([data-theme]) .meteor-field{display:block}
+body[data-theme="midnight"][data-daypart="night"] .meteor-field{display:block}
 .starfield{position:absolute;inset:0 0 28%;pointer-events:none;overflow:hidden;z-index:0}
 .starfield .night-star{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#ebf2ff;opacity:var(--o);box-shadow:0 0 5px #b9caff9c}
 .starfield .night-star.bright{background:#fff;box-shadow:0 0 3px #fff,0 0 8px #a8bcff9c}
@@ -322,8 +263,6 @@ body[data-theme="midnight"] .meteor-field,body:not([data-theme]) .meteor-field{d
  100%{opacity:0;transform:translate3d(clamp(-410px,-32vw,-120px),clamp(75px,20vw,255px),0) rotate(-32deg)}
 }
 @media(max-width:650px){
- body .hero,body[data-theme] .hero{background-position:var(--theme-position);background-size:cover}
- body.working,body[data-theme].working{background-size:100% 100svh,auto 100svh}
  .meteor:nth-child(1){--meteor-left:66%;--meteor-top:16%}
  .meteor:nth-child(2){--meteor-left:46%;--meteor-top:25%}
  .meteor:nth-child(3){--meteor-left:80%;--meteor-top:10%}
@@ -336,16 +275,6 @@ body[data-theme="midnight"] .meteor-field,body:not([data-theme]) .meteor-field{d
 /* Preserve the scene while keeping the navigation legible against bright sky or water. */
 body[data-theme]:not([data-theme="midnight"]):not(.working) header {text-shadow:0 1px 8px #000b}
 body[data-theme]:not([data-theme="midnight"]):not(.working) header .primary {text-shadow:none}
-
-/* Keep each signature detail within the portrait crop, rather than cutting it off. */
-@media(max-width:650px){
- body[data-theme="ocean"]{--theme-position:84% bottom}
- body[data-theme="forest"]{--theme-position:65% bottom}
- body[data-theme="sunset"]{--theme-position:42% bottom}
- body[data-theme="dreamcore"]{--theme-position:50% center}
- body[data-theme].working{background-position:center top,var(--theme-position)}
-}
-
 
 /* Account restriction screens */
 .ban-screen{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:#050507;color:#fff;overflow:auto}
@@ -422,8 +351,48 @@ header{position:relative;inset:auto;display:flex;flex-wrap:wrap;gap:12px;align-i
 /* Single-screen home, with features available on demand. */
 body:not(.working){height:100dvh;display:flex;flex-direction:column;overflow:hidden}body:not(.working)>header{flex:none;padding:8px clamp(10px,3vw,32px);gap:6px}body:not(.working) header nav{gap:6px}body:not(.working) #landing{flex:1;min-height:0;display:flex;flex-direction:column}body:not(.working) #landing[hidden]{display:none!important}body:not(.working) .hero{flex:1;min-height:0;padding:8px 12px 30px;overflow:auto;align-content:center}body:not(.working) .intro .crest{width:clamp(32px,7vh,65px);margin-bottom:4px}body:not(.working) .intro h1{font-size:clamp(28px,6vh,64px)}body:not(.working) .intro>p{margin:6px auto 12px;font-size:clamp(12px,2vh,18px)}body:not(.working) .prompts{margin-top:8px}body:not(.working) .discover{bottom:4px;flex-direction:row;font-size:12px}#tools[popover]{position:fixed;inset:0;margin:auto;width:min(94vw,960px);max-height:85dvh;overflow:auto;background:#181721;color:#f7f6ff;border:1px solid #ffffff30;border-radius:18px;padding:20px}#tools[popover]::backdrop{background:#0009}#tools[popover] .features{margin:14px 0;gap:12px}#tools[popover] footer{padding:8px 0}@media(max-width:760px){body:not(.working) header nav{justify-content:flex-start;gap:5px}body:not(.working) header nav>*{font-size:12px}body:not(.working) header nav #games-link.arcade-button{padding:6px 10px;min-height:34px}body:not(.working) header .primary{padding:6px 10px}body:not(.working) .composer{padding:10px}body:not(.working) .composer textarea{margin-bottom:4px}body:not(.working) .prompts button{padding:4px 8px}#tools[popover] .features{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-height:520px){body:not(.working) .intro .crest,body:not(.working) .intro>p,body:not(.working) .prompts{display:none}}
 
-/* Continuous themed wallpaper behind home navigation and content. */
-body[data-theme]:not(.working){background-color:var(--theme-base);background-image:linear-gradient(var(--theme-tint),var(--theme-tint)),var(--theme-wallpaper);background-size:cover;background-position:var(--theme-position);background-repeat:no-repeat}body[data-theme]:not(.working)>header{background:transparent}body[data-theme]:not(.working) #landing,body[data-theme]:not(.working) .hero{background:transparent}
+/* One fixed scenic layer, shared by the home and working views.
+   themes.js provides a single compressed image for the current local daypart. */
+body[data-theme]{--theme-base:#07070d;--theme-wallpaper:url("night.webp");--theme-tint:rgba(0,0,0,.04);--phase-tint:transparent;--theme-position:center bottom;isolation:isolate;min-height:100dvh;background:var(--theme-base)!important}
+body[data-theme="ocean"]{--theme-base:#031522;--theme-tint:rgba(0,0,0,.08)}
+body[data-theme="forest"]{--theme-base:#07140d;--theme-tint:rgba(0,0,0,.08)}
+body[data-theme="sunset"]{--theme-base:#21131a;--theme-tint:rgba(12,5,7,.10)}
+body[data-theme="dreamcore"]{--theme-base:#201b39;--theme-tint:rgba(20,10,30,.10)}
+body[data-theme][data-daypart="day"]{--phase-tint:rgba(0,0,0,.18)}
+body[data-theme][data-daypart="dawn"]{--phase-tint:rgba(41,21,29,.16)}
+body[data-theme][data-daypart="dusk"]{--phase-tint:rgba(31,22,49,.15)}
+body[data-theme]::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(var(--phase-tint),var(--phase-tint)),linear-gradient(var(--theme-tint),var(--theme-tint)),var(--theme-wallpaper);background-position:var(--theme-position);background-repeat:no-repeat;background-size:cover}
+body[data-theme].working::before{background-image:linear-gradient(180deg,rgba(0,0,0,.52),rgba(0,0,0,.73)),var(--theme-wallpaper)}
+body[data-theme]>header,body[data-theme]>header nav,body[data-theme] #landing,body[data-theme] .hero{background:transparent!important;backdrop-filter:none!important}
+body[data-theme]:not(.working)>header{z-index:3}
+body[data-theme]:not(.working) #landing{position:relative;z-index:0}
+body[data-theme]:not(.working) #landing::before{content:none}
+body[data-theme] .hero .intro>p,body[data-theme] #empty p{color:#f4f1fa;text-shadow:0 1px 8px #000c}
+body[data-theme] .hero h1{filter:drop-shadow(0 2px 7px #000b)}
+body[data-theme] #bottom{background:linear-gradient(transparent,color-mix(in srgb,var(--theme-base) 85%,transparent) 65%)}
+body[data-theme] .composer{background:color-mix(in srgb,var(--theme-base) 43%,transparent)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+body[data-theme] .composer textarea{background:transparent!important}
 
-/* One fixed wallpaper layer spans the entire home viewport, including navigation. */
-body[data-theme]:not(.working){isolation:isolate;background:var(--theme-base,#07070d)!important}body[data-theme]:not(.working)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--theme-tint,transparent),var(--theme-tint,transparent)),var(--theme-wallpaper,none);background-size:cover;background-position:var(--theme-position,center);background-repeat:no-repeat}body[data-theme]:not(.working)>header,body[data-theme]:not(.working)>header nav,body[data-theme]:not(.working) #landing,body[data-theme]:not(.working) .hero{background:transparent!important;backdrop-filter:none!important}body[data-theme]:not(.working)>header{z-index:3}body[data-theme]:not(.working) #landing{position:relative;z-index:0}
+/* Quiet, theme-specific atmospheric motion. Decorative and noninteractive;
+   only the active scene creates particles, and nothing repaints the wallpaper. */
+.scene-atmosphere{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;contain:strict}
+.scene-atmosphere::before{content:"";position:absolute;inset:-8%;opacity:0;pointer-events:none}
+.scene-atmosphere[data-effect="ocean-current"]::before{background:linear-gradient(111deg,transparent 22%,#53c9e80d 34%,transparent 46%,#84d9e90b 59%,transparent 70%);opacity:.65;animation:scene-current 23s ease-in-out infinite alternate}
+.scene-atmosphere[data-effect="ocean-glow"]::before{background:radial-gradient(ellipse at 50% 84%,#33d5c914,transparent 55%);opacity:.65;animation:scene-breathe 18s ease-in-out infinite alternate}
+.scene-atmosphere[data-effect="forest-mist"]::before{background:radial-gradient(ellipse 60% 18% at 50% 87%,#b0d2a820,transparent 75%);opacity:.75;animation:scene-mist 26s ease-in-out infinite alternate}
+.scene-atmosphere[data-effect="forest-fireflies"]::before{background:radial-gradient(ellipse 75% 16% at 50% 90%,#a4dc6210,transparent 75%);opacity:.4;animation:scene-mist 26s ease-in-out infinite alternate}
+.scene-atmosphere[data-effect="sunset-clouds"]::before{background:radial-gradient(ellipse 44% 10% at 30% 56%,#e98e7130,transparent 75%),radial-gradient(ellipse 48% 8% at 76% 64%,#cba28218,transparent 76%);opacity:.55;animation:scene-mist 36s ease-in-out infinite alternate}
+.scene-atmosphere[data-effect="sunset-shimmer"]::before{background:radial-gradient(ellipse 17% 9% at 56% 87%,#f0becf17,transparent 75%);opacity:.5;animation:scene-breathe 16s ease-in-out infinite alternate}
+.scene-atmosphere[data-effect="dreamcore-mist"]::before{background:radial-gradient(ellipse 51% 15% at 44% 79%,#f6c0e536,transparent 75%),radial-gradient(ellipse 43% 13% at 76% 92%,#cfa6f02a,transparent 75%);opacity:.6;animation:scene-mist 29s ease-in-out infinite alternate}
+.scene-atmosphere[data-effect="midnight-dawn"]::before{background:radial-gradient(ellipse 56% 19% at 50% 86%,#b9a7ff22,transparent 75%);opacity:.6;animation:scene-breathe 25s ease-in-out infinite alternate}
+.scene-particle{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:var(--particle-color);box-shadow:0 0 9px var(--particle-color);opacity:0;animation:scene-particle var(--duration) ease-in-out var(--delay) infinite;will-change:transform,opacity}
+.scene-atmosphere[data-effect="forest-fireflies"]{--particle-color:#d6f58f}
+.scene-atmosphere[data-effect="ocean-glow"]{--particle-color:#8ee6ed}
+.scene-atmosphere[data-effect="dreamcore-mist"]{--particle-color:#f7cef4}
+@keyframes scene-current{from{transform:translate3d(-2%,0,0) rotate(-2deg)}to{transform:translate3d(2%,1%,0) rotate(2deg)}}
+@keyframes scene-mist{from{transform:translate3d(-4%,1%,0);opacity:.4}to{transform:translate3d(4%,-1%,0);opacity:.72}}
+@keyframes scene-breathe{from{transform:scale(.97);opacity:.32}to{transform:scale(1.04);opacity:.68}}
+@keyframes scene-particle{0%,100%{transform:translate3d(0,0,0);opacity:0}30%{opacity:.72}65%{opacity:.18}80%{opacity:.48}90%{transform:translate3d(var(--dx),var(--dy),0);opacity:0}}
+body.working .scene-atmosphere{display:none}
+body.scene-paused .scene-atmosphere::before,body.scene-paused .scene-particle{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.scene-atmosphere::before,.scene-particle{animation:none!important}.scene-particle{display:none}}

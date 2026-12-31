@@ -8,7 +8,7 @@
 <title>Reepd AI by Odd</title>
 <link rel="icon" href="reepd-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=scenes-20261230-r2">
+<link rel="stylesheet" href="style.css?v=daycycle-20261231-r1">
 <link rel="stylesheet" href="auth-otp.css">
 <script defer src="config.js"></script>
 <script defer src="app.js?v=search-session-20261230-r3"></script>
@@ -18,35 +18,11 @@
 <script defer src="ban-screen.js"></script>
 <script defer src="admin.js"></script>
 <script defer src="command-prompt.js"></script>
-<script defer src="themes.js?v=scenes-20261230-r2"></script>
+<script defer src="themes.js?v=daycycle-20261231-r1"></script>
 
-<style id="reepd-scenic-wallpapers">
-/* One full-viewport scenic layer, shared by home and chat.
-   Use the existing compressed photographs instead of the retired inline illustrations. */
-body[data-theme="midnight"]{--theme-wallpaper:url("night.webp?v=scenes-20261230-r2");--theme-base:#07070d;--theme-tint:rgba(0,0,0,.04);--theme-position:center bottom}
-body[data-theme="ocean"]{--theme-wallpaper:url("backgrounds/ocean-scene.webp?v=scenes-20261230-r2");--theme-base:#031522;--theme-tint:rgba(0,0,0,.12);--theme-position:center center}
-body[data-theme="forest"]{--theme-wallpaper:url("backgrounds/forest-scene.webp?v=scenes-20261230-r2");--theme-base:#07140d;--theme-tint:rgba(0,0,0,.14);--theme-position:center center}
-body[data-theme="sunset"]{--theme-wallpaper:url("backgrounds/sunset-scene.webp?v=scenes-20261230-r2");--theme-base:#21131a;--theme-tint:rgba(25,10,8,.18);--theme-position:center center}
-body[data-theme="dreamcore"]{--theme-wallpaper:url("backgrounds/dreamcore-tropical-gate.webp?v=scenes-20261230-r2");--theme-base:#201b39;--theme-tint:rgba(22,13,35,.18);--theme-position:center center}
-body[data-theme],body[data-theme].working{isolation:isolate;min-height:100dvh;background:var(--theme-base)!important}
-body[data-theme]::before,body[data-theme]:not(.working)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--theme-tint),var(--theme-tint)),var(--theme-wallpaper);background-position:var(--theme-position);background-repeat:no-repeat;background-size:cover}
-body[data-theme].working::before{background-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.72)),var(--theme-wallpaper)}
-body[data-theme]>header,body[data-theme]>header nav,body[data-theme] #landing,body[data-theme] .hero{background:transparent!important}
-body[data-theme]:not(.working) #landing::before{content:none}
-body[data-theme]:not([data-theme="midnight"]) .meteor-field{display:none!important}
-body[data-theme] .hero .intro>p,body[data-theme] #empty p{color:#f4f1fa;text-shadow:0 1px 8px #000c}
-body[data-theme] .hero h1{filter:drop-shadow(0 2px 7px #000b)}
-body[data-theme] #bottom{background:linear-gradient(transparent,color-mix(in srgb,var(--theme-base) 85%,transparent) 65%)}
-@media(max-width:650px){
- body[data-theme="ocean"]{--theme-position:70% center}
- body[data-theme="forest"]{--theme-position:57% center}
- body[data-theme="sunset"]{--theme-position:44% center}
- body[data-theme="dreamcore"]{--theme-position:50% center}
-}
-</style>
-<style id="composer-translucency">body .composer,body[data-theme] .composer{background:color-mix(in srgb,var(--theme-base,#191923) 75%,transparent)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}body .composer textarea{background:transparent!important}</style>
 </head>
-<body>
+<body data-theme="midnight" data-daypart="night">
+<div class="scene-atmosphere" id="scene-atmosphere" aria-hidden="true"></div>
 <header>
  <button class="brand" data-home><img data-theme-logo src="reepd-icon.svg" alt="">Reepd AI</button>
  <nav>
