@@ -145,6 +145,16 @@ test('OpenAI, Anthropic and NVIDIA models use their own authenticated APIs',asyn
  assert.equal(providerCalls.find(x=>x.address.includes('nvidia.com')).options.headers.Authorization,'Bearer nvidia-test')
 })
 
+test('paid provider models stay disabled until the owner enables them',async t=>{
+ const {env,providerCalls}=setup(t)
+ env.OPENAI_API_KEY='openai-test'
+ const account=await call(env,'account','one',{})
+ assert.equal(account.status,200)
+ assert.deepEqual((await account.json()).models,['reepd/auto'])
+ const response=await call(env,'chat','one',{...body,model:'openai/gpt-6.3-astra'})
+ assert.equal(response.status,403)
+ assert.equal(providerCalls.length,0)
+})
 test('unavailable model IDs are rejected before inference',async t=>{
  const {env}=setup(t)
  let calls=0
