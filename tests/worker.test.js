@@ -100,13 +100,14 @@ test('free provider models route to OpenRouter and premium models remain subscri
  assert.equal(data.model,'openrouter/free')
  assert.equal(rows[0].model,free)
 })
-test('each of the four supported models routes to its exact upstream model ID',async t=>{
+test('all five supported models route to their exact upstream model IDs',async t=>{
  const {env,run}=setup(t)
  const expected=[
   ['reepd/free','openrouter/free'],
-  ['reepd/nemotron-super','nvidia/nemotron-3.5-super-vl:free'],
-  ['reepd/glm-5-3','z-ai/glm-5.3-20260816:free'],
-  ['reepd/intellect-4','prime-intellect/intellect-4:free']
+  ['reepd/gpt','openai/gpt-6.1-terra'],
+  ['reepd/claude','anthropic/claude-sonnet-5.6'],
+  ['reepd/nemotron','nvidia/nemotron-3.5-super-vl:free'],
+  ['reepd/glm','z-ai/glm-5.3-20260816:free']
  ]
  for(const [id,upstream] of expected){
   const response=await call(env,'chat','one',{...body,model:id})
@@ -125,7 +126,7 @@ test('account endpoint returns free allowance and only entitled models',async t=
  assert.equal(data.monthlyLimit,100000)
  assert.equal(data.used,0)
  assert.ok(data.models.includes('reepd/free'))
-  assert.deepEqual(data.models,['reepd/free','reepd/nemotron-super','reepd/glm-5-3','reepd/intellect-4'])
+  assert.deepEqual(data.models,['reepd/free','reepd/gpt','reepd/claude','reepd/nemotron','reepd/glm'])
   assert.ok(!data.models.includes('reepd/plus'))
   assert.ok(!data.models.includes('reepd/pro'))
 })
