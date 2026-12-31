@@ -217,7 +217,7 @@ export default {
           endpoint='https://api.anthropic.com/v1/messages'
           headers['x-api-key']=env.ANTHROPIC_API_KEY
           headers['anthropic-version']='2023-06-01'
-          const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\\n')
+          const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n')
           payload={model:choice.modelId,max_tokens:params.max_tokens,messages:messages.filter(m=>m.role!=='system')}
           if(system)payload.system=system
         } else if(choice.provider==='nvidia') {
