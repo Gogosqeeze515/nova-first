@@ -14,7 +14,7 @@ The Worker gateway authenticates verified Supabase users, enforces plan allowanc
 
 The catalogue is in `models.js`. OpenRouter-backed entries include the automatic `openrouter/free` router and explicit model IDs. Set `OPENROUTER_API_KEY` as a Worker secret. The account route only advertises OpenRouter models when that secret exists.
 
-Claude Sonnet 5.6 (`claude-sonnet-5-6`) and Claude Opus 5.6 (`claude-opus-5-6`) use Anthropic's Messages API directly. Set `ANTHROPIC_API_KEY` as a Worker secret. These model IDs are taken from Anthropic's official model catalogue. The account route advertises them only when the Anthropic key is configured.
+OpenAI GPT-6.1 Sol, Claude Sonnet 5.6, and Claude Opus 5.6 use their verified OpenRouter model IDs through the same OpenRouter key. These are paid endpoints, so they are hidden and rejected by default. The project owner must explicitly set `ENABLE_PAID_MODELS=true` on the Worker after approving billing. Free Nemotron and GLM entries remain available with the existing OpenRouter key.
 
 The automatic router can choose an eligible free model. Explicit model selections are sent to their configured model ID. Provider availability and rate limits can change. Failed requests return an error; the gateway never silently changes to a paid model.
 
