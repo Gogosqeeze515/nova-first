@@ -24,13 +24,15 @@
     button.disabled = true;
     status('Connecting to account services…');
     try {
+      if (window.REEPD_AUTH_READY) await window.REEPD_AUTH_READY;
       const auth = window.REEPD_AUTH;
       if (!auth || typeof auth.resetPasswordForEmail !== 'function') {
-        throw new Error('Account services are not ready. Close the sign-in window, reopen it, and try again.');
+        const detail = window.REEPD_AUTH_ERROR?.message;
+        throw new Error(detail ? `Account services could not initialise: ${detail}` : 'Account services are unavailable. Please reload Reepd and try again.');
       }
       status('Sending password reset email…');
       const { error } = await auth.resetPasswordForEmail(email, {
-        redirectTo: location.origin + location.pathname
+        redirectTo: 'https://gogosqeeze515.github.io/nova-first/'
       });
       if (error) throw error;
       status('If an account exists for that email, a password reset link will arrive shortly. Check your inbox and spam folder.');
