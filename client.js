@@ -569,7 +569,9 @@ async function search(text,signal){
  }
  $('#links').textContent='Searching…'
  try{
-   const {results}=await post('search',{query:text},null,signal)
+   let token=null
+   if(user&&client){const {data}=await client.auth.getSession();if(data.session?.user.id===user.id)token=data.session.access_token}
+   const {results}=await post('search',{query:text},token,signal)
    if(!signal.aborted)showLinks('result',results)
  }finally{if($('#links').textContent==='Searching…')$('#links').replaceChildren()}
 }
