@@ -30,7 +30,7 @@ const account=$('#account'), usage=$('#usage'), source=$('#source'), filename=$(
 const modes={chat:'Chat',search:'Web search',code:'Code'}
 const prompts={chat:'Ask Reepd anything…',search:'Search the web or enter an address…',code:'Describe what you want to build…'}
 const fmt=n=>Number(n).toLocaleString()
-let mode='chat',client,user,pending,registering=false,history=[],request,toastTimer,privateMode=false,plan='free',planUsed=0,planLimit=100000,availableModels=['reepd/free']
+let mode='chat',client,user,pending,registering=false,history=[],request,toastTimer,privateMode=false,plan='free',planUsed=0,planLimit=100000,availableModels=['reepd/auto']
 const preview=!!window.REEPD_PREVIEW
 const tierRank={free:0,plus:1,pro:2}
 const api=window.REEPD_API.replace(/\/$/,'')
@@ -218,7 +218,7 @@ function changeUser(next){
    if(user){usage.close();reset();home();ask.value=''}
    else if(next){$('#links').replaceChildren()}
    user=next
-   plan='free';planUsed=0;planLimit=100000;availableModels=['reepd/free']
+   plan='free';planUsed=0;planLimit=100000;availableModels=['reepd/auto']
    loadAccount()
    if(user)refreshPlan()
    $('[data-signin]').hidden=$('[data-register]').hidden=!!user
