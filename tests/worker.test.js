@@ -14,7 +14,6 @@ function setup(t){
  const env={SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,SUPABASE_SECRET_KEY:'sb_secret_test',
    REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-core-v1',
    AI:{run:async(model,params)=>({choices:[{message:{content:'hello from '+model}}],usage:{prompt_tokens:7,completion_tokens:4}})}}
- const aiRun=t.mock.fn(async()=>({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  const aiRun=t.mock.fn(async(model,params)=>({choices:[{message:{content:'hello from '+model}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  env.AI.run=aiRun
  const run=t.mock.fn(async()=>Response.json({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
