@@ -11,6 +11,7 @@ function call(env,path='chat',token='test',data=body){
 }
 function setup(t){
  const rows=[],providerCalls=[]
+ let authenticatedToken=''
  const env={SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,SUPABASE_SECRET_KEY:'sb_secret_test',
    REEPD_INFERENCE_URL:'https://native.reepd.test',REEPD_FREE_MODEL_ID:'reepd-core-v1',
    AI:{run:async(model,params)=>({choices:[{message:{content:'hello from '+model}}],usage:{prompt_tokens:7,completion_tokens:4}})}}
@@ -27,10 +28,11 @@ function setup(t){
    if(address==='https://native.reepd.test/v1/chat/completions')return run(options)
    if(address===url+'/auth/v1/user'){
      const token=options.headers.authorization.split(' ')[1]
+     authenticatedToken=token
      if(token==='invalid')return Response.json({},{status:401})
      return Response.json({id:token,email_confirmed_at:'2026-01-01',is_anonymous:token==='guest',app_metadata:token==='temporary'?{ban_until:new Date(Date.now()+86400000).toISOString()}:token==='permanent'?{ban_permanent:true}:token==='expired'?{ban_until:'2000-01-01T00:00:00.000Z'}:{}})
    }
-   if(String(address).includes('/rest/v1/reepd_subscriptions'))return Response.json([])
+   if(String(address).includes('/rest/v1/reepd_subscriptions'))return Response.json(authenticatedToken==='pro'?[{plan:'pro',status:'active'}]:[])
    if(String(address).includes('/rest/v1/reepd_usage') && options.method!=='POST')return Response.json([])
    assert.equal(address,url+'/rest/v1/reepd_usage')
    assert.equal(options.headers.apikey,env.SUPABASE_SECRET_KEY)
@@ -129,7 +131,7 @@ test('OpenAI, Anthropic and NVIDIA models use their own authenticated APIs',asyn
   ['nvidia/nemotron-super-vl','https://integrate.api.nvidia.com/v1/chat/completions','nvidia/nemotron-3.5-super-vl-120b-a12b']
  ]
  for(const [id,endpoint,upstream] of cases){
-  const response=await call(env,'chat','one',{...body,model:id})
+  const response=await call(env,'chat','pro',{...body,model:id})
   assert.equal(response.status,200,id)
   const data=await response.json()
   assert.equal(data.usage.input,7)
