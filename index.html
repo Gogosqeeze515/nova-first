@@ -13,7 +13,7 @@
 <script defer src="config.js"></script>
 <script defer src="app.js?v=password-recovery-shared-auth-20261230"></script>
 <script defer src="voice.js"></script>
-<script defer src="auth-otp.js?v=password-recovery-shared-auth-20261230"></script>
+<script defer src="auth-otp.js?v=email-confirmation-20261230"></script>
 <script defer src="auth-recovery-click.js?v=delegated-recovery-20261230"></script>
 <script defer src="ban-screen.js"></script>
 <script defer src="admin.js"></script>
@@ -119,16 +119,7 @@
   <button class="primary">Sign in</button>
    <button id="forgotPassword" type="button" class="text-button">Forgot password?</button>
  </form>
- <section id="authOtp" hidden aria-live="polite">
-  <p id="otpMessage">Enter the six-digit code sent to your email address.</p>
-  <form id="otpForm">
-   <label for="otpCode">Email verification code</label>
-   <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" aria-label="Six-digit verification code" required>
-   <button class="primary" id="verifyCode" type="submit">Verify email</button>
-  </form>
-  <button id="resendCode" type="button">Resend code</button>
-  <p class="notice" role="status" id="otpNote"></p>
- </section>
+ 
  <section id="authRecovery" hidden aria-live="polite">
   <p>Choose a new password for your Reepd account.</p>
   <form id="recoveryForm">
