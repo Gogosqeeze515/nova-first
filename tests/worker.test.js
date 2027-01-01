@@ -19,7 +19,7 @@ function setup(t){
  env.AI.run=aiRun
  const run=t.mock.fn(async()=>Response.json({choices:[{message:{content:'hello'}}],usage:{prompt_tokens:7,completion_tokens:4}}))
  t.mock.method(globalThis,'fetch',async(address,options)=>{
-   if(['https://api.openai.com/v1/chat/completions','https://api.anthropic.com/v1/messages','https://integrate.api.nvidia.com/v1/chat/completions'].includes(address)){
+   if(['https://api.openai.com/v1/chat/completions','https://api.anthropic.com/v1/messages','https://integrate.api.nvidia.com/v1/chat/completions','https://openrouter.ai/api/v1/chat/completions'].includes(address)){
      providerCalls.push({address,options,body:JSON.parse(options.body)})
      if(address==='https://api.anthropic.com/v1/messages')
        return Response.json({content:[{type:'text',text:'hello from Anthropic'}],usage:{input_tokens:7,output_tokens:4}})
@@ -117,46 +117,46 @@ test('Cloudflare Workers AI models route through the AI binding',async t=>{
  assert.equal(called.length,1)
 })
 
-test('OpenAI, Anthropic and NVIDIA models use their own authenticated APIs',async t=>{
+test('selected free OpenRouter models use the shared authenticated API adapter',async t=>{
  const {env,rows,providerCalls}=setup(t)
- env.OPENAI_API_KEY='openai-test'
- env.ANTHROPIC_API_KEY='anthropic-test'
- env.NVIDIA_API_KEY='nvidia-test'
- env.ENABLE_PAID_MODELS='true'
+ env.OPENROUTER_API_KEY='openrouter-test'
  const cases=[
-  ['openai/gpt-6.3-astra','https://api.openai.com/v1/chat/completions','gpt-6.3-astra'],
-  ['anthropic/claude-opus-5.6','https://api.anthropic.com/v1/messages','claude-opus-5-6'],
-  ['anthropic/claude-sonnet-5.6','https://api.anthropic.com/v1/messages','claude-sonnet-5-6'],
-  ['nvidia/nemotron-lightning','https://integrate.api.nvidia.com/v1/chat/completions','nvidia/nemotron-3.5-lightning-30b-a3b'],
-  ['nvidia/nemotron-super-vl','https://integrate.api.nvidia.com/v1/chat/completions','nvidia/nemotron-3.5-super-vl-120b-a12b']
+  ['openai/gpt-oss-120b','openai/gpt-oss-120b:free'],
+  ['meta/llama-3.3-70b','meta-llama/llama-3.3-70b-instruct:free'],
+  ['nvidia/nemotron-super-vl','nvidia/nemotron-3.5-super-vl:free'],
+  ['zai/glm-5.3','z-ai/glm-5.3:free']
  ]
- for(const [id,endpoint,upstream] of cases){
-  const response=await call(env,'chat','pro',{...body,model:id})
+ for(const [id,upstream] of cases){
+  const response=await call(env,'chat','one',{...body,model:id})
   assert.equal(response.status,200,id)
   const data=await response.json()
   assert.equal(data.usage.input,7)
   assert.equal(data.usage.output,4)
   const request=providerCalls.at(-1)
-  assert.equal(request.address,endpoint)
+  assert.equal(request.address,'https://openrouter.ai/api/v1/chat/completions')
   assert.equal(request.body.model,upstream)
+  assert.equal(request.options.headers.Authorization,'Bearer openrouter-test')
+  assert.equal(request.options.headers['X-Title'],'Reepd AI')
   assert.equal(rows.at(-1).model,id)
  }
  assert.equal(providerCalls.length,cases.length)
- const anthropic=providerCalls.find(x=>x.address.endsWith('/messages'))
- assert.equal(anthropic.options.headers['x-api-key'],'anthropic-test')
- assert.equal(anthropic.options.headers['anthropic-version'],'2023-06-01')
- assert.equal(providerCalls.find(x=>x.address.includes('openai.com')).options.headers.Authorization,'Bearer openai-test')
- assert.equal(providerCalls.find(x=>x.address.includes('nvidia.com')).options.headers.Authorization,'Bearer nvidia-test')
 })
 
-test('paid provider models stay disabled until the owner enables them',async t=>{
+test('free hosted models are hidden until the OpenRouter key is configured',async t=>{
  const {env,providerCalls}=setup(t)
- env.OPENAI_API_KEY='openai-test'
- const account=await call(env,'account','one',{})
- assert.equal(account.status,200)
- assert.deepEqual((await account.json()).models,['reepd/free'])
- const response=await call(env,'chat','one',{...body,model:'openai/gpt-6.3-astra'})
- assert.equal(response.status,403)
+ const before=await call(env,'account','one',{})
+ assert.equal(before.status,200)
+ assert.deepEqual((await before.json()).models,['reepd/free'])
+ env.OPENROUTER_API_KEY='openrouter-test'
+ const after=await call(env,'account','one',{})
+ assert.equal(after.status,200)
+ assert.deepEqual((await after.json()).models,[
+  'reepd/free',
+  'openai/gpt-oss-120b',
+  'meta/llama-3.3-70b',
+  'nvidia/nemotron-super-vl',
+  'zai/glm-5.3'
+ ])
  assert.equal(providerCalls.length,0)
 })
 test('unavailable model IDs are rejected before inference',async t=>{
