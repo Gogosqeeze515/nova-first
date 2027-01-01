@@ -1,0 +1,15 @@
+
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nova-first-api",
+  "main": "index.js",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_zYescsw122kdRKmp3cJz1Q_SvvAkHhK",
+    "SUPABASE_URL": "https://idrykcqbkxnlujtekznu.supabase.co"
+  }
+}
