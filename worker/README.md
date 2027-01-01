@@ -12,14 +12,16 @@ The Worker gateway authenticates verified Supabase users, enforces plan allowanc
 
 ## Model catalogue
 
-Reepd exposes only Reepd Auto and these four selected free hosted models:
+Reepd exposes Reepd Auto and four selected hosted models with currently listed $0 OpenRouter variants:
 
+- OpenAI GPT-OSS 120B — `openai/gpt-oss-120b:free`
+- Meta Llama 3.3 70B Instruct — `meta-llama/llama-3.3-70b-instruct:free`
 - NVIDIA Nemotron 3.5 Super VL — `nvidia/nemotron-3.5-super-vl:free`
-- Particle AI Particle-1 — `particle-ai/particle-1:free`
 - Z.ai GLM 5.3 — `z-ai/glm-5.3:free`
-- NVIDIA Nemotron 3.5 Lightning — `nvidia/nemotron-3.5-lightning:free`
 
-The four hosted models use the existing OpenRouter adapter. Configure the server-only `OPENROUTER_API_KEY` Worker secret. The `:free` variants have provider-side rate limits and availability can change; zero token pricing does not mean unlimited capacity or guaranteed uptime. The app must not silently fall back to a paid model.
+The four hosted models use the existing OpenRouter adapter. Configure the server-only `OPENROUTER_API_KEY` Worker secret. The `:free` variants have provider-side rate limits and availability can change; zero token pricing does not mean unlimited capacity or guaranteed uptime. The OpenRouter free account currently documents a 50-request/day and 20-request/minute cap for `:free` variants. The app must not silently fall back to a paid model.
+
+GPT-OSS 120B is OpenAI's open-weight model, not the proprietary GPT-6/ChatGPT API model. Llama 3.3 70B is a Meta open-weight model. These are genuine models from their respective developers, but not paid proprietary model endpoints.
 
 Reepd Auto uses Cloudflare Workers AI through the `AI` binding:
 
