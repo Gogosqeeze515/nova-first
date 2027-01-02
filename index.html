@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css?v=daycycle-20261231-r1">
 <link rel="stylesheet" href="auth-otp.css">
 <script defer src="config.js"></script>
-<script defer src="app.js?v=reliability-history-20270101"></script>
+<script defer src="app.js?v=portable-loading-20270101"></script>
 <script defer src="voice.js?v=live-20261230-r3"></script>
 <script defer src="auth-otp.js?v=email-confirmation-20261230"></script>
 <script defer src="auth-recovery-click.js?v=delegated-recovery-20261230"></script>
@@ -40,6 +40,16 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
 
 <style id="portable-layout">@media (max-width:767px), (hover:none) and (pointer:coarse){.brand{font-size:0!important}.brand::after{content:"Reepd Portable";font-size:16px;font-weight:700}body:not(.working){overflow:auto!important;min-height:100dvh;height:auto!important}.composer{max-width:100%;box-sizing:border-box}header{flex-wrap:wrap}textarea{font-size:16px!important} .scene-objects,.scene-atmosphere,.meteor-field{display:none!important}}</style>
 <script>if(matchMedia("(max-width:767px), (hover:none) and (pointer:coarse)").matches)document.title="Reepd Portable";</script>
+<style id="portable-loading-style">
+#reepd-loading{display:none}
+body.reepd-responding #send{display:none!important}
+body.reepd-responding #reepd-loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;color:inherit}
+.reepd-loading-dots{display:inline-flex;gap:5px;align-items:center}
+.reepd-loading-dots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:reepd-loading-pulse 1.2s ease-in-out infinite}
+.reepd-loading-dots i:nth-child(2){animation-delay:.15s}.reepd-loading-dots i:nth-child(3){animation-delay:.3s}
+@keyframes reepd-loading-pulse{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.reepd-loading-dots i{animation:none}}
+</style>
 </head>
 <body data-theme="midnight" data-daypart="night">
 <div class="scene-atmosphere" id="scene-atmosphere" aria-hidden="true"></div>
@@ -123,6 +133,7 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
   <p id="codeNote" role="status"></p>
  </section>
  <div id="bottom">
+  <div id="reepd-loading" role="status"><span class="reepd-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Working on your request…</span></div>
   <form class="composer" id="send">
    <textarea rows="2" maxlength="6000" aria-label="Message"></textarea>
    <div class="model-bar"></div>
