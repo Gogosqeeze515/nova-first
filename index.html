@@ -18,7 +18,7 @@
 <script defer src="ban-screen.js"></script>
 <script defer src="admin.js?v=admin-20261231-r1"></script>
 <script defer src="command-prompt.js"></script>
-<script defer src="themes.js?v=daycycle-20261231-r1"></script>
+<script defer src="themes.js?v=desktop-20270101"></script>
 
 <style id="reepd-scene-objects-v1">
 body[data-theme] .composer{background:color-mix(in srgb,var(--theme-base,#191923) 75%,transparent)!important}
@@ -29,11 +29,6 @@ body[data-theme="midnight"] .scene-objects{--scene-object:url("data:image/svg+xm
 body[data-theme="midnight"] .scene-objects i{width:18px;animation:reepd-object-twinkle 5s ease-in-out infinite alternate}
 body[data-theme="ocean"] .scene-objects{--scene-object:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2080%22%3E%3Cg%20fill%3D%22%2379c9d4%22%20opacity%3D%22.65%22%3E%3Cpath%20d%3D%22M20%2040Q48%2012%2082%2040Q48%2068%2020%2040L3%2022V58Z%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2237%22%20r%3D%222%22%20fill%3D%22%23153b55%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 body[data-theme="ocean"] .scene-objects i{animation:reepd-object-swim 24s linear infinite}
-body[data-theme="forest"] .scene-objects{--scene-object:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2080%22%3E%3Cpath%20d%3D%22M20%2065Q12%2010%2095%2012Q100%2065%2020%2065Z%22%20fill%3D%22%23a1bd78%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M20%2065L80%2024%22%20stroke%3D%22%23e2d6a3%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E")}
-body[data-theme="forest"] .scene-objects i{width:24px;animation:reepd-object-leaf 19s linear infinite}
-body[data-theme="sunset"] .scene-objects{--scene-object:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2080%22%3E%3Cpath%20d%3D%22M5%2052Q0%2036%2024%2035Q28%2012%2052%2028Q76%2010%2089%2035Q116%2032%20116%2052Z%22%20fill%3D%22%23ffd0b7%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E")}
-body[data-theme="sunset"] .scene-objects i{width:clamp(100px,22vw,300px)}
-body[data-theme="dreamcore"] .scene-objects{--scene-object:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2080%22%3E%3Cpath%20d%3D%22M8%2038Q60%2022%20112%2038L76%2067%2048%2073Z%22%20fill%3D%22%23b48ebd%22%2F%3E%3Cpath%20d%3D%22M8%2038Q60%2016%20112%2038Q60%2052%208%2038%22%20fill%3D%22%23f0c6dd%22%2F%3E%3Cpath%20d%3D%22M48%2032V16Q60%200%2072%2016V32%22%20fill%3D%22none%22%20stroke%3D%22%23fff0d8%22%20stroke-width%3D%225%22%2F%3E%3C%2Fsvg%3E")}
 @keyframes reepd-object-float{from{transform:translate3d(-15px,8px,0)}to{transform:translate3d(35px,-18px,0)}}
 @keyframes reepd-object-twinkle{from{opacity:.12;transform:scale(.7)}to{opacity:.8;transform:scale(1.1)}}
 @keyframes reepd-object-swim{0%{transform:translateX(-20vw);opacity:0}15%,75%{opacity:.65}100%{transform:translateX(35vw);opacity:0}}
@@ -42,6 +37,7 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
 @media(prefers-reduced-motion:reduce){.scene-objects{display:none}}
 </style>
 <script defer src="motion-settings.js?v=1"></script>
+<style id="desktop-only-style">#desktop-notice{display:none} @media (max-width:767px), (hover:none) and (pointer:coarse){body> :not(#desktop-notice):not(script):not(style){display:none!important}body #desktop-notice{display:grid!important;position:fixed;inset:0;z-index:2147483647;place-content:center;text-align:center;padding:28px;background:#07070d;color:#f0f2ff;font:16px system-ui}#desktop-notice p{max-width:360px;line-height:1.6;color:#b8bdcc}}</style>
 </head>
 <body data-theme="midnight" data-daypart="night">
 <div class="scene-atmosphere" id="scene-atmosphere" aria-hidden="true"></div>
@@ -55,7 +51,7 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
   <a href="./games.html" id="games-link" class="arcade-button"><span aria-hidden="true">♞</span> Mini games</a>
   <button data-usage>Plans &amp; usage</button>
   <button id="command-open" type="button" title="Open command prompt">⌘ Prompt</button>
-  <label class="theme-control"><span class="sr-only">Color theme</span><select id="theme-select" aria-label="Choose Reepd theme"><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="dreamcore">Dreamcore</option></select></label><button type="button" id="motion-toggle" aria-pressed="false">Animations on</button>
+  <label class="theme-control"><span class="sr-only">Color theme</span><select id="theme-select" aria-label="Choose Reepd theme"><option value="midnight">Midnight</option><option value="ocean">Ocean</option></select></label><button type="button" id="motion-toggle" aria-pressed="false">Animations on</button>
   
   <button data-signin>Sign in</button>
   <button class="primary" data-register>Get started <i data-icon="diagonal"></i></button>
@@ -185,4 +181,5 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
  <p id="ban-message">Your account is temporarily suspended.</p>
  <p id="ban-expiry" class="ban-expiry"></p>
 </section>
+<section id="desktop-notice"><h1>Reepd AI for desktop</h1><p>Reepd is designed for desktop computers. Open this website on a computer to continue.</p></section>
 </body></html>
