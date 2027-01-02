@@ -3,11 +3,8 @@
  if(!picker||!atmosphere)return;
  const version='daycycle-20261231-r1';
  const themes={
-  midnight:{label:'Midnight',base:'#07070d',day:'midnight-day.webp',night:'../night.webp',dayEffect:'midnight-dawn',nightEffect:'none'},
-  ocean:{label:'Ocean',base:'#031522',day:'ocean-day.webp',night:'ocean-night.webp',dayEffect:'ocean-current',nightEffect:'ocean-glow'},
-  forest:{label:'Forest',base:'#07140d',day:'forest-day.webp',night:'forest-night.webp',dayEffect:'forest-mist',nightEffect:'forest-fireflies'},
-  sunset:{label:'Sunset',base:'#21131a',day:'sunset-day.webp',night:'sunset-night.webp',twilight:'sunset-twilight.webp',dayEffect:'sunset-clouds',nightEffect:'sunset-shimmer'},
-  dreamcore:{label:'Dreamcore',base:'#201b39',day:'dreamcore-day.webp',night:'dreamcore-night.webp',dayEffect:'dreamcore-mist',nightEffect:'dreamcore-mist'}
+  midnight:{label:'Midnight',base:'#07070d',day:'../night.webp',night:'../night.webp',dayEffect:'none',nightEffect:'none'},
+  ocean:{label:'Ocean',base:'#031522',day:'ocean-day.webp',night:'ocean-night.webp',dayEffect:'ocean-current',nightEffect:'ocean-glow'}
  };
  const valid=value=>Object.prototype.hasOwnProperty.call(themes,value);
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
