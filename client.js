@@ -207,7 +207,7 @@ async function post(path,body,token,signal){
  }catch{throw Error('Could not reach Reepd. Check your connection and try again.')}
  const data=await res.json().catch(()=>null)
  if(!res.ok || !data){
-   const err=Error(data?.error||'The Reepd service is unavailable.')
+   const err=Error(res.status===429?'Capacity limit reached. Please wait before retrying.':data?.error||'The Reepd service is unavailable.')
    err.status=res.status
    throw err
  }
@@ -396,6 +396,7 @@ function save(key,value){
  catch{toast('Device storage is unavailable.');return false}
 }
 function reset(){
+ document.body.classList.remove('reepd-responding')
  request?.abort();request=null
  $('#send .submit').disabled=false
  history=[];loadedFor=undefined;$('#feed').replaceChildren()
@@ -485,6 +486,8 @@ async function run(kind='edit'){
  let pendingReply
  $('#send .submit').disabled=true
  message.value=''
+ document.activeElement?.blur()
+ document.body.classList.add('reepd-responding')
  try{
    if(mode==='search'){await search(text,job.signal);return}
    const owner=user.id
@@ -499,11 +502,12 @@ async function run(kind='edit'){
      scrollEnd()
    }else status.textContent='Working on your file…'
    const body=mode==='chat'?{...selected,messages:[...history.slice(-10).map(({role,content})=>({role,content})),entry]}:{...selected,task:text,kind,code:before,filename:filename.value}
-   const {answer,simulated,usage:counts}=await post(mode,body,data.session.access_token,job.signal)
+   const {answer,simulated,usage:counts={},model:actualModel}=await post(mode,body,data.session.access_token,job.signal)
    if(request!==job || owner!==user?.id)return
+   if(typeof answer!=='string'||!answer.trim())throw Error('The model returned an empty response.')
    planUsed+=Number(counts.input||0)+Number(counts.output||0)
    syncChoice()
-   const line=(simulated?'Simulated · ':'')+fmt(counts.input)+' input · '+fmt(counts.output)+' output tokens'
+   const line=(simulated?'Simulated · ':'')+(typeof actualModel==='string'?'Model: '+actualModel+' · ':'')+fmt(counts.input||0)+' input · '+fmt(counts.output||0)+' output tokens'
    if(mode==='chat'){
      history.push(entry,{role:'assistant',content:answer,name,line})
      renderReply(pendingReply,answer,line)
@@ -526,7 +530,7 @@ async function run(kind='edit'){
    if(e.status===401)login(false,{mode,text})
  }finally{
    clearTimeout(timer)
-   if(request===job){request=null;$('#send .submit').disabled=false}
+   if(request===job){request=null;$('#send .submit').disabled=false;document.body.classList.remove('reepd-responding')}
  }
 }
 function scrollEnd(){requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}))}
