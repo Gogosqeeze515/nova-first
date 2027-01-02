@@ -486,6 +486,7 @@ async function run(kind='edit'){
  let pendingReply
  $('#send .submit').disabled=true
  message.value=''
+ ask.value=''
  document.activeElement?.blur()
  document.body.classList.add('reepd-responding')
  try{
@@ -526,7 +527,7 @@ async function run(kind='edit'){
    if(pendingReply)pendingReply.textContent=error
    else if(mode==='code')status.textContent=error
    else toast(error)
-   if(!message.value)message.value=text
+   // Keep the composer empty after submission; failed prompts remain in the chat when rendered.
    if(e.status===401)login(false,{mode,text})
  }finally{
    clearTimeout(timer)
