@@ -37,7 +37,9 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
 @media(prefers-reduced-motion:reduce){.scene-objects{display:none}}
 </style>
 <script defer src="motion-settings.js?v=1"></script>
-<style id="desktop-only-style">#desktop-notice{display:none} @media (max-width:767px), (hover:none) and (pointer:coarse){body> :not(#desktop-notice):not(script):not(style){display:none!important}body #desktop-notice{display:grid!important;position:fixed;inset:0;z-index:2147483647;place-content:center;text-align:center;padding:28px;background:#07070d;color:#f0f2ff;font:16px system-ui}#desktop-notice p{max-width:360px;line-height:1.6;color:#b8bdcc}}</style>
+
+<style id="portable-layout">@media (max-width:767px), (hover:none) and (pointer:coarse){.brand{font-size:0!important}.brand::after{content:"Reepd Portable";font-size:16px;font-weight:700}body:not(.working){overflow:auto!important;min-height:100dvh;height:auto!important}.composer{max-width:100%;box-sizing:border-box}header{flex-wrap:wrap}textarea{font-size:16px!important} .scene-objects,.scene-atmosphere,.meteor-field{display:none!important}}</style>
+<script>if(matchMedia("(max-width:767px), (hover:none) and (pointer:coarse)").matches)document.title="Reepd Portable";</script>
 </head>
 <body data-theme="midnight" data-daypart="night">
 <div class="scene-atmosphere" id="scene-atmosphere" aria-hidden="true"></div>
@@ -180,5 +182,5 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
  <p id="ban-message">Your account is temporarily suspended.</p>
  <p id="ban-expiry" class="ban-expiry"></p>
 </section>
-<section id="desktop-notice"><h1>Reepd AI for desktop</h1><p>Reepd is designed for desktop computers. Open this website on a computer to continue.</p></section>
+
 </body></html>
