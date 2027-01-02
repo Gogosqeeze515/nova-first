@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css?v=daycycle-20261231-r1">
 <link rel="stylesheet" href="auth-otp.css">
 <script defer src="config.js"></script>
-<script defer src="app.js?v=search-session-20261230-r3"></script>
+<script defer src="app.js?v=reliability-history-20270101"></script>
 <script defer src="voice.js?v=live-20261230-r3"></script>
 <script defer src="auth-otp.js?v=email-confirmation-20261230"></script>
 <script defer src="auth-recovery-click.js?v=delegated-recovery-20261230"></script>
@@ -41,6 +41,7 @@ body[data-theme="dreamcore"] .scene-objects{--scene-object:url("data:image/svg+x
 body.working .scene-objects{display:none}body.scene-paused .scene-objects i{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.scene-objects{display:none}}
 </style>
+<script defer src="motion-settings.js?v=1"></script>
 </head>
 <body data-theme="midnight" data-daypart="night">
 <div class="scene-atmosphere" id="scene-atmosphere" aria-hidden="true"></div>
@@ -54,7 +55,7 @@ body.working .scene-objects{display:none}body.scene-paused .scene-objects i{anim
   <a href="./games.html" id="games-link" class="arcade-button"><span aria-hidden="true">♞</span> Mini games</a>
   <button data-usage>Plans &amp; usage</button>
   <button id="command-open" type="button" title="Open command prompt">⌘ Prompt</button>
-  <label class="theme-control"><span class="sr-only">Color theme</span><select id="theme-select" aria-label="Choose Reepd theme"><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="dreamcore">Dreamcore</option></select></label>
+  <label class="theme-control"><span class="sr-only">Color theme</span><select id="theme-select" aria-label="Choose Reepd theme"><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="dreamcore">Dreamcore</option></select></label><button type="button" id="motion-toggle" aria-pressed="false">Animations on</button>
   
   <button data-signin>Sign in</button>
   <button class="primary" data-register>Get started <i data-icon="diagonal"></i></button>
